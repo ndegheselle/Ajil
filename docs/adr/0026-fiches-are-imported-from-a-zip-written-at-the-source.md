@@ -32,8 +32,8 @@ Meanwhile, the référentiels already give their entries stable identifiers, suc
 
 **A fiche is written as JSON where it is written.** In Confluence, an assistant writes
 `activity.json` from the fiche, the glossary and
-[activity.schema.json](../user/import/activity.schema.json). The schema is the contract between
-the two sides; [docs/user/import](../user/import/README.md) describes it.
+`activity.schema.json`. The schema is the contract between
+the two sides; the import guide on Confluence describes it.
 
 **An import is a zip.** It holds one folder per fiche, named after its Confluence page id, with
 its `activity.json` and the files it names. An optional `glossary.json` at the root is applied
@@ -68,7 +68,7 @@ again updates that activity, whatever its title has become, and keeps its state.
 **Materials stay names.** The template asks for the catalogue's names "when they exist", so a
 new one is created, and the check lists it as a warning.
 
-**The MCP server goes**, with its tools, the aliases and [docs/mcp.md](../mcp.md).
+**The MCP server goes**, with its tools, the aliases and `docs/mcp.md`.
 
 ## Consequences
 

@@ -9,10 +9,13 @@ in `backend/api/` that both talk to.
 | [docs/business/](docs/business/README.md) | what the clients' app does, screen by screen, whatever it is built with |
 | [docs/architecture.md](docs/architecture.md) | how the parts talk, and how to change the mobile app's technology |
 | [docs/adr/](docs/adr/README.md) | why it is that way — one file per decision |
-| [docs/coding-guidelines.md](docs/coding-guidelines.md) | how to write code that stays simple to read |
 | [docs/testing.md](docs/testing.md) | how to test any of it |
-| [docs/user/import/](docs/user/import/README.md) | importing fiches written in Confluence, as a zip of JSON |
-| [backend/DEPLOYMENT.md](backend/DEPLOYMENT.md) | putting it on a server |
+| [docs/analyses/](docs/analyses/) | pending analyses: [docs vs standards](docs/analyses/documentation-vs-standards.md), [mobile logic/UI](docs/analyses/mobile-logic-ui-separation.md), [mobile i18n](docs/analyses/mobile-i18n.md) |
+| [docs/deploying/first-setup.md](docs/deploying/first-setup.md) | putting it on a fresh server |
+| [docs/deploying/deploying.md](docs/deploying/deploying.md) | deploying a new version |
+| [docs/resources/resources.md](docs/resources/resources.md) | where the design, servers and services are |
+| [CLAUDE.md](CLAUDE.md) | where code goes, and the conventions to follow |
+| [frontend/mobile/](frontend/mobile/README.md), [core](frontend/packages/core/README.md), [pocketbase](frontend/packages/pocketbase/README.md), [ui](frontend/packages/ui/README.md) | the mobile app and each shared package |
 | [branding/ajil.svg](branding/ajil.svg) | the app's icon, shared by both apps: change it there, then run `branding/render-icons.sh` (needs ImageMagick 7) to update every copy |
 
 Live at [app.lubriciel.ovh](https://app.lubriciel.ovh) (the clients' app, built for the web) and
@@ -100,7 +103,7 @@ How it is built: [docs/architecture.md](docs/architecture.md#the-mobile-app). Wh
 
 # Deploy
 
-**Setting up a new server: follow [backend/DEPLOYMENT.md](backend/DEPLOYMENT.md).** It goes from a bare VPS
+**Setting up a new server: follow [docs/deploying/first-setup.md](docs/deploying/first-setup.md).** It goes from a bare VPS
 to a working HTTPS site. What follows is the summary and the day-to-day commands, all run from `backend/`.
 
 ## The stack
@@ -204,4 +207,4 @@ Rebuild from nothing. Containers and images are disposable; `backend/api/pb_data
 docker compose down && docker compose build --no-cache && docker compose up -d
 ```
 
-More symptoms and fixes in [backend/DEPLOYMENT.md](backend/DEPLOYMENT.md#when-something-is-wrong).
+More symptoms and fixes in [docs/deploying/first-setup.md](docs/deploying/first-setup.md#when-something-is-wrong).

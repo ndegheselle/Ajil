@@ -17,7 +17,7 @@ config, a plugin, a resolver, and their upgrades — for what is, at bottom, hal
 over a file's path and text, with a name and a `why` printed on failure. `npm run lint:arch`
 runs them; `npm run check` runs it before the build.
 
-The rules, and what each buys, are tabulated in `ARCHITECTURE.md`.
+The rules, and what each buys, are tabulated in [CLAUDE.md](../../CLAUDE.md#where-code-goes).
 
 ## Consequences
 

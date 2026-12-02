@@ -19,12 +19,13 @@ Budget about 30 minutes, most of it waiting on the first Docker build.
 - [9. Set up PocketBase](#9-set-up-pocketbase)
 - [10. Check it works](#10-check-it-works)
 - [11. Automatic deploys](#11-automatic-deploys)
-- [Running it from here](#running-it-from-here)
+  - [Back up](#back-up)
+  - [Restore a backup](#restore-a-backup)
 - [When something is wrong](#when-something-is-wrong)
 
 ## What you are building
 
-Five containers on one internal Docker network, defined in [compose.yml](compose.yml):
+Five containers on one internal Docker network, defined in [compose.yml](../../backend/compose.yml):
 
 ```
                             :80  :443
@@ -308,7 +309,7 @@ and logging are useless — see
 
 On the same page, enable the *Batch API*. It is off by default, and the back office saves an entity
 together with its children in a single batch request
-([packages/pocketbase/src/batch.ts](../frontend/packages/pocketbase/src/batch.ts)). Without it,
+([packages/pocketbase/src/batch.ts](../../frontend/packages/pocketbase/src/batch.ts)). Without it,
 every such save fails with a `403`. Raise *Max allowed batch requests* if a save sends more
 records than the limit allows.
 
@@ -374,13 +375,13 @@ browser, sign in, and confirm the requests go to `api.lubriciel.ovh` in the netw
 ## 11. Automatic deploys
 
 From here on, a push to the `production` branch deploys.
-[.github/workflows/deploy.yml](../.github/workflows/deploy.yml) runs the same check as every
+[.github/workflows/deploy.yml](../../.github/workflows/deploy.yml) runs the same check as every
 other push. If it passes, the workflow connects to the server over SSH and runs
-[scripts/deploy.sh](scripts/deploy.sh), which does four things:
+[scripts/deploy.sh](../../backend/scripts/deploy.sh), which does four things:
 
 1. checks out `origin/production`;
 2. builds the images while the current version keeps serving;
-3. backs up `api/pb_data` with [scripts/backup.sh](scripts/backup.sh);
+3. backs up `api/pb_data` with [scripts/backup.sh](../../backend/scripts/backup.sh);
 4. restarts on the new images. Migrations run as the api starts.
 
 If any step fails, the script stops and the running version stays up.

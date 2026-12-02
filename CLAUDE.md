@@ -1,7 +1,7 @@
 # Working in this repository
 
 An npm workspace rooted in `frontend/`: the `frontend/admin/` Vue app on three packages in
-`frontend/packages/`, with a PocketBase backend in `backend/api/`. Read [ARCHITECTURE.md](ARCHITECTURE.md) first — it is short, and the
+`frontend/packages/`, with a PocketBase backend in `backend/api/`. Read [docs/architecture.md](docs/architecture.md) first — it is short, and the
 boundaries it describes are enforced.
 
 ## Before you finish
@@ -49,7 +49,7 @@ and delete buttons, `useActivityEdit` the editor and its save — rather than on
 
 Full reasoning in [ADR 0009](docs/adr/0009-logic-lives-outside-components.md); the rest of the
 decisions are in [docs/adr/](docs/adr/README.md), and each feature is documented in
-[docs/features/](docs/features/README.md).
+[docs/business/](docs/business/README.md).
 
 ## Writing tests
 

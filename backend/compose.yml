@@ -1,4 +1,4 @@
-# Production stack for a single host. See DEPLOYMENT.md for the full procedure.
+# Production stack for a single host. See docs/deploying/first-setup.md for the full procedure.
 #
 # Five containers on one internal network. Only nginx publishes ports; app, admin and api are
 # reachable by service name from inside the network and from nowhere else.

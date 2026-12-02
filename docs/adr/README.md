@@ -4,8 +4,8 @@ One file per decision, numbered in the order they were taken. An ADR records *wh
 is the way it is - the constraint at the time, the alternatives, and what the choice costs -
 so that changing it later is a decision rather than an accident.
 
-`ARCHITECTURE.md` describes the shape of the code as it stands today. These describe how it
-got that shape. When the two disagree, `ARCHITECTURE.md` is wrong.
+[architecture.md](../architecture.md) describes the shape of the code as it stands today. These describe how it
+got that shape. When the two disagree, architecture.md is wrong.
 
 | # | Decision | Status |
 |---|---|---|
