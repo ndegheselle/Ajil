@@ -1,5 +1,6 @@
 import 'package:ajil/features/activities/models/activity.dart';
 import 'package:ajil/features/activities/routes.dart';
+import 'package:ajil/features/activities/ui/_parts/draft_badge.dart';
 import 'package:ajil/features/activities/ui/_parts/favorite_button.dart';
 import 'package:ajil/ui/content/surfaces.dart';
 import 'package:ajil/ui/i18n/strings.g.dart';
@@ -60,6 +61,7 @@ class ActivityCard extends StatelessWidget {
                       child: Text(family.toUpperCase(), style: context.overlineText),
                     ),
                   Positioned(right: 6, top: 6, child: FavoriteButton(activity: activity)),
+                  if (activity.state == ActivityState.draft) const Positioned(left: 12, bottom: 10, child: DraftBadge()),
                 ],
               ),
               Padding(

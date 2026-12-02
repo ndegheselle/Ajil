@@ -4,6 +4,7 @@ import 'package:ajil/features/activities/state/catalogue.dart';
 import 'package:ajil/features/activities/state/favorites.dart';
 import 'package:ajil/features/activities/ui/activity/activity_card.dart';
 import 'package:ajil/features/activities/ui/activity/activity_details.dart';
+import 'package:ajil/features/activities/ui/_parts/draft_badge.dart';
 import 'package:ajil/features/activities/ui/_parts/favorite_button.dart';
 import 'package:ajil/features/activities/ui/_parts/supplies.dart';
 import 'package:ajil/features/planning/ui/day_plan/planning_mode.dart';
@@ -62,6 +63,7 @@ class _ActivitySheet extends ConsumerWidget {
       if (activity.place.indoor) t.activities.fields.indoor,
     ];
     final resources = resourcesOf(activity);
+    final draft = activity.state == ActivityState.draft;
 
     return AppPage(
       header: BackHeader(
@@ -71,7 +73,8 @@ class _ActivitySheet extends ConsumerWidget {
       body: PageScroll(
         children: [
           Text(factsOf(t, activity), style: context.labelText),
-          if (place.isNotEmpty) Wrap(spacing: 6, children: [for (final where in place) Tag(where)]),
+          if (draft || place.isNotEmpty)
+            Wrap(spacing: 6, children: [if (draft) const DraftBadge(), for (final where in place) Tag(where)]),
           if (activity.summary.isNotEmpty)
             Text(activity.summary, style: context.bodyText.copyWith(fontSize: context.headingText.fontSize)),
           HtmlText(activity.description),

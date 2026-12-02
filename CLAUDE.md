@@ -87,12 +87,6 @@ app's real catalogue, so assertions are on the copy a user would read.
 - **Destructure a composable** in `<script setup>` — a ref reached through an object is not
   unwrapped in a template.
 
-## Standards
-@standards/writting/structure.md
-@standards/writting/coding.md
-@standards/writting/tests.md
-@standards/writting/documentation.md
-
 ## Things that will bite
 
 - A model's `EntityMapper` owns the relations it needs expanded, so `toEntity` and the fetch

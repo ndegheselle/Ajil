@@ -1,5 +1,6 @@
 {
     "minutes": "{minutes} min",
+    "draft": "Draft",
     "catalogue": {
         "title": "Catalogue",
         "searchHint": "A game, an idea, a goal…",

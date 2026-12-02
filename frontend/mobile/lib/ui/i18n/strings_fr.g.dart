@@ -72,6 +72,9 @@ class Translations$activities$fr {
 	/// fr: '{minutes} min'
 	String minutes({required Object minutes}) => '${minutes} min';
 
+	/// fr: 'Brouillon'
+	String get draft => 'Brouillon';
+
 	late final Translations$activities$catalogue$fr catalogue = Translations$activities$catalogue$fr.internal(_root);
 	late final Translations$activities$filters$fr filters = Translations$activities$filters$fr.internal(_root);
 	late final Translations$activities$fields$fr fields = Translations$activities$fields$fr.internal(_root);
@@ -1515,6 +1518,7 @@ extension on Translations {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
 			'activities.minutes' => ({required Object minutes}) => '${minutes} min',
+			'activities.draft' => 'Brouillon',
 			'activities.catalogue.title' => 'Catalogue',
 			'activities.catalogue.searchHint' => 'Un jeu, une idée, un objectif…',
 			'activities.catalogue.empty' => 'Aucune activité ne correspond à votre recherche. Essayez d\'élargir vos filtres.',

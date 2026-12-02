@@ -67,6 +67,7 @@ class _Translations$activities$en extends Translations$activities$fr {
 
 	// Translations
 	@override String minutes({required Object minutes}) => '${minutes} min';
+	@override String get draft => 'Draft';
 	@override late final _Translations$activities$catalogue$en catalogue = _Translations$activities$catalogue$en._(_root);
 	@override late final _Translations$activities$filters$en filters = _Translations$activities$filters$en._(_root);
 	@override late final _Translations$activities$fields$en fields = _Translations$activities$fields$en._(_root);
@@ -1026,6 +1027,7 @@ extension on TranslationsEn {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
 			'activities.minutes' => ({required Object minutes}) => '${minutes} min',
+			'activities.draft' => 'Draft',
 			'activities.catalogue.title' => 'Catalogue',
 			'activities.catalogue.searchHint' => 'A game, an idea, a goal…',
 			'activities.catalogue.empty' => 'No activity matches your search. Try widening your filters.',

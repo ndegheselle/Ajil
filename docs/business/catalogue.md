@@ -19,6 +19,9 @@ and the filters stay at the top while the list scrolls.
 A card shows a picture, the family (*AVENTURE*), the title, and the format, duration and number
 of players: *Grand jeu · 90 min · 8–20 joueurs*. A saved activity is marked *ENREGISTRÉ*.
 
+**Only published activities are listed.** An admin also sees the drafts, marked *Brouillon* on
+the card and on the sheet. The backend enforces it: a user cannot open a draft even by its link.
+
 ## Search and filters
 
 - The search looks in the titles.
