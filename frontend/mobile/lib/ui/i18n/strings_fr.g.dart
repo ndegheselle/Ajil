@@ -391,9 +391,6 @@ class Translations$activities$filters$fr {
 	/// fr: 'Filtrer les activités'
 	String get open => 'Filtrer les activités';
 
-	/// fr: 'Tous'
-	String get any => 'Tous';
-
 	/// fr: '{count} lieux'
 	String locations({required Object count}) => '${count} lieux';
 
@@ -549,9 +546,6 @@ class Translations$activities$actions$fr {
 
 	/// fr: 'Modifier'
 	String get edit => 'Modifier';
-
-	/// fr: 'Enregistrer'
-	String get save => 'Enregistrer';
 
 	/// fr: 'Enregistrée'
 	String get saved => 'Enregistrée';
@@ -857,20 +851,11 @@ class Translations$planning$mode$fr {
 	/// fr: 'Remplacer « {name} »'
 	String replacing({required Object name}) => 'Remplacer « ${name} »';
 
-	/// fr: 'Annuler'
-	String get cancel => 'Annuler';
-
-	/// fr: 'Valider'
-	String get confirm => 'Valider';
-
 	/// fr: 'Ajouter au planning'
 	String get add => 'Ajouter au planning';
 
 	/// fr: 'Retirer du planning'
 	String get remove => 'Retirer du planning';
-
-	/// fr: 'Remplacer'
-	String get replace => 'Remplacer';
 }
 
 // Path: planning.plan
@@ -887,9 +872,6 @@ class Translations$planning$plan$fr {
 	/// fr: 'Rien de prévu. Ajoutez une activité ou un temps.'
 	String get empty => 'Rien de prévu. Ajoutez une activité ou un temps.';
 
-	/// fr: 'Ajouter'
-	String get add => 'Ajouter';
-
 	/// fr: 'Touchez un bloc pour changer son heure ou sa durée, ou maintenez-le pour le déplacer.'
 	String get hint => 'Touchez un bloc pour changer son heure ou sa durée, ou maintenez-le pour le déplacer.';
 
@@ -898,12 +880,6 @@ class Translations$planning$plan$fr {
 
 	/// fr: 'Le premier bloc commence à cette heure ; les suivants s'enchaînent.'
 	String get startHint => 'Le premier bloc commence à cette heure ; les suivants s\'enchaînent.';
-
-	/// fr: 'Valider'
-	String get confirm => 'Valider';
-
-	/// fr: 'Remplacer'
-	String get replace => 'Remplacer';
 
 	/// fr: 'Retirer'
 	String get remove => 'Retirer';
@@ -916,9 +892,6 @@ class Translations$planning$plan$fr {
 
 	/// fr: 'Les blocs sont enregistrés à leur heure, ce jour-là.'
 	String get saveHint => 'Les blocs sont enregistrés à leur heure, ce jour-là.';
-
-	/// fr: 'Enregistrer'
-	String get saveConfirm => 'Enregistrer';
 
 	/// fr: 'Planning enregistré'
 	String get saved => 'Planning enregistré';
@@ -955,9 +928,6 @@ class Translations$planning$plan$fr {
 
 	/// fr: 'Durée'
 	String get length => 'Durée';
-
-	/// fr: 'Ajouter'
-	String get addConfirm => 'Ajouter';
 }
 
 // Path: planning.dates
@@ -1140,6 +1110,15 @@ class Translations$ui$actions$fr {
 
 	/// fr: 'Réinitialiser'
 	String get reset => 'Réinitialiser';
+
+	/// fr: 'Valider'
+	String get confirm => 'Valider';
+
+	/// fr: 'Ajouter'
+	String get add => 'Ajouter';
+
+	/// fr: 'Remplacer'
+	String get replace => 'Remplacer';
 
 	late final Translations$ui$actions$results$fr results = Translations$ui$actions$results$fr.internal(_root);
 }
@@ -1529,7 +1508,6 @@ extension on Translations {
 			'activities.catalogue.segments.shared' => 'Partagés avec moi',
 			'activities.filters.title' => 'Filtres',
 			'activities.filters.open' => 'Filtrer les activités',
-			'activities.filters.any' => 'Tous',
 			'activities.filters.locations' => ({required Object count}) => '${count} lieux',
 			'activities.filters.age.from' => ({required Object min}) => '${min} ans et +',
 			'activities.filters.age.upTo' => ({required Object max}) => 'Jusqu\'à ${max} ans',
@@ -1608,7 +1586,6 @@ extension on Translations {
 			'activities.sheet.openResource' => 'Ouvrir la ressource',
 			'activities.actions.share' => 'Partager',
 			'activities.actions.edit' => 'Modifier',
-			'activities.actions.save' => 'Enregistrer',
 			'activities.actions.saved' => 'Enregistrée',
 			'activities.actions.guided' => 'Mode guidé',
 			'activities.actions.quickMode' => 'Mode rapide',
@@ -1669,24 +1646,17 @@ extension on Translations {
 			'planning.mode.title' => 'Planification en cours',
 			'planning.mode.count' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'aucun bloc', one: '${n} bloc', other: '${n} blocs', ), 
 			'planning.mode.replacing' => ({required Object name}) => 'Remplacer « ${name} »',
-			'planning.mode.cancel' => 'Annuler',
-			'planning.mode.confirm' => 'Valider',
 			'planning.mode.add' => 'Ajouter au planning',
 			'planning.mode.remove' => 'Retirer du planning',
-			'planning.mode.replace' => 'Remplacer',
 			'planning.plan.title' => 'Planning de la journée',
 			'planning.plan.empty' => 'Rien de prévu. Ajoutez une activité ou un temps.',
-			'planning.plan.add' => 'Ajouter',
 			'planning.plan.hint' => 'Touchez un bloc pour changer son heure ou sa durée, ou maintenez-le pour le déplacer.',
 			'planning.plan.startTitle' => 'Heure de début',
 			'planning.plan.startHint' => 'Le premier bloc commence à cette heure ; les suivants s\'enchaînent.',
-			'planning.plan.confirm' => 'Valider',
-			'planning.plan.replace' => 'Remplacer',
 			'planning.plan.remove' => 'Retirer',
 			'planning.plan.save' => 'Enregistrer le planning',
 			'planning.plan.saveTitle' => 'Jour du planning',
 			'planning.plan.saveHint' => 'Les blocs sont enregistrés à leur heure, ce jour-là.',
-			'planning.plan.saveConfirm' => 'Enregistrer',
 			'planning.plan.saved' => 'Planning enregistré',
 			'planning.plan.saveFailed' => 'Le planning n\'a pas pu être enregistré.',
 			'planning.plan.addTitle' => 'Ajouter au planning',
@@ -1699,7 +1669,6 @@ extension on Translations {
 			'planning.plan.labelHint' => 'Repas, goûter, transition…',
 			'planning.plan.start' => 'Début',
 			'planning.plan.length' => 'Durée',
-			'planning.plan.addConfirm' => 'Ajouter',
 			'planning.empty' => 'Rien de prévu sur cette période.',
 			'planning.range' => 'Afficher par',
 			'planning.ranges.day' => 'Jour',
@@ -1757,6 +1726,9 @@ extension on Translations {
 			'ui.actions.retry' => 'Réessayer',
 			'ui.actions.apply' => 'Appliquer',
 			'ui.actions.reset' => 'Réinitialiser',
+			'ui.actions.confirm' => 'Valider',
+			'ui.actions.add' => 'Ajouter',
+			'ui.actions.replace' => 'Remplacer',
 			'ui.actions.results.saved' => 'Enregistré',
 			'ui.comingSoon.title' => 'Bientôt disponible',
 			'ui.comingSoon.body' => 'Cet écran n\'est pas encore construit.',

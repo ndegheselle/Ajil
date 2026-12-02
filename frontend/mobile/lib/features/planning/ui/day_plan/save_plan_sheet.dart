@@ -39,7 +39,7 @@ Future<DateTime?> askPlanDay(BuildContext context, {required DateTime initial}) 
     actionsBuilder: (sheetContext) => FButton(
       prefix: const Icon(FLucideIcons.save),
       onPress: () => Navigator.of(sheetContext).pop(fromCalendarDate(chosen)),
-      child: Text(t.saveConfirm),
+      child: Text(context.t.ui.actions.save),
     ),
   );
 }

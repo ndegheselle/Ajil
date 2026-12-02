@@ -153,7 +153,7 @@ class _DayPlanPageState extends ConsumerState<DayPlanPage> {
                   variant: .outline,
                   prefix: const Icon(FLucideIcons.plus),
                   onPress: _add,
-                  child: Text(t.add),
+                  child: Text(context.t.ui.actions.add),
                 ),
               ),
               if (blocks.isNotEmpty)
@@ -378,7 +378,7 @@ Future<int?> _askStartTime(BuildContext context) {
       ],
     ),
     actionsBuilder: (sheetContext) =>
-        FButton(onPress: () => Navigator.of(sheetContext).pop(chosen), child: Text(t.confirm)),
+        FButton(onPress: () => Navigator.of(sheetContext).pop(chosen), child: Text(context.t.ui.actions.confirm)),
   );
 }
 
@@ -470,7 +470,7 @@ class _NamedBlockFormState extends State<_NamedBlockForm> {
             onPress: value.text.trim().isEmpty
                 ? null
                 : () => widget.onAdd((label: value.text, start: _start, minutes: _minutes)),
-            child: Text(t.addConfirm),
+            child: Text(context.t.ui.actions.add),
           ),
         ),
       ],
@@ -510,7 +510,7 @@ Future<void> _showBlockSheet(BuildContext context, WidgetRef ref, PlannedBlock b
                 Navigator.of(sheetContext).pop();
                 context.go(ActivitiesRoutes.catalogue);
               },
-              child: Text(t.replace),
+              child: Text(context.t.ui.actions.replace),
             ),
           ),
         Expanded(

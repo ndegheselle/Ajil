@@ -156,7 +156,7 @@ class _ActivitySheet extends ConsumerWidget {
                     ),
                   ),
                   FTooltip(
-                    tipBuilder: (context, _) => Text(saved ? t.activities.actions.saved : t.activities.actions.save),
+                    tipBuilder: (context, _) => Text(saved ? t.activities.actions.saved : t.ui.actions.save),
                     child: FavoriteButton(activity: activity),
                   ),
                   FTooltip(

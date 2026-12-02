@@ -16,26 +16,19 @@
             "other": "{n} blocks"
         },
         "replacing": "Replacing “{name}”",
-        "cancel": "Cancel",
-        "confirm": "Confirm",
         "add": "Add to planning",
-        "remove": "Remove from planning",
-        "replace": "Replace"
+        "remove": "Remove from planning"
     },
     "plan": {
         "title": "The day's planning",
         "empty": "Nothing planned. Add an activity or a time.",
-        "add": "Add",
         "hint": "Tap a block to change its time or length, or hold it to move it.",
         "startTitle": "Start time",
         "startHint": "The first block starts at this time; the others follow on.",
-        "confirm": "Confirm",
-        "replace": "Replace",
         "remove": "Remove",
         "save": "Save the planning",
         "saveTitle": "The planning's day",
         "saveHint": "The blocks are saved at their time, on that day.",
-        "saveConfirm": "Save",
         "saved": "Planning saved",
         "saveFailed": "The planning could not be saved.",
         "addTitle": "Add to the planning",
@@ -47,8 +40,7 @@
         "label": "Name",
         "labelHint": "Meal, snack, transition…",
         "start": "Start",
-        "length": "Length",
-        "addConfirm": "Add"
+        "length": "Length"
     },
     "empty": "Nothing planned for this period.",
     "range": "Show by",

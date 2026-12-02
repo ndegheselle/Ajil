@@ -16,26 +16,19 @@
             "other": "{n} blocs"
         },
         "replacing": "Remplacer « {name} »",
-        "cancel": "Annuler",
-        "confirm": "Valider",
         "add": "Ajouter au planning",
-        "remove": "Retirer du planning",
-        "replace": "Remplacer"
+        "remove": "Retirer du planning"
     },
     "plan": {
         "title": "Planning de la journée",
         "empty": "Rien de prévu. Ajoutez une activité ou un temps.",
-        "add": "Ajouter",
         "hint": "Touchez un bloc pour changer son heure ou sa durée, ou maintenez-le pour le déplacer.",
         "startTitle": "Heure de début",
         "startHint": "Le premier bloc commence à cette heure ; les suivants s'enchaînent.",
-        "confirm": "Valider",
-        "replace": "Remplacer",
         "remove": "Retirer",
         "save": "Enregistrer le planning",
         "saveTitle": "Jour du planning",
         "saveHint": "Les blocs sont enregistrés à leur heure, ce jour-là.",
-        "saveConfirm": "Enregistrer",
         "saved": "Planning enregistré",
         "saveFailed": "Le planning n'a pas pu être enregistré.",
         "addTitle": "Ajouter au planning",
@@ -47,8 +40,7 @@
         "label": "Nom",
         "labelHint": "Repas, goûter, transition…",
         "start": "Début",
-        "length": "Durée",
-        "addConfirm": "Ajouter"
+        "length": "Durée"
     },
     "empty": "Rien de prévu sur cette période.",
     "range": "Afficher par",

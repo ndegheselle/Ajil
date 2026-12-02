@@ -7,6 +7,9 @@
         "retry": "Réessayer",
         "apply": "Appliquer",
         "reset": "Réinitialiser",
+        "confirm": "Valider",
+        "add": "Ajouter",
+        "replace": "Remplacer",
         "results": {
             "saved": "Enregistré"
         }

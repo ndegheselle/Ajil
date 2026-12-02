@@ -43,7 +43,7 @@ class PlanningFooter extends ConsumerWidget {
               size: .sm,
               mainAxisSize: .min,
               onPress: replaced == null ? notifier.cancel : notifier.stopReplacing,
-              child: Text(t.cancel),
+              child: Text(context.t.ui.actions.cancel),
             ),
             FButton(
               size: .sm,
@@ -52,7 +52,7 @@ class PlanningFooter extends ConsumerWidget {
                 notifier.stopReplacing();
                 context.push(PlanningRoutes.dayPlan);
               },
-              child: Text(t.confirm),
+              child: Text(context.t.ui.actions.confirm),
             ),
           ],
         ),
@@ -78,7 +78,7 @@ class AddToPlanningButton extends ConsumerWidget {
       tipBuilder: (context, _) => Text(switch (action) {
         PickAction.add => t.add,
         PickAction.remove => t.remove,
-        PickAction.replace => t.replace,
+        PickAction.replace => context.t.ui.actions.replace,
       }),
       child: FButton.icon(
         variant: .secondary,

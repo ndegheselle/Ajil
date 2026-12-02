@@ -359,7 +359,6 @@ class _Translations$activities$filters$en extends Translations$activities$filter
 	// Translations
 	@override String get title => 'Filters';
 	@override String get open => 'Filter activities';
-	@override String get any => 'Any';
 	@override String locations({required Object count}) => '${count} places';
 	@override late final _Translations$activities$filters$age$en age = _Translations$activities$filters$age$en._(_root);
 	@override late final _Translations$activities$filters$participants$en participants = _Translations$activities$filters$participants$en._(_root);
@@ -435,7 +434,6 @@ class _Translations$activities$actions$en extends Translations$activities$action
 	// Translations
 	@override String get share => 'Share';
 	@override String get edit => 'Edit';
-	@override String get save => 'Save';
 	@override String get saved => 'Saved';
 	@override String get guided => 'Guided mode';
 	@override String get quickMode => 'Quick mode';
@@ -627,11 +625,8 @@ class _Translations$planning$mode$en extends Translations$planning$mode$fr {
 		other: '${n} blocks',
 	);
 	@override String replacing({required Object name}) => 'Replacing “${name}”';
-	@override String get cancel => 'Cancel';
-	@override String get confirm => 'Confirm';
 	@override String get add => 'Add to planning';
 	@override String get remove => 'Remove from planning';
-	@override String get replace => 'Replace';
 }
 
 // Path: planning.plan
@@ -643,17 +638,13 @@ class _Translations$planning$plan$en extends Translations$planning$plan$fr {
 	// Translations
 	@override String get title => 'The day\'s planning';
 	@override String get empty => 'Nothing planned. Add an activity or a time.';
-	@override String get add => 'Add';
 	@override String get hint => 'Tap a block to change its time or length, or hold it to move it.';
 	@override String get startTitle => 'Start time';
 	@override String get startHint => 'The first block starts at this time; the others follow on.';
-	@override String get confirm => 'Confirm';
-	@override String get replace => 'Replace';
 	@override String get remove => 'Remove';
 	@override String get save => 'Save the planning';
 	@override String get saveTitle => 'The planning\'s day';
 	@override String get saveHint => 'The blocks are saved at their time, on that day.';
-	@override String get saveConfirm => 'Save';
 	@override String get saved => 'Planning saved';
 	@override String get saveFailed => 'The planning could not be saved.';
 	@override String get addTitle => 'Add to the planning';
@@ -666,7 +657,6 @@ class _Translations$planning$plan$en extends Translations$planning$plan$fr {
 	@override String get labelHint => 'Meal, snack, transition…';
 	@override String get start => 'Start';
 	@override String get length => 'Length';
-	@override String get addConfirm => 'Add';
 }
 
 // Path: planning.dates
@@ -791,6 +781,9 @@ class _Translations$ui$actions$en extends Translations$ui$actions$fr {
 	@override String get retry => 'Try again';
 	@override String get apply => 'Apply';
 	@override String get reset => 'Reset';
+	@override String get confirm => 'Confirm';
+	@override String get add => 'Add';
+	@override String get replace => 'Replace';
 	@override late final _Translations$ui$actions$results$en results = _Translations$ui$actions$results$en._(_root);
 }
 
@@ -1038,7 +1031,6 @@ extension on TranslationsEn {
 			'activities.catalogue.segments.shared' => 'Shared with me',
 			'activities.filters.title' => 'Filters',
 			'activities.filters.open' => 'Filter activities',
-			'activities.filters.any' => 'Any',
 			'activities.filters.locations' => ({required Object count}) => '${count} places',
 			'activities.filters.age.from' => ({required Object min}) => '${min} years and up',
 			'activities.filters.age.upTo' => ({required Object max}) => 'Up to ${max} years',
@@ -1117,7 +1109,6 @@ extension on TranslationsEn {
 			'activities.sheet.openResource' => 'Open the resource',
 			'activities.actions.share' => 'Share',
 			'activities.actions.edit' => 'Edit',
-			'activities.actions.save' => 'Save',
 			'activities.actions.saved' => 'Saved',
 			'activities.actions.guided' => 'Guided mode',
 			'activities.actions.quickMode' => 'Quick mode',
@@ -1178,24 +1169,17 @@ extension on TranslationsEn {
 			'planning.mode.title' => 'Currently planning',
 			'planning.mode.count' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'no block', one: '${n} block', other: '${n} blocks', ), 
 			'planning.mode.replacing' => ({required Object name}) => 'Replacing “${name}”',
-			'planning.mode.cancel' => 'Cancel',
-			'planning.mode.confirm' => 'Confirm',
 			'planning.mode.add' => 'Add to planning',
 			'planning.mode.remove' => 'Remove from planning',
-			'planning.mode.replace' => 'Replace',
 			'planning.plan.title' => 'The day\'s planning',
 			'planning.plan.empty' => 'Nothing planned. Add an activity or a time.',
-			'planning.plan.add' => 'Add',
 			'planning.plan.hint' => 'Tap a block to change its time or length, or hold it to move it.',
 			'planning.plan.startTitle' => 'Start time',
 			'planning.plan.startHint' => 'The first block starts at this time; the others follow on.',
-			'planning.plan.confirm' => 'Confirm',
-			'planning.plan.replace' => 'Replace',
 			'planning.plan.remove' => 'Remove',
 			'planning.plan.save' => 'Save the planning',
 			'planning.plan.saveTitle' => 'The planning\'s day',
 			'planning.plan.saveHint' => 'The blocks are saved at their time, on that day.',
-			'planning.plan.saveConfirm' => 'Save',
 			'planning.plan.saved' => 'Planning saved',
 			'planning.plan.saveFailed' => 'The planning could not be saved.',
 			'planning.plan.addTitle' => 'Add to the planning',
@@ -1208,7 +1192,6 @@ extension on TranslationsEn {
 			'planning.plan.labelHint' => 'Meal, snack, transition…',
 			'planning.plan.start' => 'Start',
 			'planning.plan.length' => 'Length',
-			'planning.plan.addConfirm' => 'Add',
 			'planning.empty' => 'Nothing planned for this period.',
 			'planning.range' => 'Show by',
 			'planning.ranges.day' => 'Day',
@@ -1266,6 +1249,9 @@ extension on TranslationsEn {
 			'ui.actions.retry' => 'Try again',
 			'ui.actions.apply' => 'Apply',
 			'ui.actions.reset' => 'Reset',
+			'ui.actions.confirm' => 'Confirm',
+			'ui.actions.add' => 'Add',
+			'ui.actions.replace' => 'Replace',
 			'ui.actions.results.saved' => 'Saved',
 			'ui.comingSoon.title' => 'Coming soon',
 			'ui.comingSoon.body' => 'This screen is not built yet.',

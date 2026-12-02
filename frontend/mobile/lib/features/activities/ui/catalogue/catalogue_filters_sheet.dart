@@ -19,7 +19,7 @@ String quickRangeText(Translations t, QuickFilter quick, RangeLabel range) {
   final isAge = quick == QuickFilter.age;
 
   return switch (range) {
-    AnyRange() => t.activities.filters.any,
+    AnyRange() => t.ui.range.any,
     FromRange(:final min) => isAge ? age.from(min: min) : children.from(min: min),
     UpToRange(:final max) => isAge ? age.upTo(max: max) : children.upTo(max: max),
     ExactRange(:final value) => isAge ? age.exactly(min: value) : children.exactly(min: value),

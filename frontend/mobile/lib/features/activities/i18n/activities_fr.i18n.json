@@ -16,7 +16,6 @@
     "filters": {
         "title": "Filtres",
         "open": "Filtrer les activités",
-        "any": "Tous",
         "locations": "{count} lieux",
         "age": {
             "from": "{min} ans et +",
@@ -123,7 +122,6 @@
     "actions": {
         "share": "Partager",
         "edit": "Modifier",
-        "save": "Enregistrer",
         "saved": "Enregistrée",
         "guided": "Mode guidé",
         "quickMode": "Mode rapide"

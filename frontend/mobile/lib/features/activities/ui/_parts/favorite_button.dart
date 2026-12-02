@@ -42,7 +42,7 @@ class FavoriteButton extends ConsumerWidget {
 
     return FButton.icon(
       variant: .secondary,
-      semanticsLabel: favorite ? t.saved : t.save,
+      semanticsLabel: favorite ? t.saved : context.t.ui.actions.save,
       onPress: () => toggleFavorite(context, ref, activity),
       child: favorite
           ? Icon(FLucideIcons.heart, color: context.theme.colors.destructive)
