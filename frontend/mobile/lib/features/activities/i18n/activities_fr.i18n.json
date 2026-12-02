@@ -140,7 +140,8 @@
         "instructions": "Consignes",
         "tips": "Conseils",
         "advice": "Pour cette activité",
-        "supplies": "Matériel de l'étape"
+        "supplies": "Matériel de l'étape",
+        "historyRefused": "Ce passage n'a pas pu être enregistré dans l'historique."
     },
     "feedback": {
         "bravo": "Bravo !",

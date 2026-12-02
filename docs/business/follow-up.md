@@ -1,7 +1,8 @@
 # Follow-up
 
 The *Suivi* tab: what the user has to do, the validations, the bilans, and the history of what was
-run. None of it is built. The design notes that this tab's detail is still to be worked out.
+run. Only the history is built, in a simpler form than the design. The design notes that this
+tab's detail is still to be worked out.
 
 | Screen | | Status |
 |---|---|---|
@@ -11,7 +12,7 @@ run. None of it is built. The design notes that this tab's detail is still to be
 | C09 | Confirming a whole event's validation | Not built |
 | C04 | *Bilans* | Not built |
 | C06 | *Bilan pédagogique* | Not built |
-| C05 | *Historique* | Not built |
+| C05 | *Historique* | Built, simpler: see [below](#differs-from-the-design) |
 | C07 | *Rapport pédagogique* | Not built |
 
 Three segments: *À faire*, *Bilans*, *Historique*.
@@ -79,3 +80,26 @@ sections:
 
 *Prévisualiser*, *Enregistrer*, *Partager*. **The trends are the group's. The report never
 measures a child's own progress.**
+
+## Differs from the design
+
+The history lists **runs, not réalisations**, since *Enregistrer* (A09) is not built:
+
+- **A run is recorded when the guided mode opens**, as *Commencée*, and becomes *Terminée* with
+  the last step's *Terminer*. A run left halfway stays *Commencée*.
+- **A run keeps the step it was left at.** Its entry shows *Étape 3*, and opens the guided mode
+  at that step; the steps reached from then on are that run's. A step not saved — the network
+  failed — only means the run resumes from an earlier one.
+- **Every run is its own entry**: running an activity twice shows it twice.
+- *Terminer* with no run started — opened on another device, or its start not saved — adds a
+  *Terminée* run on its own.
+- Failing to record a run says so, and never stops the run.
+- An entry shows the activity, when the run started and its state, the latest first. A finished
+  run opens the activity's sheet. A run of an activity the user can no longer read shows *Activité
+  indisponible*.
+
+## Not finished
+
+- *À faire* and *Bilans* show *Bientôt disponible*.
+- The history has no period, no group and no split by category, and no *Préparer un rapport*.
+- Only the latest 200 runs are listed.

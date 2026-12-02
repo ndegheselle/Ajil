@@ -1,5 +1,19 @@
 {
     "screens": {
         "tab": "Follow-up"
+    },
+    "segments(map)": {
+        "toDo": "To do",
+        "reviews": "Reviews",
+        "history": "History"
+    },
+    "history": {
+        "empty": "Activities run in guided mode will show here.",
+        "unavailable": "Activity unavailable",
+        "resume": "Step {step}",
+        "state(map)": {
+            "started": "Started",
+            "finished": "Finished"
+        }
     }
 }

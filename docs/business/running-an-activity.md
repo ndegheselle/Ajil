@@ -72,7 +72,8 @@ a *well done*, a like, the favourite heart, and a comment.
 
 Also:
 
-- **Nothing records that an activity was run**: no réalisation, no history.
+- **No réalisation is saved.** Opening the guided mode and finishing it are recorded as a run
+  in the [history](follow-up.md#differs-from-the-design) instead.
 - **There is no *Activité en cours* banner.** Leaving the run returns to the sheet.
 - **A step's safety** shows as the activity's warning, not as a tab of the step.
 - **No leader is named per step**, since there are no events yet.

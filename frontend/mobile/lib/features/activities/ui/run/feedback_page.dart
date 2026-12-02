@@ -79,7 +79,11 @@ class _FeedbackState extends ConsumerState<_Feedback> {
         children: [
           const Icon(FLucideIcons.partyPopper, size: 72),
           Text(t.bravo, style: context.titleText, textAlign: TextAlign.center),
-          Text(t.finished(name: widget.activity.name), style: context.captionText, textAlign: TextAlign.center),
+          Text(
+            t.finished(name: widget.activity.name),
+            style: context.captionText,
+            textAlign: TextAlign.center,
+          ),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             spacing: 12,
@@ -105,9 +109,7 @@ class _FeedbackState extends ConsumerState<_Feedback> {
         ],
       ),
       actions: BottomActionBar(
-        children: [
-          FButton(size: .lg, onPress: _leave, child: Text(t.leave)),
-        ],
+        children: [FButton(size: .lg, onPress: _leave, child: Text(t.leave))],
       ),
     );
   }

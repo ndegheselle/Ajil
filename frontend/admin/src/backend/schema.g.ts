@@ -379,10 +379,18 @@ export type UserActivityFeedbackRecord = {
 	user: RecordIdString
 }
 
+export const UserActivityHistoryStateOptions = {
+	"STARTED": "STARTED",
+	"FINISHED": "FINISHED",
+} as const
+export type UserActivityHistoryStateOptions = typeof UserActivityHistoryStateOptions[keyof typeof UserActivityHistoryStateOptions]
+
 export type UserActivityHistoryRecord = {
 	activity: RecordIdString
 	created: IsoAutoDateString
 	id: string
+	state: UserActivityHistoryStateOptions
+	step?: number
 	updated: IsoAutoDateString
 	user: RecordIdString
 }

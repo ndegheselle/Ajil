@@ -1,5 +1,19 @@
 {
     "screens": {
         "tab": "Suivi"
+    },
+    "segments(map)": {
+        "toDo": "À faire",
+        "reviews": "Bilans",
+        "history": "Historique"
+    },
+    "history": {
+        "empty": "Les activités lancées en mode guidé apparaîtront ici.",
+        "unavailable": "Activité indisponible",
+        "resume": "Étape {step}",
+        "state(map)": {
+            "started": "Commencée",
+            "finished": "Terminée"
+        }
     }
 }

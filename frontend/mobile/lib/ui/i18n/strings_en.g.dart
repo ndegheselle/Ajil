@@ -156,6 +156,12 @@ class _Translations$followUp$en extends Translations$followUp$fr {
 
 	// Translations
 	@override late final _Translations$followUp$screens$en screens = _Translations$followUp$screens$en._(_root);
+	@override Map<String, String> get segments => {
+		'toDo': 'To do',
+		'reviews': 'Reviews',
+		'history': 'History',
+	};
+	@override late final _Translations$followUp$history$en history = _Translations$followUp$history$en._(_root);
 }
 
 // Path: inventory
@@ -467,6 +473,7 @@ class _Translations$activities$run$en extends Translations$activities$run$fr {
 	@override String get tips => 'Tips';
 	@override String get advice => 'For this activity';
 	@override String get supplies => 'Materials for this step';
+	@override String get historyRefused => 'This run could not be saved to the history.';
 }
 
 // Path: activities.feedback
@@ -563,6 +570,22 @@ class _Translations$followUp$screens$en extends Translations$followUp$screens$fr
 
 	// Translations
 	@override String get tab => 'Follow-up';
+}
+
+// Path: followUp.history
+class _Translations$followUp$history$en extends Translations$followUp$history$fr {
+	_Translations$followUp$history$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get empty => 'Activities run in guided mode will show here.';
+	@override String get unavailable => 'Activity unavailable';
+	@override String resume({required Object step}) => 'Step ${step}';
+	@override Map<String, String> get state => {
+		'started': 'Started',
+		'finished': 'Finished',
+	};
 }
 
 // Path: inventory.screens
@@ -1128,6 +1151,7 @@ extension on TranslationsEn {
 			'activities.run.tips' => 'Tips',
 			'activities.run.advice' => 'For this activity',
 			'activities.run.supplies' => 'Materials for this step',
+			'activities.run.historyRefused' => 'This run could not be saved to the history.',
 			'activities.feedback.bravo' => 'Well done!',
 			'activities.feedback.finished' => ({required Object name}) => 'You finished “${name}”.',
 			'activities.feedback.like' => 'I like this activity',
@@ -1159,6 +1183,14 @@ extension on TranslationsEn {
 			'app.dock.pedagogy' => 'Pedagogy',
 			'create.screens.tab' => 'Create',
 			'followUp.screens.tab' => 'Follow-up',
+			'followUp.segments.toDo' => 'To do',
+			'followUp.segments.reviews' => 'Reviews',
+			'followUp.segments.history' => 'History',
+			'followUp.history.empty' => 'Activities run in guided mode will show here.',
+			'followUp.history.unavailable' => 'Activity unavailable',
+			'followUp.history.resume' => ({required Object step}) => 'Step ${step}',
+			'followUp.history.state.started' => 'Started',
+			'followUp.history.state.finished' => 'Finished',
 			'inventory.screens.inventory' => 'Inventory',
 			'notifications.screens.preferences' => 'Notifications',
 			'notifications.screens.inbox' => 'My notifications',

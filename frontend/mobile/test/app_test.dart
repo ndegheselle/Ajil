@@ -260,10 +260,42 @@ void main() {
       },
     );
 
-    await tester.tap(find.text('Suivi'));
+    await tester.tap(find.text('Pédagogie'));
     await tester.pumpAndSettle();
 
     expect(find.text('Bientôt disponible'), findsOneWidget);
-    expect(find.text('MAQUETTE C01'), findsOneWidget);
+    expect(find.text('MAQUETTE D01'), findsOneWidget);
+  });
+
+  testWidgets('the Suivi tab lists the runs under Historique', (tester) async {
+    await pumpApp(
+      tester,
+      user: sessionRecord(),
+      seeds: {
+        'users': [
+          {'id': 'u1', 'favorites': <String>[]},
+        ],
+        'user_activity_history': [
+          {
+            'id': 'h1',
+            'user': 'u1',
+            'activity': 'a1',
+            'state': 'FINISHED',
+            'created': '2026-12-01 09:00:00.000Z',
+            'expand': {
+              'activity': {'id': 'a1', 'name': 'Chasse au trésor'},
+            },
+          },
+        ],
+      },
+    );
+
+    await tester.tap(find.text('Suivi'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Historique'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Chasse au trésor'), findsOneWidget);
+    expect(find.text('Terminée'), findsOneWidget);
   });
 }

@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:ajil/features/activities/models/activity.dart';
 import 'package:ajil/features/activities/models/run.dart';
 import 'package:ajil/features/activities/models/step.dart';
 import 'package:ajil/features/activities/routes.dart';
 import 'package:ajil/features/activities/state/catalogue.dart';
 import 'package:ajil/features/activities/ui/_parts/supplies.dart';
+import 'package:ajil/features/follow_up/state/history.dart';
+import 'package:ajil/ui/async/run_action.dart';
 import 'package:ajil/ui/async/async_view.dart';
 import 'package:ajil/ui/content/html_text.dart';
 import 'package:ajil/ui/content/surfaces.dart';
@@ -17,8 +21,9 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 /// Guided mode (A07, A15): the steps the author wrote, one to a page. The step is in the route,
-/// and moving replaces it, so the whole run is one history entry: leaving it goes back to the
-/// sheet. The last step's *Terminer* replaces the run with the feedback screen.
+/// and moving replaces it, so the whole run is one entry of the navigation: leaving it goes back to the
+/// sheet. The last step's *Terminer* records the run as finished in the history, then replaces the
+/// run with the feedback screen.
 class RunPage extends ConsumerWidget {
   const RunPage({super.key, required this.activityId, required this.stepParam});
 
@@ -49,20 +54,25 @@ class RunPage extends ConsumerWidget {
   }
 }
 
-class _Run extends StatelessWidget {
+class _Run extends ConsumerWidget {
   const _Run({required this.activity, required this.index});
 
   final ActivityData activity;
   final int index;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.activities;
     final steps = activity.steps;
     final step = steps[index];
     final isLast = index == steps.length - 1;
 
-    void goTo(int index) => context.replace(ActivitiesRoutes.run(activity.id, index + 1));
+    void goTo(int index) {
+      // Saved behind the move, which never waits for it: a step not saved only means the run
+      // resumes from an earlier one.
+      unawaited(ref.read(runRecorderProvider).reach(activity.id, index + 1).catchError((_) {}));
+      context.replace(ActivitiesRoutes.run(activity.id, index + 1));
+    }
 
     return AppPage(
       header: BackHeader(title: activity.name),
@@ -119,7 +129,15 @@ class _Run extends StatelessWidget {
                 child: isLast
                     ? FButton(
                         size: .lg,
-                        onPress: () => context.replace(ActivitiesRoutes.feedback(activity.id)),
+                        onPress: () async {
+                          // The feedback opens even when the run could not be saved as finished.
+                          await runAction(
+                            context,
+                            () => ref.read(runRecorderProvider).finish(activity.id),
+                            failure: t.run.historyRefused,
+                          );
+                          if (context.mounted) context.replace(ActivitiesRoutes.feedback(activity.id));
+                        },
                         child: Text(t.run.finish),
                       )
                     : FButton(size: .lg, onPress: () => goTo(index + 1), child: Text(t.run.next)),

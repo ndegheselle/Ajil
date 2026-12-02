@@ -140,7 +140,8 @@
         "instructions": "Instructions",
         "tips": "Tips",
         "advice": "For this activity",
-        "supplies": "Materials for this step"
+        "supplies": "Materials for this step",
+        "historyRefused": "This run could not be saved to the history."
     },
     "feedback": {
         "bravo": "Well done!",

@@ -163,6 +163,12 @@ class Translations$followUp$fr {
 
 	// Translations
 	late final Translations$followUp$screens$fr screens = Translations$followUp$screens$fr.internal(_root);
+	Map<String, String> get segments => {
+		'toDo': 'À faire',
+		'reviews': 'Bilans',
+		'history': 'Historique',
+	};
+	late final Translations$followUp$history$fr history = Translations$followUp$history$fr.internal(_root);
 }
 
 // Path: inventory
@@ -609,6 +615,9 @@ class Translations$activities$run$fr {
 
 	/// fr: 'Matériel de l'étape'
 	String get supplies => 'Matériel de l\'étape';
+
+	/// fr: 'Ce passage n'a pas pu être enregistré dans l'historique.'
+	String get historyRefused => 'Ce passage n\'a pas pu être enregistré dans l\'historique.';
 }
 
 // Path: activities.feedback
@@ -762,6 +771,29 @@ class Translations$followUp$screens$fr {
 
 	/// fr: 'Suivi'
 	String get tab => 'Suivi';
+}
+
+// Path: followUp.history
+class Translations$followUp$history$fr {
+	Translations$followUp$history$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: 'Les activités lancées en mode guidé apparaîtront ici.'
+	String get empty => 'Les activités lancées en mode guidé apparaîtront ici.';
+
+	/// fr: 'Activité indisponible'
+	String get unavailable => 'Activité indisponible';
+
+	/// fr: 'Étape {step}'
+	String resume({required Object step}) => 'Étape ${step}';
+
+	Map<String, String> get state => {
+		'started': 'Commencée',
+		'finished': 'Terminée',
+	};
 }
 
 // Path: inventory.screens
@@ -1613,6 +1645,7 @@ extension on Translations {
 			'activities.run.tips' => 'Conseils',
 			'activities.run.advice' => 'Pour cette activité',
 			'activities.run.supplies' => 'Matériel de l\'étape',
+			'activities.run.historyRefused' => 'Ce passage n\'a pas pu être enregistré dans l\'historique.',
 			'activities.feedback.bravo' => 'Bravo !',
 			'activities.feedback.finished' => ({required Object name}) => 'Vous avez terminé « ${name} ».',
 			'activities.feedback.like' => 'J\'aime cette activité',
@@ -1644,6 +1677,14 @@ extension on Translations {
 			'app.dock.pedagogy' => 'Pédagogie',
 			'create.screens.tab' => 'Créer',
 			'followUp.screens.tab' => 'Suivi',
+			'followUp.segments.toDo' => 'À faire',
+			'followUp.segments.reviews' => 'Bilans',
+			'followUp.segments.history' => 'Historique',
+			'followUp.history.empty' => 'Les activités lancées en mode guidé apparaîtront ici.',
+			'followUp.history.unavailable' => 'Activité indisponible',
+			'followUp.history.resume' => ({required Object step}) => 'Étape ${step}',
+			'followUp.history.state.started' => 'Commencée',
+			'followUp.history.state.finished' => 'Terminée',
 			'inventory.screens.inventory' => 'Inventaire',
 			'notifications.screens.preferences' => 'Notifications',
 			'notifications.screens.inbox' => 'Mes notifications',

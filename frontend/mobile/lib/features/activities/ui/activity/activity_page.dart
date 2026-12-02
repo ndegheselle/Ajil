@@ -7,6 +7,7 @@ import 'package:ajil/features/activities/ui/activity/activity_details.dart';
 import 'package:ajil/features/activities/ui/_parts/draft_badge.dart';
 import 'package:ajil/features/activities/ui/_parts/favorite_button.dart';
 import 'package:ajil/features/activities/ui/_parts/supplies.dart';
+import 'package:ajil/features/follow_up/state/history.dart';
 import 'package:ajil/features/planning/ui/day_plan/planning_mode.dart';
 import 'package:ajil/ui/async/async_view.dart';
 import 'package:ajil/ui/async/run_action.dart';
@@ -163,7 +164,15 @@ class _ActivitySheet extends ConsumerWidget {
                     tipBuilder: (context, _) => Text(t.activities.actions.guided),
                     child: FButton.icon(
                       variant: .primary,
-                      onPress: () => context.push(ActivitiesRoutes.run(activity.id, 1)),
+                      onPress: () async {
+                        // The run opens even when its start could not be saved.
+                        await runAction(
+                          context,
+                          () => ref.read(runRecorderProvider).start(activity.id),
+                          failure: t.activities.run.historyRefused,
+                        );
+                        if (context.mounted) context.push(ActivitiesRoutes.run(activity.id, 1));
+                      },
                       child: const Icon(FLucideIcons.play),
                     ),
                   ),
