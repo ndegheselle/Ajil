@@ -79,8 +79,8 @@ useNavbar(t('activities.authoring.title'));
         <List :items="paginated.items"
               v-slot="{ item }"
               class="flex-1">
-            <div><img class="size-16 rounded-md"
-                     src="https://placeholder.pagebee.io/api/plain/64/64" /></div>
+            <div><img class="size-16 rounded-md object-cover" alt=""
+                     :src="item.visualUrl || 'https://placeholder.pagebee.io/api/plain/64/64'" /></div>
             <div class="flex-1">
                 <div class="flex flex-wrap items-center gap-2">
                     <b>{{ item.name }}</b>

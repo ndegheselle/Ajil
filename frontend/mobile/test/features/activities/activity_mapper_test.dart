@@ -107,6 +107,11 @@ void main() {
       expect(activity.classification.themes, isEmpty, reason: 'theme_tags holds ids but was not expanded');
     });
 
+    test('reads the cover as its url, and no cover as no url', () {
+      expect(read({'id': 'a1', 'visual': 'cover.png'}).visualUrl, 'files/a1/cover.png');
+      expect(read({'id': 'a1', 'visual': ''}).visualUrl, isEmpty);
+    });
+
     test('reads a step\'s picture as its url, its own advice, and the time to gather the material', () {
       final activity = read({
         'gather_duration': 30,

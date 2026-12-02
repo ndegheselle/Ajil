@@ -16,7 +16,7 @@ One page: a search at the top (*Un jeu, une idée, un objectif…*), and under i
 *Toutes*, *Favoris*, *Mes créations* and *Partagés avec moi*, which can also be swiped. The search
 and the filters stay at the top while the list scrolls.
 
-A card shows a picture, the family (*AVENTURE*), the title, and the format, duration and number
+A card shows the activity's cover — a plain tile when it has none — the family (*AVENTURE*), the title, and the format, duration and number
 of players: *Grand jeu · 90 min · 8–20 joueurs*. A saved activity is marked *ENREGISTRÉ*.
 
 **Only published activities are listed.** An admin also sees the drafts, marked *Brouillon* on

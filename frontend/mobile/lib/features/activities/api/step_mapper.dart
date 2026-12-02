@@ -8,7 +8,7 @@ Never _readOnly(String what) => throw UnimplementedError('$what are written by t
 int _intOf(Object? value) => (value as num?)?.toInt() ?? 0;
 
 /// The url a file column is served at, or empty when it holds none.
-String _urlOf(Payload payload, String column, FileUrlResolver files) {
+String urlOfColumn(Payload payload, String column, FileUrlResolver files) {
   final file = (payload[column] as String?) ?? '';
   return file.isEmpty ? '' : files.urlOf(payload, file);
 }
@@ -46,7 +46,7 @@ class StepResourceMapper implements EntityMapper<StepResource> {
     return StepResource(
       id: payload['id'] as String,
       name: (payload['name'] as String?) ?? '',
-      url: _urlOf(payload, 'file', files),
+      url: urlOfColumn(payload, 'file', files),
     );
   }
 
@@ -96,7 +96,7 @@ class StepMapper implements EntityMapper<ActivityStep> {
     title: (payload['title'] as String?) ?? '',
     description: (payload['description'] as String?) ?? '',
     duration: _intOf(payload['duration']),
-    visualUrl: _urlOf(payload, 'visual', files),
+    visualUrl: urlOfColumn(payload, 'visual', files),
     advice: (payload['advice'] as String?) ?? '',
     materials: toEntities(payload, 'materials', _materials, files),
     resources: toEntities(payload, 'resources', _resources, files),

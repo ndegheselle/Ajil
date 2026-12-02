@@ -53,7 +53,16 @@ class ActivityCard extends StatelessWidget {
             children: [
               Stack(
                 children: [
-                  const ImagePlaceholder(),
+                  if (activity.visualUrl.isEmpty)
+                    const ImagePlaceholder()
+                  else
+                    Image.network(
+                      activity.visualUrl,
+                      height: 96,
+                      width: double.infinity,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) => const ImagePlaceholder(),
+                    ),
                   if (family != null)
                     Positioned(
                       left: 12,

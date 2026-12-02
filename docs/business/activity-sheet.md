@@ -87,7 +87,7 @@ When the activity is placed in an event, this material and preparation become th
 - **The steps, the material, the resources and the workshops are listed on the sheet itself**,
   rather than behind *Déroulé* and *Préparation et matériel*.
 - **Rich text shows as plain paragraphs and bullets**, without bold or links.
-- **Pictures are placeholders.**
+- **The sheet shows no cover picture**: only the catalogue's cards show it.
 - **A step's end criteria and the brief of its picture are written in the back office only**: the
   app does not show them. Its picture and its own advice show in the guided mode, and the time to
   gather the material counts in the preparation time.

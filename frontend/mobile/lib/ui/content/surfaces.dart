@@ -91,7 +91,7 @@ class Tag extends StatelessWidget {
   Widget build(BuildContext context) => FBadge(variant: .secondary, child: Text(label));
 }
 
-/// Where a picture goes until activities have one.
+/// What stands in for a picture that is missing, or that failed to load.
 class ImagePlaceholder extends StatelessWidget {
   const ImagePlaceholder({super.key, this.height = 96, this.icon = FLucideIcons.image});
 

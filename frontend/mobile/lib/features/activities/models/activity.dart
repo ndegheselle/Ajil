@@ -124,6 +124,7 @@ class ActivityData implements Identified {
     this.description = '',
     this.state = ActivityState.draft,
     this.user = '',
+    this.visualUrl = '',
     this.gatherDuration = 0,
     this.classification = const ActivityClassification(),
     this.imaginary = const ActivityImaginary(),
@@ -150,6 +151,9 @@ class ActivityData implements Identified {
 
   /// The author's id.
   final String user;
+
+  /// Where the cover picture is served. Empty when there is none.
+  final String visualUrl;
 
   /// Minutes to gather the material: a step the app makes from [materials], which counts as
   /// preparation.
