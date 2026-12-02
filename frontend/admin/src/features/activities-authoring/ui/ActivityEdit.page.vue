@@ -2,7 +2,6 @@
 import List from '@chapelure/ui/data/List.vue';
 import FilesInput from '@chapelure/ui/files/FilesInput.vue';
 import FilesList from '@chapelure/ui/files/FilesList.vue';
-import { useOneFile } from '@chapelure/ui/files/useFiles';
 import Field from '@chapelure/ui/forms/Field.vue';
 import FieldError from '@chapelure/ui/forms/FieldError.vue';
 import TextEditor from '@chapelure/ui/forms/TextEditor.vue';
@@ -82,6 +81,8 @@ const {
     isChangingState,
     transition,
     comments,
+    coverFiles,
+    pickCover,
     ageMin,
     ageMax,
     ageLabel,
@@ -180,9 +181,6 @@ const imaginaryRules = Object.values(ImaginaryRule);
 const childrenPaces = Object.values(ChildrenPace);
 const hostEfforts = Object.values(HostEffort);
 
-// XXX : the picture goes nowhere — the collection's `visual` field is not wired to the form yet.
-const { files, update: updateImage } = useOneFile();
-
 // A modal edits a copy, so a new record joins the activity only once confirmed. Either way,
 // nothing is written until the activity is saved.
 async function editStep(step: ActivityStepData) {
@@ -278,13 +276,15 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
                                 {{ $t('activities.constraints.summary', { count: activity.summary.length, max: SUMMARY_MAX_LENGTH }) }}
                             </span>
                         </Field>
-                        <Field label="activities.fields.picture">
-                            <FilesInput accept="image/*" @change="updateImage">
+                        <Field label="activities.fields.picture" :error="errors.get('visual')">
+                            <img v-if="activity.visualUrl && !coverFiles.length" :src="activity.visualUrl" alt=""
+                                class="max-h-48 w-fit rounded-md" />
+                            <FilesInput accept="image/*" @change="pickCover">
                                 <template #constraints>
                                     {{ $t('activities.constraints.picture') }}
                                 </template>
                             </FilesInput>
-                            <FilesList v-model:files="files" />
+                            <FilesList v-model:files="coverFiles" />
                         </Field>
                         <Field label="activities.fields.visualBrief" :error="errors.get('visual_brief')">
                             <Textarea v-model="activity.visualBrief" />

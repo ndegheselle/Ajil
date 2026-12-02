@@ -98,6 +98,18 @@ describe('activityMapper', () => {
         expect(activity).not.toHaveProperty('age_min');
     });
 
+    it('reads a stored cover as its url, and writes back the file name, never the url', () => {
+        const activity = activityMapper.toEntity(anActivityPayload({ id: 'act1', visual: 'cover.png' as never }), files);
+
+        expect(activity.visualUrl).toBe('https://files.test/act1/cover.png');
+        expect(activityMapper.toPayload(activity)).toMatchObject({ visual: 'cover.png' });
+        expect(activityMapper.toPayload(activity)).not.toHaveProperty('visualUrl');
+    });
+
+    it('reads no cover as no url', () => {
+        expect(activityMapper.toEntity(anActivityPayload({ visual: '' as never }), files).visualUrl).toBe('');
+    });
+
     it('reads each tag relation into its family, and sorts the development axes apart by kind', () => {
         const activity = activityMapper.toEntity(anActivityPayload({
             expand: {

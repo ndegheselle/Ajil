@@ -32,6 +32,8 @@ export type ActivityData = Pick<ActivitiesResponse,
     | 'name' | 'description' | 'state' | 'user' | 'visual'> & {
     /** A few plain sentences presenting the activity, under its title. */
     summary: string;
+    /** Where the stored cover can be read. Empty when there is none. */
+    visualUrl: string;
     /** What the cover visual has to show, until there is one. */
     visualBrief: string;
     /** The Confluence page id of the fiche it was imported from; empty when written here. */

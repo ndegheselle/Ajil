@@ -150,6 +150,7 @@ export function anActivity(overrides: Partial<ActivityData> = {}): ActivityData 
         state: ActivityState.DRAFT,
         user: nextId('usr'),
         visual: '',
+        visualUrl: '',
         visualBrief: '',
         sourceId: '',
         gatherDuration: 0,

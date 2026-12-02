@@ -62,6 +62,7 @@ export const activityMapper: EntityMapper<ActivityPayload, ActivityData> = {
             state: activity.state,
             user: activity.user,
             visual: activity.visual,
+            visualUrl: activity.visual ? files.getUrl(activity, activity.visual) : "",
             visualBrief: activity.visual_brief,
             sourceId: activity.source_id ?? "",
             gatherDuration: activity.gather_duration ?? 0,
@@ -112,7 +113,7 @@ export const activityMapper: EntityMapper<ActivityPayload, ActivityData> = {
     },
     toPayload: (activity) => {
         const {
-            visualBrief, sourceId, gatherDuration,
+            visualUrl: _url, visualBrief, sourceId, gatherDuration,
             classification, imaginary, audience, supervision, place, safety, pedagogy,
             steps, materials, workshops,
             ...columns

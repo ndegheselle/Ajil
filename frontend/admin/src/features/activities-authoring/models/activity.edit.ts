@@ -31,6 +31,7 @@ export function createEmptyActivity(): ActivityData {
         summary: "",
         description: "",
         state: ActivityState.DRAFT,
+        visualUrl: "",
         visualBrief: "",
         sourceId: "",
         gatherDuration: 0,

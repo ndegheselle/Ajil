@@ -1,4 +1,5 @@
 import { useAlert } from '@chapelure/ui/alerts/useAlert';
+import { useOneFile } from '@chapelure/ui/files/useFiles';
 import { useSubmit } from '@chapelure/ui/forms/useSubmit';
 import { rangeLabel } from '@chapelure/ui/inputs/range';
 import { optionsFor, optionsOf, valuesOf, type Option } from '@chapelure/ui/inputs/selection';
@@ -69,6 +70,9 @@ export function useActivityEdit() {
     /** Names added to the catalogue here. The save creates the ones a link still uses. */
     const newMaterials = shallowRef<MaterialData[]>([]);
 
+    /** A cover picked for the activity. The save uploads it in place of the stored one. */
+    const { files: coverFiles, update: pickCover } = useOneFile();
+
     const isChangingState = ref(false);
 
     /** What users said of the activity once they ran it. Read only, and none for a new one. */
@@ -78,6 +82,7 @@ export function useActivityEdit() {
         () => route.params.id,
         async (id) => {
             newMaterials.value = [];
+            coverFiles.value = [];
             comments.value = [];
 
             if (typeof id !== 'string') {
@@ -227,7 +232,8 @@ export function useActivityEdit() {
     }
 
     const { isLoading, errors, submit } = useSubmit(async () => {
-        const writes = activityWrites(original.value, toRaw(activity.value), newMaterials.value);
+        const [cover] = coverFiles.value;
+        const writes = activityWrites(original.value, toRaw(activity.value), newMaterials.value, cover);
         await saveApi.send(writes);
 
         alert.success(t(isNew.value ? 'data.created' : 'data.updated'));
@@ -241,6 +247,8 @@ export function useActivityEdit() {
         isChangingState,
         transition,
         comments,
+        coverFiles,
+        pickCover,
         ageMin,
         ageMax,
         ageLabel,
