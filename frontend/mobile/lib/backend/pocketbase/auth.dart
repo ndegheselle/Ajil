@@ -61,6 +61,10 @@ class PocketBaseAuth implements AuthProvider {
   }
 
   @override
+  Future<void> requestPasswordReset(String email) =>
+      mapErrors(() => _collection.requestPasswordReset(email));
+
+  @override
   Future<Payload?> refresh() async {
     if (!_client.authStore.isValid) return null;
 

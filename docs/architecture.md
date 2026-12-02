@@ -25,7 +25,7 @@ flowchart LR
     nginx --> api
     nginx --> appweb
     nginx --> spa
-    api -- "sign-in codes" --> smtp
+    api -- "sign-in codes,<br/>password reset links" --> smtp
 ```
 
 The deployment itself is in [the readme](../readme.md#deploy).

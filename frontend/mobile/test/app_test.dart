@@ -36,7 +36,7 @@ void main() {
   testWidgets('nobody signed in lands on the login', (tester) async {
     await pumpApp(tester);
 
-    expect(find.text('Recevoir un code'), findsOneWidget);
+    expect(find.text('Recevoir un code par e-mail'), findsOneWidget);
     expect(find.text('Catalogue'), findsNothing);
   });
 

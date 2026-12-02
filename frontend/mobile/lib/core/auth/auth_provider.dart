@@ -23,6 +23,10 @@ abstract interface class AuthProvider {
   /// otherwise if they do not match. Resolves to the user record's session fields.
   Future<Payload> loginWithPassword(String email, String password);
 
+  /// Email a link to choose a new password. Resolves the same whether or not an account has that
+  /// email, so nobody can probe which exist.
+  Future<void> requestPasswordReset(String email);
+
   /// Revive an existing session, or resolve to null when there is none.
   Future<Payload?> refresh();
 

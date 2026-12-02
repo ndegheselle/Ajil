@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
-/// The login's second step: the code sent by email. Its six boxes match the backend's code
+/// The last step of the login and of the sign-up: the code sent by email. Its six boxes match the backend's code
 /// length (`users.OTP.Length` in backend/api/migrations).
 class LoginCodeStep extends ConsumerStatefulWidget {
   const LoginCodeStep({super.key});

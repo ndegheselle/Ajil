@@ -1191,11 +1191,17 @@ class Translations$user$login$fr {
 	/// fr: 'E-mail'
 	String get email => 'E-mail';
 
+	/// fr: 'Saisissez votre e-mail.'
+	String get emailMissing => 'Saisissez votre e-mail.';
+
+	/// fr: 'ou'
+	String get or => 'ou';
+
 	/// fr: 'Code de connexion'
 	String get code => 'Code de connexion';
 
-	/// fr: 'Recevoir un code'
-	String get sendCode => 'Recevoir un code';
+	/// fr: 'Recevoir un code par e-mail'
+	String get sendCode => 'Recevoir un code par e-mail';
 
 	/// fr: 'Un code de connexion a été envoyé à {email}. Il est valable 10 minutes.'
 	String codeSentTo({required Object email}) => 'Un code de connexion a été envoyé à ${email}. Il est valable 10 minutes.';
@@ -1215,11 +1221,17 @@ class Translations$user$login$fr {
 	/// fr: 'Mot de passe'
 	String get password => 'Mot de passe';
 
-	/// fr: 'Se connecter avec le mot de passe'
-	String get withPassword => 'Se connecter avec le mot de passe';
-
 	/// fr: 'E-mail ou mot de passe incorrect.'
 	String get passwordRejected => 'E-mail ou mot de passe incorrect.';
+
+	/// fr: 'Mot de passe oublié ?'
+	String get forgotPassword => 'Mot de passe oublié ?';
+
+	/// fr: 'Si un compte existe pour cet e-mail, un lien pour choisir un nouveau mot de passe vient d'y être envoyé.'
+	String get resetSent => 'Si un compte existe pour cet e-mail, un lien pour choisir un nouveau mot de passe vient d\'y être envoyé.';
+
+	/// fr: 'Le lien n'a pas pu être envoyé.'
+	String get resetNotSent => 'Le lien n\'a pas pu être envoyé.';
 
 	/// fr: 'Pas encore de compte ? En créer un'
 	String get toSignUp => 'Pas encore de compte ? En créer un';
@@ -1742,16 +1754,20 @@ extension on Translations {
 			'ui.range.exactly' => ({required Object min}) => '${min}',
 			'user.login.title' => 'Se connecter',
 			'user.login.email' => 'E-mail',
+			'user.login.emailMissing' => 'Saisissez votre e-mail.',
+			'user.login.or' => 'ou',
 			'user.login.code' => 'Code de connexion',
-			'user.login.sendCode' => 'Recevoir un code',
+			'user.login.sendCode' => 'Recevoir un code par e-mail',
 			'user.login.codeSentTo' => ({required Object email}) => 'Un code de connexion a été envoyé à ${email}. Il est valable 10 minutes.',
 			'user.login.emailNotVerified' => 'Votre e-mail n\'est pas encore vérifié. Saisissez le code pour le confirmer.',
 			'user.login.changeEmail' => 'Changer d\'e-mail',
 			'user.login.codeNotSent' => 'Le code n\'a pas pu être envoyé.',
 			'user.login.codeRejected' => 'Code invalide ou expiré.',
 			'user.login.password' => 'Mot de passe',
-			'user.login.withPassword' => 'Se connecter avec le mot de passe',
 			'user.login.passwordRejected' => 'E-mail ou mot de passe incorrect.',
+			'user.login.forgotPassword' => 'Mot de passe oublié ?',
+			'user.login.resetSent' => 'Si un compte existe pour cet e-mail, un lien pour choisir un nouveau mot de passe vient d\'y être envoyé.',
+			'user.login.resetNotSent' => 'Le lien n\'a pas pu être envoyé.',
 			'user.login.toSignUp' => 'Pas encore de compte ? En créer un',
 			'user.signUp.title' => 'Créer un compte',
 			'user.signUp.name' => 'Nom',

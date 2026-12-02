@@ -2,16 +2,20 @@
     "login": {
         "title": "Se connecter",
         "email": "E-mail",
+        "emailMissing": "Saisissez votre e-mail.",
+        "or": "ou",
         "code": "Code de connexion",
-        "sendCode": "Recevoir un code",
+        "sendCode": "Recevoir un code par e-mail",
         "codeSentTo": "Un code de connexion a été envoyé à {email}. Il est valable 10 minutes.",
         "emailNotVerified": "Votre e-mail n'est pas encore vérifié. Saisissez le code pour le confirmer.",
         "changeEmail": "Changer d'e-mail",
         "codeNotSent": "Le code n'a pas pu être envoyé.",
         "codeRejected": "Code invalide ou expiré.",
         "password": "Mot de passe",
-        "withPassword": "Se connecter avec le mot de passe",
         "passwordRejected": "E-mail ou mot de passe incorrect.",
+        "forgotPassword": "Mot de passe oublié ?",
+        "resetSent": "Si un compte existe pour cet e-mail, un lien pour choisir un nouveau mot de passe vient d'y être envoyé.",
+        "resetNotSent": "Le lien n'a pas pu être envoyé.",
         "toSignUp": "Pas encore de compte ? En créer un"
     },
     "signUp": {

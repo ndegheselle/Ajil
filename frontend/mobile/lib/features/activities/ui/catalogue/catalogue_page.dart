@@ -58,23 +58,38 @@ class CataloguePage extends ConsumerWidget {
   }
 }
 
-/// Every activity, searched and filtered, in an endless list.
-class _Library extends ConsumerWidget {
+/// Every activity, searched and filtered, in an endless list. The search field shows only once
+/// its button is pressed.
+class _Library extends ConsumerStatefulWidget {
   const _Library();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_Library> createState() => _LibraryState();
+}
+
+class _LibraryState extends ConsumerState<_Library> {
+  late bool _searching = ref.read(catalogueQueryProvider).search.isNotEmpty;
+
+  void _toggleSearch() {
+    // A hidden field loses its text, so its search must not keep filtering the list.
+    if (_searching) ref.read(catalogueQueryProvider.notifier).search('');
+    setState(() => _searching = !_searching);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final feed = ref.watch(libraryFeedProvider);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpaces.spacing,
       children: [
-        SearchField(
-          hintText: context.t.activities.catalogue.searchHint,
-          onSearch: ref.read(catalogueQueryProvider.notifier).search,
-        ),
-        const _QuickFilters(),
+        _QuickFilters(searching: _searching, onToggleSearch: _toggleSearch),
+        if (_searching)
+          SearchField(
+            hintText: context.t.activities.catalogue.searchHint,
+            onSearch: ref.read(catalogueQueryProvider.notifier).search,
+          ),
         Expanded(
           child: feed.empty
               ? EmptyState(icon: FLucideIcons.searchX, message: context.t.activities.catalogue.empty)
@@ -91,9 +106,12 @@ class _Library extends ConsumerWidget {
   }
 }
 
-/// The full filters' button, with how many are set, then the quick ones on a line that scrolls.
+/// The search's toggle, the full filters' button, then the quick ones on a line that scrolls.
 class _QuickFilters extends ConsumerWidget {
-  const _QuickFilters();
+  const _QuickFilters({required this.searching, required this.onToggleSearch});
+
+  final bool searching;
+  final VoidCallback onToggleSearch;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -111,33 +129,48 @@ class _QuickFilters extends ConsumerWidget {
       if (edited != null) ref.read(catalogueQueryProvider.notifier).apply(edited);
     }
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        spacing: 8,
-        children: [
-          FButton(
-            variant: count > 0 ? .primary : .outline,
-            size: .sm,
-            style: pillStyle,
-            mainAxisSize: MainAxisSize.min,
-            semanticsLabel: t.activities.filters.open,
-            prefix: const Icon(FLucideIcons.slidersHorizontal),
-            onPress: open,
-            child: Text(count > 0 ? '${t.activities.filters.title} · $count' : t.activities.filters.title),
-          ),
-          for (final quick in QuickFilter.values)
-            FButton(
-              variant: isQuickFilterSet(filters, quick) ? .primary : .outline,
-              size: .sm,
-              style: pillStyle,
-              mainAxisSize: MainAxisSize.min,
-              suffix: const Icon(FLucideIcons.chevronDown),
-              onPress: () => open(only: quick),
-              child: Text(quickFilterText(t, filters, quick)),
+    return Row(
+      spacing: 4,
+      children: [
+        FButton(
+          variant: searching ? .primary : .outline,
+          size: .sm,
+          style: pillStyle,
+          mainAxisSize: MainAxisSize.min,
+          semanticsLabel: t.ui.search,
+          onPress: onToggleSearch,
+          child: const Icon(FLucideIcons.search),
+        ),
+        FButton(
+          variant: count > 0 ? .primary : .outline,
+          size: .sm,
+          style: pillStyle,
+          mainAxisSize: MainAxisSize.min,
+          semanticsLabel: t.activities.filters.open,
+          onPress: open,
+          child: const Icon(FLucideIcons.slidersHorizontal),
+        ),
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              spacing: 4,
+              children: [
+                for (final quick in QuickFilter.values)
+                  FButton(
+                    variant: isQuickFilterSet(filters, quick) ? .primary : .outline,
+                    size: .sm,
+                    style: pillStyle,
+                    mainAxisSize: MainAxisSize.min,
+                    suffix: const Icon(FLucideIcons.chevronDown),
+                    onPress: () => open(only: quick),
+                    child: Text(quickFilterText(t, filters, quick)),
+                  ),
+              ],
             ),
-        ],
-      ),
+          ),
+        ),
+      ],
     );
   }
 }

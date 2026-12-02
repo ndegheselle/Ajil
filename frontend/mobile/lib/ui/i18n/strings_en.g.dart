@@ -832,16 +832,20 @@ class _Translations$user$login$en extends Translations$user$login$fr {
 	// Translations
 	@override String get title => 'Sign in';
 	@override String get email => 'Email';
+	@override String get emailMissing => 'Enter your email.';
+	@override String get or => 'or';
 	@override String get code => 'Sign-in code';
-	@override String get sendCode => 'Send me a code';
+	@override String get sendCode => 'Send me a code by email';
 	@override String codeSentTo({required Object email}) => 'A sign-in code was sent to ${email}. It is valid for 10 minutes.';
 	@override String get emailNotVerified => 'Your email is not verified yet. Type the code to confirm it.';
 	@override String get changeEmail => 'Change email';
 	@override String get codeNotSent => 'The code could not be sent.';
 	@override String get codeRejected => 'Invalid or expired code.';
 	@override String get password => 'Password';
-	@override String get withPassword => 'Sign in with the password';
 	@override String get passwordRejected => 'Wrong email or password.';
+	@override String get forgotPassword => 'Forgot your password?';
+	@override String get resetSent => 'If an account exists for this email, a link to choose a new password was just sent to it.';
+	@override String get resetNotSent => 'The link could not be sent.';
 	@override String get toSignUp => 'No account yet? Create one';
 }
 
@@ -1265,16 +1269,20 @@ extension on TranslationsEn {
 			'ui.range.exactly' => ({required Object min}) => '${min}',
 			'user.login.title' => 'Sign in',
 			'user.login.email' => 'Email',
+			'user.login.emailMissing' => 'Enter your email.',
+			'user.login.or' => 'or',
 			'user.login.code' => 'Sign-in code',
-			'user.login.sendCode' => 'Send me a code',
+			'user.login.sendCode' => 'Send me a code by email',
 			'user.login.codeSentTo' => ({required Object email}) => 'A sign-in code was sent to ${email}. It is valid for 10 minutes.',
 			'user.login.emailNotVerified' => 'Your email is not verified yet. Type the code to confirm it.',
 			'user.login.changeEmail' => 'Change email',
 			'user.login.codeNotSent' => 'The code could not be sent.',
 			'user.login.codeRejected' => 'Invalid or expired code.',
 			'user.login.password' => 'Password',
-			'user.login.withPassword' => 'Sign in with the password',
 			'user.login.passwordRejected' => 'Wrong email or password.',
+			'user.login.forgotPassword' => 'Forgot your password?',
+			'user.login.resetSent' => 'If an account exists for this email, a link to choose a new password was just sent to it.',
+			'user.login.resetNotSent' => 'The link could not be sent.',
 			'user.login.toSignUp' => 'No account yet? Create one',
 			'user.signUp.title' => 'Create an account',
 			'user.signUp.name' => 'Name',

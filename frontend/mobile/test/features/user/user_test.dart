@@ -88,6 +88,30 @@ void main() {
     });
   });
 
+  group('the login', () {
+    test('sends nothing without an email', () async {
+      final (container, auth) = await signedOut();
+      final notifier = container.read(loginFormProvider.notifier);
+
+      await notifier.requestCode('  ');
+      await notifier.resetPassword('');
+      await notifier.loginWithPassword(' ', 'correct horse');
+
+      expect(auth.calls, isEmpty);
+      expect(container.read(loginFormProvider).error, LoginError.emailMissing);
+    });
+
+    test('a forgotten password sends the reset link and stays on the first step', () async {
+      final (container, auth) = await signedOut();
+
+      await container.read(loginFormProvider.notifier).resetPassword(' camille@example.fr ');
+
+      expect(auth.calls, ['requestPasswordReset camille@example.fr']);
+      final form = container.read(loginFormProvider);
+      expect((form.codeSent, form.resetSent, form.error), (false, true, null));
+    });
+  });
+
   group('the password sign-in', () {
     test('sends the code that verifies an account never verified, and moves on to the code step', () async {
       final (container, auth) = await signedOut();

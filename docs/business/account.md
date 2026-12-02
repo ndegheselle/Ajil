@@ -18,9 +18,16 @@ Signing in and the onboarding are not in the wireframes; they come from the earl
 
 ## Signing in
 
-- **With a code sent by email.** The user types their email and taps *Recevoir un code*, then
-  types the 6-digit code, valid 10 minutes. *Changer d'e-mail* goes back to the first step, which
-  is also how to get a new code.
+- **One screen for the email and the password.** The user types both and taps *Se connecter*, or
+  taps *Recevoir un code par e-mail* instead of typing a password. *Pas encore de compte ? En
+  créer un* stays at the bottom of the screen.
+- **With a code sent by email.** The user types the 6-digit code, valid 10 minutes. *Changer
+  d'e-mail* goes back to the first step, which is also how to get a new code.
+- **A forgotten password is replaced by email.** *Mot de passe oublié ?*, under the password,
+  sends a link to choose a new one to the email typed, and says so the same whether or not the
+  email has an account. The link opens PocketBase's own page, on the API's domain: the app has no
+  screen for it.
+- Nothing is sent, and nobody signed in, without an email.
 - **The screen answers the same for any email**, so it never tells whether someone has an
   account. A code is only sent to an email that has one: someone without an account signs up
   first.

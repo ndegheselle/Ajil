@@ -30,6 +30,8 @@ class SessionApi {
   Future<SessionUser> loginWithPassword(String email, String password) async =>
       sessionUserOf(await _auth.loginWithPassword(email, password));
 
+  Future<void> requestPasswordReset(String email) => _auth.requestPasswordReset(email);
+
   Future<SessionUser?> refresh() async {
     final record = await _auth.refresh();
     return record == null ? null : sessionUserOf(record);

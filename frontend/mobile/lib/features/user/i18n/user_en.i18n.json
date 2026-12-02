@@ -2,16 +2,20 @@
     "login": {
         "title": "Sign in",
         "email": "Email",
+        "emailMissing": "Enter your email.",
+        "or": "or",
         "code": "Sign-in code",
-        "sendCode": "Send me a code",
+        "sendCode": "Send me a code by email",
         "codeSentTo": "A sign-in code was sent to {email}. It is valid for 10 minutes.",
         "emailNotVerified": "Your email is not verified yet. Type the code to confirm it.",
         "changeEmail": "Change email",
         "codeNotSent": "The code could not be sent.",
         "codeRejected": "Invalid or expired code.",
         "password": "Password",
-        "withPassword": "Sign in with the password",
         "passwordRejected": "Wrong email or password.",
+        "forgotPassword": "Forgot your password?",
+        "resetSent": "If an account exists for this email, a link to choose a new password was just sent to it.",
+        "resetNotSent": "The link could not be sent.",
         "toSignUp": "No account yet? Create one"
     },
     "signUp": {

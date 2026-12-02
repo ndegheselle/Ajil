@@ -1,4 +1,3 @@
-import 'package:ajil/features/user/routes.dart';
 import 'package:ajil/features/user/state/login_form.dart';
 import 'package:ajil/ui/i18n/strings.g.dart';
 import 'package:ajil/ui/theme/tokens.dart';
@@ -6,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
-import 'package:go_router/go_router.dart';
 
 /// The sign-up's first step: the name, the email the code is sent to, and the password, typed twice.
 class SignUpStep extends ConsumerStatefulWidget {
@@ -96,7 +94,6 @@ class _SignUpStepState extends ConsumerState<SignUpStep> {
           onPress: form.busy ? null : signUp,
           child: Text(t.signUp.submit),
         ),
-        FButton(variant: .ghost, onPress: () => context.go(UserRoutes.login), child: Text(t.signUp.toLogin)),
       ],
     );
   }

@@ -1,13 +1,14 @@
-import 'package:ajil/features/user/routes.dart';
 import 'package:ajil/features/user/state/login_form.dart';
 import 'package:ajil/ui/i18n/strings.g.dart';
+import 'package:ajil/ui/theme/text.dart';
 import 'package:ajil/ui/theme/tokens.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
-import 'package:go_router/go_router.dart';
 
-/// The login's first step: the email a code is sent to, or a password to sign in without a mailbox.
+/// The login's first step: the email and its password, or a code sent to the email instead. A
+/// forgotten password is sent a link to choose a new one.
 class LoginEmailStep extends ConsumerStatefulWidget {
   const LoginEmailStep({super.key});
 
@@ -35,6 +36,12 @@ class _LoginEmailStepState extends ConsumerState<LoginEmailStep> {
 
     // A busy form takes no second press, and says it is working.
     final busy = form.busy ? const FCircularProgress() : null;
+    final emailError = switch (form.error) {
+      LoginError.emailMissing => t.emailMissing,
+      LoginError.codeNotSent => t.codeNotSent,
+      LoginError.resetNotSent => t.resetNotSent,
+      _ => null,
+    };
     Widget icon(IconData data) => Icon(data, size: 18, color: context.theme.colors.mutedForeground);
 
     return Column(
@@ -44,12 +51,12 @@ class _LoginEmailStepState extends ConsumerState<LoginEmailStep> {
         FTextField(
           control: .managed(controller: _email),
           label: Text(t.email),
-          error: form.error == LoginError.codeNotSent ? Text(t.codeNotSent) : null,
+          error: emailError == null ? null : Text(emailError),
           keyboardType: TextInputType.emailAddress,
           autofillHints: const [AutofillHints.email],
+          textInputAction: TextInputAction.next,
           prefixBuilder: (context, style, variants) =>
               FTextField.prefixIconBuilder(context, style, variants, icon(FLucideIcons.mail)),
-          onSubmit: notifier.requestCode,
         ),
         FTextField(
           control: .managed(controller: _password),
@@ -61,19 +68,37 @@ class _LoginEmailStepState extends ConsumerState<LoginEmailStep> {
               FTextField.prefixIconBuilder(context, style, variants, icon(FLucideIcons.lock)),
           onSubmit: (password) => notifier.loginWithPassword(_email.text, password),
         ),
-        FButton(
-          variant: .outline,
-          prefix: busy,
-          onPress: form.busy ? null : () => notifier.loginWithPassword(_email.text, _password.text),
-          child: Text(t.withPassword),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: FButton(
+            variant: .ghost,
+            size: .sm,
+            mainAxisSize: MainAxisSize.min,
+            onPress: form.busy ? null : () => notifier.resetPassword(_email.text),
+            child: Text(t.forgotPassword),
+          ),
         ),
+        if (form.resetSent) Text(t.resetSent, style: context.captionText),
         FButton(
           size: .lg,
+          prefix: busy,
+          onPress: form.busy ? null : () => notifier.loginWithPassword(_email.text, _password.text),
+          child: Text(t.title),
+        ),
+        Row(
+          spacing: AppSpaces.spacing,
+          children: [
+            const Expanded(child: FDivider()),
+            Text(t.or, style: context.captionText),
+            const Expanded(child: FDivider()),
+          ],
+        ),
+        FButton(
+          variant: .outline,
           prefix: busy,
           onPress: form.busy ? null : () => notifier.requestCode(_email.text),
           child: Text(t.sendCode),
         ),
-        FButton(variant: .ghost, onPress: () => context.go(UserRoutes.signUp), child: Text(t.toSignUp)),
       ],
     );
   }

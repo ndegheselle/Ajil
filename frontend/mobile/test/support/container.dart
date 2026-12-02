@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'fake_crud.dart';
 
 /// A session the device kept: [user] is the record the auth port gives back, null for nobody.
-/// [calls] lists the sign-ups and the codes asked for, in order; [signUpRefused] makes a sign-up
+/// [calls] lists the sign-ups, the codes and the password resets asked for, in order; [signUpRefused] makes a sign-up
 /// throw; [unverified] makes a password sign-in find the account's email not verified.
 class FakeAuth implements AuthProvider {
   FakeAuth([this.user]);
@@ -39,6 +39,9 @@ class FakeAuth implements AuthProvider {
     if (unverified) throw const UnverifiedAccountError();
     return user ?? (throw StateError('Wrong password'));
   }
+
+  @override
+  Future<void> requestPasswordReset(String email) async => calls.add('requestPasswordReset $email');
 
   @override
   Future<Payload?> refresh() async => user;
