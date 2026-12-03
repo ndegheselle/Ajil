@@ -81,7 +81,7 @@ class _History extends ConsumerWidget {
                         entry.state == RunState.finished ? FLucideIcons.circleCheck : FLucideIcons.circleDashed,
                       ),
                       title: Text(entry.activityName.isEmpty ? t.unavailable : entry.activityName),
-                      subtitle: Text(_startedText(context.t, entry.startedAt)),
+                      subtitle: Text(_subtitle(context.t, entry)),
                       suffix: const Icon(FLucideIcons.chevronRight),
                       onPress: () => open(entry),
                     ),
@@ -90,6 +90,14 @@ class _History extends ConsumerWidget {
             ),
     );
   }
+}
+
+/// When the run started, after the step it was left at if it is not finished:
+/// *Étape 3 · 21 novembre 2026 · 9h30*.
+String _subtitle(Translations t, HistoryEntry entry) {
+  final started = _startedText(t, entry.startedAt);
+  if (entry.state == RunState.finished || entry.step == 0) return started;
+  return '${t.followUp.history.resume(step: entry.step)} · $started';
 }
 
 /// *21 novembre 2026 · 9h30*.

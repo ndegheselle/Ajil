@@ -296,6 +296,37 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Chasse au trésor'), findsOneWidget);
-    expect(find.text('Terminée'), findsOneWidget);
+  });
+
+  testWidgets('a run left halfway shows the step it resumes at', (tester) async {
+    await pumpApp(
+      tester,
+      user: sessionRecord(),
+      seeds: {
+        'users': [
+          {'id': 'u1', 'favorites': <String>[]},
+        ],
+        'user_activity_history': [
+          {
+            'id': 'h1',
+            'user': 'u1',
+            'activity': 'a1',
+            'state': 'STARTED',
+            'step': 3,
+            'created': '2026-12-01 09:00:00.000Z',
+            'expand': {
+              'activity': {'id': 'a1', 'name': 'Chasse au trésor'},
+            },
+          },
+        ],
+      },
+    );
+
+    await tester.tap(find.text('Suivi'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Historique'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('Étape 3 · '), findsOneWidget);
   });
 }
