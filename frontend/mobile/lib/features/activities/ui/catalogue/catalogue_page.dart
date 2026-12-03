@@ -130,7 +130,7 @@ class _QuickFilters extends ConsumerWidget {
     }
 
     return Row(
-      spacing: 4,
+      spacing: AppSpaces.xs,
       children: [
         FButton(
           variant: searching ? .primary : .outline,
@@ -154,7 +154,7 @@ class _QuickFilters extends ConsumerWidget {
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(
-              spacing: 4,
+              spacing: AppSpaces.xs,
               children: [
                 for (final quick in QuickFilter.values)
                   FButton(

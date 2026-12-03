@@ -9,6 +9,7 @@ import 'package:ajil/ui/inputs/pills.dart';
 import 'package:ajil/ui/inputs/range_field.dart';
 import 'package:ajil/ui/overlays/sheet.dart';
 import 'package:ajil/ui/theme/text.dart';
+import 'package:ajil/ui/theme/tokens.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
@@ -88,7 +89,7 @@ class _Filters extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 20,
+      spacing: AppSpaces.xl,
       children: [
         if (all) _ProfileToggle(draft: draft, defaults: defaults, onChanged: onChanged),
         if (_shows(QuickFilter.age))
@@ -171,7 +172,7 @@ class _FiltersActions extends StatelessWidget {
     final t = context.t.ui.actions;
 
     return Row(
-      spacing: 8,
+      spacing: AppSpaces.sm,
       children: [
         if (canReset)
           Expanded(

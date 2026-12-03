@@ -1,5 +1,6 @@
 import 'package:ajil/ui/i18n/strings.g.dart';
 import 'package:ajil/ui/theme/text.dart';
+import 'package:ajil/ui/theme/tokens.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
@@ -31,7 +32,7 @@ class LoadingView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Center(
     child: Padding(
-      padding: const EdgeInsets.all(32),
+      padding: const EdgeInsets.all(AppSpaces.xxl),
       child: const FCircularProgress(),
     ),
   );
@@ -46,10 +47,10 @@ class ErrorView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(AppSpaces.xxl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          spacing: 12,
+          spacing: AppSpaces.md,
           children: [
             const Icon(FLucideIcons.cloudAlert, size: 40),
             Text(context.t.ui.errors.generic, style: context.bodyText),
@@ -80,10 +81,10 @@ class ComingSoonView extends StatelessWidget {
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(AppSpaces.xxl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          spacing: 8,
+          spacing: AppSpaces.sm,
           children: [
             const Icon(FLucideIcons.hammer, size: 40),
             Text(t.title, style: context.headingText),

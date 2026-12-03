@@ -46,7 +46,7 @@ class LinkCard extends StatelessWidget {
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 2,
+                  spacing: AppSpaces.xxs,
                   children: [
                     Text('$title  ›', style: context.headingText.copyWith(fontSize: context.bodyText.fontSize)),
                     if (subtitle != null) Text(subtitle!, style: context.captionText),
@@ -123,10 +123,10 @@ class EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.all(AppSpaces.xxl),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          spacing: 8,
+          spacing: AppSpaces.sm,
           children: [
             Icon(icon, size: 40, color: context.theme.colors.mutedForeground),
             Text(

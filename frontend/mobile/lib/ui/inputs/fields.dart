@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:ajil/ui/i18n/strings.g.dart';
 import 'package:ajil/ui/theme/text.dart';
+import 'package:ajil/ui/theme/tokens.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
@@ -18,7 +19,7 @@ class LabeledField extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 6,
+      spacing: AppSpaces.sm,
       children: [
         Row(
           children: [

@@ -13,7 +13,7 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 /// The Suivi tab's segments: *À faire* (C01), *Bilans* (C04), *Historique* (C05).
-enum FollowUpSegment { toDo, reviews, history }
+enum FollowUpSegment { history, toDo, reviews }
 
 /// The Suivi tab. Only *Historique* is built: the other segments need tasks and bilans, which do
 /// not exist yet.

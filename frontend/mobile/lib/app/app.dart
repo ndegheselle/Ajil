@@ -2,6 +2,7 @@ import 'package:ajil/app/router.dart';
 import 'package:ajil/features/user/models/preferences.dart';
 import 'package:ajil/features/user/state/preferences.dart';
 import 'package:ajil/ui/i18n/strings.g.dart';
+import 'package:ajil/ui/theme/tokens.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
@@ -47,7 +48,7 @@ class AjilApp extends ConsumerWidget {
             // At the bottom, where the sheets open, and over them: the toaster keeps out of the
             // safe area itself. Every toast goes through `showAppToast`.
             child: FToaster(
-              style: const .delta(toastAlignment: .bottomCenter, padding: .value(EdgeInsets.all(16))),
+              style: const .delta(toastAlignment: .topCenter, padding: .value(EdgeInsets.all(AppSpaces.page))),
               child: child ?? const SizedBox.shrink(),
             ),
           ),

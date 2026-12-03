@@ -4,6 +4,7 @@ import 'package:ajil/ui/i18n/strings.g.dart';
 import 'package:ajil/ui/inputs/fields.dart';
 import 'package:ajil/ui/inputs/pills.dart';
 import 'package:ajil/ui/inputs/range_field.dart';
+import 'package:ajil/ui/theme/tokens.dart';
 import 'package:flutter/widgets.dart';
 
 /// How far the sliders go: ages in years, children in head count.
@@ -24,7 +25,7 @@ class FilterDefaultsFields extends StatelessWidget {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 20,
+      spacing: AppSpaces.xl,
       children: [
         RangeField(
           label: t.filterDefaults.age,

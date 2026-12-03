@@ -117,7 +117,7 @@ class BottomActionBar extends StatelessWidget {
         color: colors.background,
         border: Border(top: BorderSide(color: colors.border, width: context.theme.style.borderWidth)),
       ),
-      child: Column(mainAxisSize: MainAxisSize.min, spacing: 8, children: children),
+      child: Column(mainAxisSize: MainAxisSize.min, spacing: AppSpaces.sm, children: children),
     );
   }
 }

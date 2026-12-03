@@ -275,7 +275,7 @@ class _OutOfViewBadges extends StatelessWidget {
       variant: .secondary,
       child: Row(
         mainAxisSize: MainAxisSize.min,
-        spacing: 4,
+        spacing: AppSpaces.xs,
         children: [
           Icon(icon, size: 14),
           Text(count(n: n)),

@@ -31,7 +31,8 @@ The cost depends on what "a different style" means:
 
    Move them to one file per feature beside `ui/`, for example `features/<name>/text.dart`.
    It may import models and strings, not forui or widgets. Add that rule to `check_architecture.dart`.
-3. **Hardcoded values.** Move the numeric paddings and sizes into `AppSpaces`, and route the 13
+3. **Hardcoded values.** The paddings and gaps are `AppSpaces` now, checked by
+   `check_architecture.dart`. Left: the numeric sizes (images, pickers), and route the 13
    `context.theme` reads in features through `lib/ui/theme/` or the shared surfaces.
 4. **`me_page.dart:18`** hardcodes `['device', 'fr', 'en']`. Build the list from
    `AppLocaleUtils.supportedLocales`, as `app.dart` does.

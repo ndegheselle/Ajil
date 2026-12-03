@@ -17,6 +17,7 @@ import 'package:ajil/ui/i18n/strings.g.dart';
 import 'package:ajil/ui/overlays/sheet.dart';
 import 'package:ajil/ui/shell/page.dart';
 import 'package:ajil/ui/theme/text.dart';
+import 'package:ajil/ui/theme/tokens.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
@@ -75,7 +76,7 @@ class _ActivitySheet extends ConsumerWidget {
         children: [
           Text(factsOf(t, activity), style: context.labelText),
           if (draft || place.isNotEmpty)
-            Wrap(spacing: 6, children: [if (draft) const DraftBadge(), for (final where in place) Tag(where)]),
+            Wrap(spacing: AppSpaces.sm, children: [if (draft) const DraftBadge(), for (final where in place) Tag(where)]),
           if (activity.summary.isNotEmpty)
             Text(activity.summary, style: context.bodyText.copyWith(fontSize: context.headingText.fontSize)),
           HtmlText(activity.description),
@@ -96,12 +97,12 @@ class _ActivitySheet extends ConsumerWidget {
               title: t.activities.sheet.workshops,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 10,
+                spacing: AppSpaces.md,
                 children: [
                   for (final workshop in activity.workshops)
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 2,
+                      spacing: AppSpaces.xxs,
                       children: [
                         Text(
                           workshop.theme.isEmpty ? workshop.name : '${workshop.name} · ${workshop.theme}',
@@ -144,7 +145,7 @@ class _ActivitySheet extends ConsumerWidget {
             children: [
               Row(
                 mainAxisSize: .min,
-                spacing: 8,
+                spacing: AppSpaces.sm,
                 children: [
                   AddToPlanningButton(activity: activity),
                   FTooltip(
@@ -197,7 +198,7 @@ class _Section extends StatelessWidget {
   Widget build(BuildContext context) => Panel(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 10,
+      spacing: AppSpaces.md,
       children: [
         Text(title, style: context.headingText),
         child,

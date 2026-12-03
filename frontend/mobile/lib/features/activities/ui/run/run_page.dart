@@ -103,7 +103,7 @@ class _Run extends ConsumerWidget {
             Panel(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 10,
+                spacing: AppSpaces.md,
                 children: [
                   Text(t.run.supplies, style: context.labelText),
                   Supplies(materials: step.materials, resources: step.resources),
@@ -115,7 +115,7 @@ class _Run extends ConsumerWidget {
       actions: BottomActionBar(
         children: [
           Row(
-            spacing: 8,
+            spacing: AppSpaces.sm,
             children: [
               Expanded(
                 child: FButton(
@@ -176,7 +176,7 @@ class _Tips extends StatelessWidget {
           Panel(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 4,
+              spacing: AppSpaces.xs,
               children: [
                 Text(context.t.activities.run.advice, style: context.labelText),
                 HtmlText(step.advice, style: context.captionText),
@@ -187,7 +187,7 @@ class _Tips extends StatelessWidget {
           Panel(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 4,
+              spacing: AppSpaces.xs,
               children: [
                 Text(tip.name, style: context.labelText),
                 HtmlText(tip.description, style: context.captionText),

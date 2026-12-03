@@ -7,6 +7,7 @@ import 'package:ajil/ui/async/run_action.dart';
 import 'package:ajil/ui/i18n/strings.g.dart';
 import 'package:ajil/ui/shell/page.dart';
 import 'package:ajil/ui/theme/text.dart';
+import 'package:ajil/ui/theme/tokens.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
@@ -27,7 +28,7 @@ class FeedbackPage extends ConsumerWidget {
 
     if (loaded == null || !feedback.hasValue) {
       return AppPage(
-        header: const SizedBox(height: 48),
+        header: const SizedBox(height: AppSpaces.xxxl),
         body: AsyncView(value: activity, data: (_) => const LoadingView()),
       );
     }
@@ -74,7 +75,7 @@ class _FeedbackState extends ConsumerState<_Feedback> {
     final liked = _notifier.liked;
 
     return AppPage(
-      header: const SizedBox(height: 32),
+      header: const SizedBox(height: AppSpaces.xxl),
       body: PageScroll(
         children: [
           const Icon(FLucideIcons.partyPopper, size: 72),
@@ -86,7 +87,7 @@ class _FeedbackState extends ConsumerState<_Feedback> {
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
-            spacing: 12,
+            spacing: AppSpaces.md,
             children: [
               FButton.icon(
                 variant: liked ? .primary : .outline,

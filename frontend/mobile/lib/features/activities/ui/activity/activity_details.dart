@@ -72,7 +72,7 @@ class _ActivityDetailsState extends State<ActivityDetails> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 10,
+      spacing: AppSpaces.md,
       children: [
         FTileGroup(
           label: Text(t.activities.sheet.details),
@@ -118,8 +118,8 @@ class _RowValue extends StatelessWidget {
 
     return Wrap(
       alignment: WrapAlignment.end,
-      spacing: 4,
-      runSpacing: 4,
+      spacing: AppSpaces.xs,
+      runSpacing: AppSpaces.xs,
       children: [for (final tag in row.tags) FBadge(variant: .secondary, child: Text(tag))],
     );
   }

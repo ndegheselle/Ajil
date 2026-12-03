@@ -1,4 +1,5 @@
 import 'package:ajil/ui/theme/text.dart';
+import 'package:ajil/ui/theme/tokens.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
@@ -41,13 +42,13 @@ class PlannedBlockCard extends StatelessWidget {
         ),
         child: ClipRect(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpaces.sm, vertical: AppSpaces.xs),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
                 Row(
-                  spacing: 4,
+                  spacing: AppSpaces.xs,
                   children: [
                     if (!isActivity) Icon(FLucideIcons.clock, size: 14, color: colors.mutedForeground),
                     Expanded(

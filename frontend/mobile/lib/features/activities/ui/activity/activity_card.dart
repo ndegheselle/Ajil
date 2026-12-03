@@ -5,6 +5,7 @@ import 'package:ajil/features/activities/ui/_parts/favorite_button.dart';
 import 'package:ajil/ui/content/surfaces.dart';
 import 'package:ajil/ui/i18n/strings.g.dart';
 import 'package:ajil/ui/theme/text.dart';
+import 'package:ajil/ui/theme/tokens.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
@@ -74,10 +75,10 @@ class ActivityCard extends StatelessWidget {
                 ],
               ),
               Padding(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(AppSpaces.md),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 2,
+                  spacing: AppSpaces.xxs,
                   children: [
                     Text(activity.name, style: context.headingText),
                     Text(factsOf(t, activity), style: context.captionText),

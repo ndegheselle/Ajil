@@ -3,6 +3,7 @@ import 'package:ajil/ui/async/run_action.dart';
 import 'package:ajil/ui/i18n/strings.g.dart';
 import 'package:ajil/ui/overlays/sheet.dart';
 import 'package:ajil/ui/theme/text.dart';
+import 'package:ajil/ui/theme/tokens.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -26,7 +27,7 @@ class Supplies extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 8,
+        spacing: AppSpaces.sm,
         children: [
           for (final material in materials)
             _Tile(
@@ -52,7 +53,7 @@ class Supplies extends StatelessWidget {
       context,
       title: material.name,
       builder: (_) => Column(
-        spacing: 12,
+        spacing: AppSpaces.md,
         children: [
           SizedBox.square(dimension: 128, child: _Icon(FLucideIcons.package, size: 56)),
           if (material.quantity.isNotEmpty) ...[
@@ -104,7 +105,7 @@ class _Tile extends StatelessWidget {
         child: SizedBox(
           width: _tileSize,
           child: Column(
-            spacing: 4,
+            spacing: AppSpaces.xs,
             children: [
               SizedBox.square(dimension: _tileSize, child: picture),
               Text(

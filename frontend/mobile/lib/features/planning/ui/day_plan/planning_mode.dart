@@ -5,6 +5,7 @@ import 'package:ajil/features/planning/state/day_plan.dart';
 import 'package:ajil/ui/i18n/strings.g.dart';
 import 'package:ajil/ui/shell/page.dart';
 import 'package:ajil/ui/theme/text.dart';
+import 'package:ajil/ui/theme/tokens.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
@@ -28,7 +29,7 @@ class PlanningFooter extends ConsumerWidget {
     return BottomActionBar(
       children: [
         Row(
-          spacing: 8,
+          spacing: AppSpaces.sm,
           children: [
             Expanded(
               child: Text(

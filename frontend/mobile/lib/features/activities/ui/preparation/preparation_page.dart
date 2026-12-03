@@ -95,7 +95,7 @@ class _TabBody extends StatelessWidget {
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.symmetric(vertical: AppSpaces.spacing),
     children: [
-      for (final child in children) Padding(padding: const EdgeInsets.only(bottom: 10), child: child),
+      for (final child in children) Padding(padding: const EdgeInsets.only(bottom: AppSpaces.md), child: child),
       HintBox(context.t.activities.preparation.hint),
     ],
   );

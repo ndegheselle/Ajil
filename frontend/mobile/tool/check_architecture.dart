@@ -96,6 +96,20 @@ final _rules = <_Rule>[
 const _toast = 'lib/ui/overlays/toast.dart';
 final _rawToast = RegExp(r'\bshow(?:Raw)?FToast\s*[<(]');
 
+/// The one file that holds spacing numbers: every padding and gap elsewhere is an `AppSpaces`.
+const _tokens = 'lib/ui/theme/tokens.dart';
+
+/// A number other than 0 in an `EdgeInsets` (`EdgeInsets.all(8)`, `.symmetric(vertical: 4)`), a
+/// `spacing:` or `runSpacing:`, or a spacer `SizedBox(height: 32)`. A `SizedBox` with a child is
+/// a size, not a spacing, and is not matched.
+final _rawSpacing = <RegExp>[
+  RegExp(
+    r'(?:EdgeInsets(?:Directional)?|[\s(:])\.(?:all|only|symmetric|fromLTRB|fromSTEB)\([^()]*?(?<![\w.])(?!0+(?:\.0+)?(?![\w.]))\d+(?:\.\d+)?(?![\w.])',
+  ),
+  RegExp(r'\b(?:spacing|runSpacing|mainAxisSpacing|crossAxisSpacing):\s*\d'),
+  RegExp(r'SizedBox\(\s*(?:height|width):\s*\d[\d.]*\s*\)'),
+];
+
 void main() {
   final violations = <String>[];
 
@@ -109,6 +123,14 @@ void main() {
     final source = file.readAsStringSync();
     if (place.path != _toast && _rawToast.hasMatch(source)) {
       violations.add('${place.path}: showFToast — a toast goes through showAppToast ($_toast), so all look alike');
+    }
+    if (place.path != _tokens) {
+      for (final pattern in _rawSpacing) {
+        for (final match in pattern.allMatches(source)) {
+          final line = '\n'.allMatches(source.substring(0, match.start)).length + 1;
+          violations.add('${place.path}:$line: ${match[0]!.trim()} — a padding or gap is an AppSpaces ($_tokens)');
+        }
+      }
     }
     for (final match in _import.allMatches(source)) {
       final import = match[1]!;

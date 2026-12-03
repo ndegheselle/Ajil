@@ -51,7 +51,7 @@ class _Sheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
-              padding: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.only(top: AppSpaces.sm),
               child: Center(
                 child: Container(
                   width: 40,
@@ -61,7 +61,7 @@ class _Sheet extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(gutter - 8, 4, gutter - 8, 4),
+              padding: const EdgeInsets.fromLTRB(gutter - AppSpaces.sm, AppSpaces.xs, gutter - AppSpaces.sm, AppSpaces.xs),
               child: Stack(
                 alignment: Alignment.center,
                 children: [
@@ -76,7 +76,7 @@ class _Sheet extends StatelessWidget {
                   ),
                   // The side padding keeps a long title clear of the close button.
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 48),
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpaces.xxxl),
                     child: Text(
                       title,
                       style: context.titleText,
@@ -90,11 +90,11 @@ class _Sheet extends StatelessWidget {
             ),
             Flexible(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(gutter, 4, gutter, gutter),
+                padding: const EdgeInsets.fromLTRB(gutter, AppSpaces.xs, gutter, gutter),
                 child: body,
               ),
             ),
-            if (actions != null) Padding(padding: const EdgeInsets.fromLTRB(gutter, 0, gutter, 12), child: actions),
+            if (actions != null) Padding(padding: const EdgeInsets.fromLTRB(gutter, 0, gutter, AppSpaces.md), child: actions),
           ],
         ),
       ),

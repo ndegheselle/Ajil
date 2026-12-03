@@ -1,3 +1,4 @@
+import 'package:ajil/ui/theme/tokens.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
@@ -74,11 +75,11 @@ class _PillLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (wrap) return Wrap(spacing: 8, runSpacing: 8, children: children);
+    if (wrap) return Wrap(spacing: AppSpaces.sm, runSpacing: AppSpaces.sm, children: children);
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      child: Row(spacing: 8, children: children),
+      child: Row(spacing: AppSpaces.sm, children: children),
     );
   }
 }
