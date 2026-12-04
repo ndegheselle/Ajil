@@ -1,11 +1,11 @@
 <script setup lang="ts">
+import FilesInput from '@chapelure/ui/files/FilesInput.vue';
 import Container from '@chapelure/ui/layout/Container.vue';
 import Panel from '@chapelure/ui/layout/Panel.vue';
 import { useNavbar } from '@chapelure/ui/layout/useNavbar';
 import { Alert, AlertDescription, AlertTitle } from '@chapelure/ui/shadcn/alert';
 import { Badge } from '@chapelure/ui/shadcn/badge';
 import { Button } from '@chapelure/ui/shadcn/button';
-import { Input } from '@chapelure/ui/shadcn/input';
 import { Spinner } from '@chapelure/ui/shadcn/spinner';
 import { useActivitiesImport } from '@features/activities-authoring/composables/useActivitiesImport';
 import type { ImportProblem } from '@features/activities-authoring/models/import';
@@ -19,8 +19,7 @@ const { t } = useI18n();
 
 useNavbar(t('activities.authoring.import.title'));
 
-function picked(event: Event) {
-    const chosen = (event.target as HTMLInputElement).files?.[0];
+function picked([chosen]: File[]) {
     if (chosen) pick(chosen);
 }
 
@@ -42,10 +41,16 @@ const warningsOf = (problems: ImportProblem[]) => problems.filter(problem => pro
             <h2 class="text-2xl flex items-center gap-2">
                 <FileArchiveIcon class="text-muted-foreground" /> {{ $t('activities.authoring.import.title') }}
             </h2>
-            <p class="text-sm text-muted-foreground">{{ $t('activities.authoring.import.hint') }}</p>
+            <div :class="{ 'pointer-events-none opacity-50': isImporting }">
+                <FilesInput accept=".zip,application/zip" :max-mb-size="128" @change="picked">
+                    <template #constraints>{{ $t('activities.authoring.import.hint') }}</template>
+                </FilesInput>
+            </div>
             <div class="flex flex-wrap items-center gap-2">
-                <Input type="file" accept=".zip,application/zip" class="flex-1" :disabled="isImporting" @change="picked" />
-                <Button :disabled="!canImport" @click="run">
+                <span v-if="file" class="flex flex-1 items-center gap-2 text-sm">
+                    <FileArchiveIcon class="text-muted-foreground" /> {{ file.name }}
+                </span>
+                <Button :disabled="!canImport" class="ms-auto" @click="run">
                     <Spinner v-if="isImporting" />
                     <UploadIcon v-else />
                     {{ $t('activities.authoring.import.run') }}
