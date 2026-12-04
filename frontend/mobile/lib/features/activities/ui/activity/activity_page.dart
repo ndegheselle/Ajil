@@ -73,6 +73,16 @@ class _ActivitySheet extends ConsumerWidget {
         trailing: [if (activity.safety.isNotEmpty) _SafetyButton(activity: activity)],
       ),
       body: PageScroll(
+        top: activity.visualUrl.isEmpty
+            ? null
+            : AspectRatio(
+                aspectRatio: 16 / 9,
+                child: Image.network(
+                  activity.visualUrl,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) => const ImagePlaceholder(),
+                ),
+              ),
         children: [
           Text(factsOf(t, activity), style: context.labelText),
           if (draft || place.isNotEmpty)

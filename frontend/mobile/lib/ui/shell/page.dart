@@ -123,22 +123,30 @@ class BottomActionBar extends StatelessWidget {
 }
 
 /// A page body that scrolls, with the gutter on both sides and a gap between its children.
+/// [top], when given, sits above them edge to edge, outside the gutter — a cover picture.
 class PageScroll extends StatelessWidget {
-  const PageScroll({super.key, required this.children, this.controller});
+  const PageScroll({super.key, required this.children, this.controller, this.top});
 
   final List<Widget> children;
   final ScrollController? controller;
+  final Widget? top;
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      controller: controller,
+    final content = Padding(
       padding: const .symmetric(horizontal: AppSpaces.page, vertical: AppSpaces.spacing),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpaces.spacing,
         children: children,
       ),
+    );
+
+    return SingleChildScrollView(
+      controller: controller,
+      child: top == null
+          ? content
+          : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [top!, content]),
     );
   }
 }
