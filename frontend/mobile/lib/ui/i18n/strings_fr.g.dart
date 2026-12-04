@@ -532,6 +532,12 @@ class Translations$activities$sheet$fr {
 	/// fr: '{count} adulte(s)'
 	String adults({required Object count}) => '${count} adulte(s)';
 
+	/// fr: 'Atelier {current} / {total}'
+	String workshopIndex({required Object current, required Object total}) => 'Atelier ${current} / ${total}';
+
+	/// fr: 'Matériel de l'atelier'
+	String get workshopMaterials => 'Matériel de l\'atelier';
+
 	/// fr: 'Quantité'
 	String get quantity => 'Quantité';
 
@@ -1626,6 +1632,8 @@ extension on Translations {
 			'activities.sheet.supplies' => 'Matériel et ressources',
 			'activities.sheet.workshops' => 'Ateliers',
 			'activities.sheet.adults' => ({required Object count}) => '${count} adulte(s)',
+			'activities.sheet.workshopIndex' => ({required Object current, required Object total}) => 'Atelier ${current} / ${total}',
+			'activities.sheet.workshopMaterials' => 'Matériel de l\'atelier',
 			'activities.sheet.quantity' => 'Quantité',
 			'activities.sheet.openResource' => 'Ouvrir la ressource',
 			'activities.actions.share' => 'Partager',

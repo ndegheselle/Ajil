@@ -65,13 +65,10 @@ class ActivityCard extends StatelessWidget {
                       errorBuilder: (_, _, _) => const ImagePlaceholder(),
                     ),
                   if (family != null)
-                    Positioned(
-                      left: 12,
-                      top: 10,
-                      child: Text(family.toUpperCase(), style: context.overlineText),
-                    ),
+                    Positioned(left: 6, top: 6, child: FBadge(variant: .secondary, child: Text(family.toUpperCase(), style: context.overlineText))),
                   Positioned(right: 6, top: 6, child: FavoriteButton(activity: activity)),
-                  if (activity.state == ActivityState.draft) const Positioned(left: 12, bottom: 10, child: DraftBadge()),
+                  if (activity.state == ActivityState.draft)
+                    const Positioned(left: 6, bottom: 6, child: DraftBadge()),
                 ],
               ),
               Padding(

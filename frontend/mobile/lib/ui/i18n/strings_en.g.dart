@@ -427,6 +427,8 @@ class _Translations$activities$sheet$en extends Translations$activities$sheet$fr
 	@override String get supplies => 'Materials and resources';
 	@override String get workshops => 'Workshops';
 	@override String adults({required Object count}) => '${count} adult(s)';
+	@override String workshopIndex({required Object current, required Object total}) => 'Workshop ${current} / ${total}';
+	@override String get workshopMaterials => 'Workshop materials';
 	@override String get quantity => 'Quantity';
 	@override String get openResource => 'Open the resource';
 }
@@ -1132,6 +1134,8 @@ extension on TranslationsEn {
 			'activities.sheet.supplies' => 'Materials and resources',
 			'activities.sheet.workshops' => 'Workshops',
 			'activities.sheet.adults' => ({required Object count}) => '${count} adult(s)',
+			'activities.sheet.workshopIndex' => ({required Object current, required Object total}) => 'Workshop ${current} / ${total}',
+			'activities.sheet.workshopMaterials' => 'Workshop materials',
 			'activities.sheet.quantity' => 'Quantity',
 			'activities.sheet.openResource' => 'Open the resource',
 			'activities.actions.share' => 'Share',

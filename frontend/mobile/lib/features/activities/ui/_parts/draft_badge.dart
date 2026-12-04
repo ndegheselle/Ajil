@@ -1,4 +1,5 @@
 import 'package:ajil/ui/i18n/strings.g.dart';
+import 'package:ajil/ui/theme/text.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
@@ -7,5 +8,5 @@ class DraftBadge extends StatelessWidget {
   const DraftBadge({super.key});
 
   @override
-  Widget build(BuildContext context) => FBadge(child: Text(context.t.activities.draft));
+  Widget build(BuildContext context) => FBadge(child: Text(context.t.activities.draft, style: context.overlineText));
 }

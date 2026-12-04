@@ -116,6 +116,9 @@
         "supplies": "Materials and resources",
         "workshops": "Workshops",
         "adults": "{count} adult(s)",
+        "workshopIndex": "Workshop {current} / {total}",
+        "workshopMaterials": "Workshop materials",
+        "workshopMaterials": "Workshop materials",
         "quantity": "Quantity",
         "openResource": "Open the resource"
     },

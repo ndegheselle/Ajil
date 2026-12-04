@@ -116,6 +116,9 @@
         "supplies": "Matériel et ressources",
         "workshops": "Ateliers",
         "adults": "{count} adulte(s)",
+        "workshopIndex": "Atelier {current} / {total}",
+        "workshopMaterials": "Matériel de l'atelier",
+        "workshopMaterials": "Matériel de l'atelier",
         "quantity": "Quantité",
         "openResource": "Ouvrir la ressource"
     },

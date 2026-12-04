@@ -7,11 +7,15 @@ import 'package:forui/forui.dart';
 /// Opens a bottom sheet over the current page and resolves to what it was closed with: the
 /// sheet owns a promise, as `<Modal>` does on the web. Closing it any other way — ×, the
 /// barrier, a swipe down, back — resolves to null.
+///
+/// A sheet sizes to its body unless [fullHeight], which keeps it at its full height whatever
+/// the body: for a body that changes in place, so the sheet does not jump as it does.
 Future<T?> showAppSheet<T>(
   BuildContext context, {
   required String title,
   required WidgetBuilder builder,
   WidgetBuilder? actionsBuilder,
+  bool fullHeight = false,
 }) {
   return showFSheet<T>(
     context: context,
@@ -20,16 +24,22 @@ Future<T?> showAppSheet<T>(
     mainAxisMaxRatio: 0.85,
     barrierLabel: context.t.ui.actions.close,
     builder: (sheetContext) =>
-        _Sheet(title: title, body: builder(sheetContext), actions: actionsBuilder?.call(sheetContext)),
+        _Sheet(
+          title: title,
+          body: builder(sheetContext),
+          actions: actionsBuilder?.call(sheetContext),
+          fullHeight: fullHeight,
+        ),
   );
 }
 
 class _Sheet extends StatelessWidget {
-  const _Sheet({required this.title, required this.body, this.actions});
+  const _Sheet({required this.title, required this.body, this.actions, this.fullHeight = false});
 
   final String title;
   final Widget body;
   final Widget? actions;
+  final bool fullHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +57,7 @@ class _Sheet extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Column(
-          mainAxisSize: MainAxisSize.min,
+          mainAxisSize: fullHeight ? MainAxisSize.max : MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Padding(
@@ -89,6 +99,7 @@ class _Sheet extends StatelessWidget {
               ),
             ),
             Flexible(
+              fit: fullHeight ? FlexFit.tight : FlexFit.loose,
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(gutter, AppSpaces.xs, gutter, gutter),
                 child: body,

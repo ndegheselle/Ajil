@@ -155,12 +155,7 @@ class _Filters extends StatelessWidget {
 
 /// *Appliquer*, and *Réinitialiser* beside it when every filter shows.
 class _FiltersActions extends StatelessWidget {
-  const _FiltersActions({
-    required this.draft,
-    required this.canReset,
-    required this.onChanged,
-    required this.onApply,
-  });
+  const _FiltersActions({required this.draft, required this.canReset, required this.onChanged, required this.onApply});
 
   final CatalogueFilters draft;
   final bool canReset;

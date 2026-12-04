@@ -33,7 +33,7 @@ class _ActivityDetailsState extends State<ActivityDetails> {
     final activity = widget.activity;
     final timing = timingOf(activity);
     final minutes = t.activities.minutes;
-
+    final radius = context.theme.style.borderRadius.md;
     final essentials = [
       _Row(fields.preparationTime, value: minutes(minutes: timing.preparation)),
       _Row(fields.playTime, value: minutes(minutes: timing.play)),
@@ -72,7 +72,6 @@ class _ActivityDetailsState extends State<ActivityDetails> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpaces.md,
       children: [
         FTileGroup(
           label: Text(t.activities.sheet.details),
@@ -91,6 +90,15 @@ class _ActivityDetailsState extends State<ActivityDetails> {
               size: .xs,
               mainAxisSize: MainAxisSize.min,
               onPress: () => setState(() => _showMore = !_showMore),
+              style: .delta(
+                decoration: .delta([
+                  .all(
+                    .boxDelta(
+                      borderRadius: BorderRadius.only(bottomRight: radius.topLeft, bottomLeft: radius.bottomLeft),
+                    ),
+                  ),
+                ]),
+              ),
               child: Row(
                 spacing: AppSpaces.spacing,
                 children: [

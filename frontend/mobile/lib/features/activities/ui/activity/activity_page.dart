@@ -2,11 +2,12 @@ import 'package:ajil/features/activities/models/activity.dart';
 import 'package:ajil/features/activities/routes.dart';
 import 'package:ajil/features/activities/state/catalogue.dart';
 import 'package:ajil/features/activities/state/favorites.dart';
-import 'package:ajil/features/activities/ui/activity/activity_card.dart';
-import 'package:ajil/features/activities/ui/activity/activity_details.dart';
-import 'package:ajil/features/activities/ui/_parts/draft_badge.dart';
 import 'package:ajil/features/activities/ui/_parts/favorite_button.dart';
 import 'package:ajil/features/activities/ui/_parts/supplies.dart';
+import 'package:ajil/features/activities/ui/activity/activity_card.dart';
+import 'package:ajil/features/activities/ui/activity/activity_details.dart';
+import 'package:ajil/features/activities/ui/activity/step_sheet.dart';
+import 'package:ajil/features/activities/ui/activity/workshop_sheet.dart';
 import 'package:ajil/features/follow_up/state/history.dart';
 import 'package:ajil/features/planning/ui/day_plan/planning_mode.dart';
 import 'package:ajil/ui/async/async_view.dart';
@@ -86,7 +87,10 @@ class _ActivitySheet extends ConsumerWidget {
         children: [
           Text(factsOf(t, activity), style: context.labelText),
           if (draft || place.isNotEmpty)
-            Wrap(spacing: AppSpaces.sm, children: [if (draft) const DraftBadge(), for (final where in place) Tag(where)]),
+            Wrap(
+              spacing: AppSpaces.sm,
+              children: [for (final where in place) Tag(where)],
+            ),
           if (activity.summary.isNotEmpty)
             Text(activity.summary, style: context.bodyText.copyWith(fontSize: context.headingText.fontSize)),
           HtmlText(activity.description),
@@ -103,27 +107,23 @@ class _ActivitySheet extends ConsumerWidget {
               child: Supplies(materials: activity.materials, resources: resources),
             ),
           if (activity.workshops.isNotEmpty)
-            _Section(
-              title: t.activities.sheet.workshops,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: AppSpaces.md,
-                children: [
-                  for (final workshop in activity.workshops)
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: AppSpaces.xxs,
-                      children: [
-                        Text(
-                          workshop.theme.isEmpty ? workshop.name : '${workshop.name} · ${workshop.theme}',
-                          style: context.labelText,
-                        ),
-                        HtmlText(workshop.challenges, style: context.captionText),
-                        if (workshop.adultsRequired > 0) Tag(t.activities.sheet.adults(count: workshop.adultsRequired)),
-                      ],
-                    ),
-                ],
-              ),
+            FTileGroup(
+              label: Text(t.activities.sheet.workshops),
+              // The page scrolls, not the group.
+              physics: const NeverScrollableScrollPhysics(),
+              divider: .full,
+              children: [
+                for (final (index, workshop) in activity.workshops.indexed)
+                  FTile(
+                    title: Text(workshop.name),
+                    subtitle: workshop.theme.isEmpty ? null : Text(workshop.theme),
+                    details: workshop.adultsRequired > 0
+                        ? Text(t.activities.sheet.adults(count: workshop.adultsRequired))
+                        : null,
+                    suffix: const Icon(FLucideIcons.chevronRight),
+                    onPress: () => showWorkshopSheet(context, workshops: activity.workshops, index: index),
+                  ),
+              ],
             ),
           if (activity.steps.isNotEmpty)
             FTileGroup(
@@ -136,12 +136,9 @@ class _ActivitySheet extends ConsumerWidget {
                       style: context.titleText.copyWith(fontWeight: FontWeight.w300),
                     ),
                     title: Text(step.title.isEmpty ? t.activities.stepKind[step.kind.name]! : step.title),
-                    suffix: step.duration > 0 ? Text(t.activities.minutes(minutes: step.duration)) : null,
-                    // The tile cuts its subtitle to one line; this shows the whole description.
-                    subtitle: DefaultTextStyle.merge(
-                      overflow: TextOverflow.visible,
-                      child: HtmlText(step.description, style: context.captionText),
-                    ),
+                    details: step.duration > 0 ? Text(t.activities.minutes(minutes: step.duration)) : null,
+                    suffix: const Icon(FLucideIcons.chevronRight),
+                    onPress: () => showStepSheet(context, steps: activity.steps, index: index),
                   ),
               ],
             ),
@@ -244,7 +241,7 @@ class _SafetyButton extends StatelessWidget {
                 subtitle: HtmlText(instruction.description, style: context.captionText),
               ),
           ],
-        )
+        ),
       ),
       child: Icon(FLucideIcons.triangleAlert, color: context.theme.colors.destructive),
     );
