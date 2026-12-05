@@ -19,6 +19,8 @@ import type { ActivityMaterialData } from "@features/activities/models/material"
  * the usual reasons, then anything else in words.
  */
 export type ActivityStepData = Entity<ActivitiesStepsResponse, {
+    /** What the leader does in the step, in order: plain text, one action each. The guided mode lists them to tick. */
+    actions: string[];
     materials: ActivityMaterialData[];
     resources: ActivityResourceData[];
     tips: ActivityTipData[];

@@ -55,7 +55,7 @@ The content follows the activity sheet template that Ajil writes in the back off
 | Place | Indoor or outdoor, and the places it suits: park, house, forest, lake… |
 | Safety | Safety instructions, picked from a shared list, each with its precautions. |
 | Pedagogy | Goals, what it is ideal for, the development axes it works on. |
-| Steps | In order. Each has a kind (preparing the game, a free step, or the conclusion), a title, an estimated duration, a description, the material and resources it uses, its tips, and advice written for this activity alone. A step can also say when it ends — the usual reasons (*le temps est écoulé*, *l'attention baisse*…), then any other in words — and have a picture, with the brief it is drawn from. |
+| Steps | In order. Each has a kind (preparing the game, a free step, or the conclusion), a title, an estimated duration, a description, the actions the leader carries out in it, in order, the material and resources it uses, its tips, and advice written for this activity alone. A step can also say when it ends — the usual reasons (*le temps est écoulé*, *l'attention baisse*…), then any other in words — and have a picture, with the brief it is drawn from. |
 | Material | Picked from a shared list, each with a quantity in words: *un par équipe* is a quantity too. |
 | Workshops | Stations run at the same time: a name, a theme, challenges, the material each uses, the adults each needs. |
 | Resources | Files, pictures and documents, attached to the steps. |

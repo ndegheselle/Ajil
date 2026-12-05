@@ -4,6 +4,7 @@ import 'package:ajil/features/activities/models/activity.dart';
 import 'package:ajil/features/activities/models/run.dart';
 import 'package:ajil/features/activities/routes.dart';
 import 'package:ajil/features/activities/state/catalogue.dart';
+import 'package:ajil/features/activities/state/run_checklist.dart';
 import 'package:ajil/features/activities/ui/_parts/step_content.dart';
 import 'package:ajil/features/follow_up/state/history.dart';
 import 'package:ajil/ui/async/run_action.dart';
@@ -64,6 +65,7 @@ class _Run extends ConsumerWidget {
     final steps = activity.steps;
     final step = steps[index];
     final isLast = index == steps.length - 1;
+    final ticked = ref.watch(runChecklistProvider(activity.id));
 
     void goTo(int index) {
       // Saved behind the move, which never waits for it: a step not saved only means the run
@@ -83,7 +85,11 @@ class _Run extends ConsumerWidget {
             style: context.overlineText,
           ),
           Text(step.title.isEmpty ? t.stepKind[step.kind.name]! : step.title, style: context.titleText),
-          StepContent(step: step),
+          StepContent(
+            step: step,
+            ticked: ticked[step.id] ?? const {},
+            onTick: (action) => ref.read(runChecklistProvider(activity.id).notifier).toggle(step.id, action),
+          ),
         ],
       ),
       actions: BottomActionBar(
@@ -110,7 +116,10 @@ class _Run extends ConsumerWidget {
                             () => ref.read(runRecorderProvider).finish(activity.id),
                             failure: t.run.historyRefused,
                           );
-                          if (context.mounted) context.replace(ActivitiesRoutes.feedback(activity.id));
+                          if (!context.mounted) return;
+                          // The next run of the activity starts with nothing ticked.
+                          ref.invalidate(runChecklistProvider(activity.id));
+                          context.replace(ActivitiesRoutes.feedback(activity.id));
                         },
                         child: Text(t.run.finish),
                       )

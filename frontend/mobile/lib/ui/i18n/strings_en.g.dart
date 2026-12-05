@@ -483,6 +483,7 @@ class _Translations$activities$run$en extends Translations$activities$run$fr {
 	@override String get instructions => 'Instructions';
 	@override String get tips => 'Tips';
 	@override String get advice => 'For this activity';
+	@override String get actions => 'Actions to tick';
 	@override String get supplies => 'Materials for this step';
 	@override String get historyRefused => 'This run could not be saved to the history.';
 }
@@ -1165,6 +1166,7 @@ extension on TranslationsEn {
 			'activities.run.instructions' => 'Instructions',
 			'activities.run.tips' => 'Tips',
 			'activities.run.advice' => 'For this activity',
+			'activities.run.actions' => 'Actions to tick',
 			'activities.run.supplies' => 'Materials for this step',
 			'activities.run.historyRefused' => 'This run could not be saved to the history.',
 			'activities.feedback.bravo' => 'Well done!',

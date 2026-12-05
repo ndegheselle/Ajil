@@ -11,14 +11,14 @@ import { useModal, type IEditModal } from '@chapelure/ui/modals/useModal';
 import { Button } from '@chapelure/ui/shadcn/button';
 import { ButtonGroup } from '@chapelure/ui/shadcn/button-group';
 import { Input } from '@chapelure/ui/shadcn/input';
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@chapelure/ui/shadcn/input-group';
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '@chapelure/ui/shadcn/input-group';
 import { NativeSelect, NativeSelectOption } from '@chapelure/ui/shadcn/native-select';
 import { Textarea } from '@chapelure/ui/shadcn/textarea';
 import type { ActivityMaterialData } from '@features/activities/models/material';
 import { StepEndCriterion, StepKind, type ActivityStepData, type ActivityTipData } from '@features/activities/models/step';
 import ResourcesSelection from '@features/activities-authoring/ui/ResourcesSelection.vue';
 import { joinDuration, splitDuration, stepProblems } from '@features/activities-authoring/models/step.edit';
-import { CheckIcon, XIcon } from 'lucide-vue-next';
+import { CheckIcon, PlusIcon, TrashIcon, XIcon } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
@@ -91,6 +91,23 @@ defineExpose<IEditModal<ActivityStepData>>({ show });
             </Field>
             <Field label="activities.steps.fields.description" :error="errors.get('description')">
                 <TextEditor v-model="step.description" class="min-h-32" />
+            </Field>
+            <!-- A row left blank is dropped when the activity is saved. -->
+            <Field label="activities.steps.fields.actions" :error="errors.get('actions')">
+                <InputGroup v-for="(_, index) in step.actions" :key="index">
+                    <InputGroupAddon class="tabular-nums">{{ index + 1 }}.</InputGroupAddon>
+                    <InputGroupInput type="text" v-model="step.actions[index]" />
+                    <InputGroupAddon align="inline-end">
+                        <InputGroupButton size="icon-xs" :aria-label="$t('activities.authoring.steps.removeAction')"
+                                          @click="step.actions = step.actions.filter((_, i) => i !== index)">
+                            <TrashIcon />
+                        </InputGroupButton>
+                    </InputGroupAddon>
+                </InputGroup>
+                <Button variant="outline" size="sm" class="w-fit" @click="step.actions = [...step.actions, '']">
+                    <PlusIcon />
+                    {{ $t('activities.authoring.steps.addAction') }}
+                </Button>
             </Field>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Field label="activities.steps.fields.endCriteria" :error="errors.get('end_criteria')">

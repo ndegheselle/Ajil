@@ -56,6 +56,7 @@ class ActivityStep implements Identified {
     required this.kind,
     this.title = '',
     this.description = '',
+    this.actions = const [],
     this.duration = 0,
     this.visualUrl = '',
     this.advice = '',
@@ -71,6 +72,10 @@ class ActivityStep implements Identified {
 
   /// Rich text.
   final String description;
+
+  /// What the leader does in the step, in order: plain text, one action each. The guided mode
+  /// lists them to tick.
+  final List<String> actions;
 
   /// Estimated, in minutes. 0 when the author gave none.
   final int duration;

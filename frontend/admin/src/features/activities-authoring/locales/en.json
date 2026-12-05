@@ -15,7 +15,9 @@
             "steps": {
                 "title": "Steps",
                 "hours": "h",
-                "minutes": "min"
+                "minutes": "min",
+                "addAction": "Add an action",
+                "removeAction": "Remove the action"
             },
             "states": {
                 "all": "All",

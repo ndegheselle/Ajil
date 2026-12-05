@@ -19,6 +19,10 @@ Opened only from the sheet's *Mode guidé* (UF-05).
 - A step shows *ÉTAPE 2 / 5*, its title and what to say, then three tabs: *Consignes*, *Conseils*
   and *Sécurité*. Under them, the leader in charge of this step, the material for this step only,
   and the resources and story useful at this step.
+- **A step's actions are a list to tick**, *Actions à cocher*, under what to say. Ticking is
+  for the leader alone: the ticks are saved nowhere. They outlast moving between steps and
+  leaving the run while the app stays open, and *Terminer* clears them, so the next run starts
+  with nothing ticked. On the sheet, the same actions are a numbered list to read.
 - *Précédent* and *Suivant* move between steps; the last step has *Terminer*.
 - Opened at a step that does not exist, it shows the nearest one: the first when none is given,
   the last past the end.

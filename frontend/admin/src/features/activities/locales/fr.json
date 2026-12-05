@@ -30,6 +30,7 @@
                 "kind": "Type d'étape",
                 "duration": "Durée estimée",
                 "description": "Description",
+                "actions": "Actions à cocher",
                 "endCriteria": "Critères de fin",
                 "endCriteriaOther": "Autre critère de fin",
                 "visualBrief": "Brief du visuel de l'étape",

@@ -139,6 +139,7 @@ type seedWorkshop struct {
 
 type seedStep struct {
 	kind, title, description string
+	actions                  []string
 	duration                 int
 	materials                []string
 	tips                     []seedNamed
@@ -230,13 +231,23 @@ var completeActivities = []seedActivity{
 			{
 				kind: "PREPARE", title: "Cacher les indices", duration: 30,
 				description: "<p>Disposer les ateliers et cacher le coffre au point d'arrivée.</p>",
-				materials:   []string{"Coffre", "Pièces en chocolat"},
-				resources:   []string{"Plan des ateliers"},
+				actions: []string{
+					"Cacher le coffre au point d'arrivée.",
+					"Installer les trois ateliers.",
+					"Glisser un morceau de carte dans chaque atelier.",
+				},
+				materials: []string{"Coffre", "Pièces en chocolat"},
+				resources: []string{"Plan des ateliers"},
 			},
 			{
 				kind: "CUSTOM", title: "La légende du capitaine", duration: 10,
 				description: "<p>Raconter l'histoire de Barbe-Grise et former les équipages.</p>",
-				materials:   []string{"Foulards de couleur"},
+				actions: []string{
+					"Raconter la légende de Barbe-Grise.",
+					"Former quatre équipages.",
+					"Donner un foulard de couleur à chaque équipage.",
+				},
+				materials: []string{"Foulards de couleur"},
 				tips: []seedNamed{
 					{"", "Entrer dans le personnage", "<p>Un chapeau et une voix rauque suffisent à capter l'attention des enfants.</p>"},
 				},
@@ -254,6 +265,10 @@ var completeActivities = []seedActivity{
 			{
 				kind: "CONCLUSION", title: "Le partage du butin", duration: 15,
 				description: "<p>Ouvrir le coffre ensemble et revenir sur l'aventure.</p>",
+				actions: []string{
+					"Réunir les équipages autour du coffre.",
+					"Ouvrir le coffre et partager les pièces.",
+				},
 				tips: []seedNamed{
 					{"", "Valoriser chaque équipe", "<p>Trouvez une qualité à souligner pour chaque équipage, pas seulement le gagnant.</p>"},
 				},
@@ -307,8 +322,13 @@ var completeActivities = []seedActivity{
 			{
 				kind: "PREPARE", title: "Préparer le plan de travail", duration: 15,
 				description: "<p>Installer les ingrédients et préchauffer le four à 180 °C.</p>",
-				materials:   []string{"Farine", "Miel", "Épices à pain d'épices"},
-				resources:   []string{"Recette"},
+				actions: []string{
+					"Préchauffer le four à 180 °C.",
+					"Peser la farine et le miel.",
+					"Laver les mains de chaque enfant.",
+				},
+				materials: []string{"Farine", "Miel", "Épices à pain d'épices"},
+				resources: []string{"Recette"},
 			},
 			{
 				kind: "CUSTOM", title: "Façonner les biscuits", duration: 25,
@@ -456,6 +476,7 @@ func saveSteps(app core.App, activity *core.Record, data []seedStep, materialIds
 		step.Set("kind", item.kind)
 		step.Set("title", item.title)
 		step.Set("description", item.description)
+		step.Set("actions", item.actions)
 		step.Set("duration", item.duration)
 		step.Set("materials", idsOf(materialIds, item.materials))
 

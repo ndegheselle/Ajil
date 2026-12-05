@@ -23,11 +23,24 @@ export const resourceMapper: EntityMapper<ActivityResourcePayload, ActivityResou
  * A step as the backend stores it, with what an expanded read carries alongside. `visual` is the
  * stored file's name coming back, and the upload going up, as a resource's `file` is.
  */
-export type ActivityStepPayload = Omit<ActivitiesStepsResponse<{
+export type ActivityStepPayload = Omit<ActivitiesStepsResponse<unknown, {
     materials?: ActivityMaterialPayload[];
     resources?: ActivityResourcePayload[];
     tips?: ActivityTipPayload[];
 }>, 'visual'> & { visual?: string | File };
+
+/**
+ * A step's actions as they are kept: `actions` is a JSON column, so it may hold anything, or
+ * nothing on a step written before it existed. Only text is an action, trimmed, and a blank one
+ * is none — the editor leaves its emptied rows to this.
+ */
+function actionsOf(value: unknown): string[] {
+    if (!Array.isArray(value)) return [];
+    return value
+        .filter((action): action is string => typeof action === 'string')
+        .map(action => action.trim())
+        .filter(action => action !== '');
+}
 
 /** Reads and writes a step. */
 export const stepMapper: EntityMapper<ActivityStepPayload, ActivityStepData> = {
@@ -37,8 +50,9 @@ export const stepMapper: EntityMapper<ActivityStepPayload, ActivityStepData> = {
         "resources",
         "tips",
     ],
-    toEntity: ({ expand, visual, ...step }, files) => ({
+    toEntity: ({ expand, visual, actions, ...step }, files) => ({
         ...step,
+        actions: actionsOf(actions),
         visual: (typeof visual === 'string' ? visual : '') as FileNameString,
         visualUrl: typeof visual === 'string' && visual ? files.getUrl(step, visual) : '',
         materials: toEntities(expand?.materials, activityMaterialMapper, files),
@@ -46,8 +60,9 @@ export const stepMapper: EntityMapper<ActivityStepPayload, ActivityStepData> = {
         tips: toEntities(expand?.tips, tipMapper, files),
     }),
     // A stored picture is left as it is: only a new one, or none, is written.
-    toPayload: ({ materials, resources, tips, visual, visualUrl: _url, visualFile, ...step }) => ({
+    toPayload: ({ actions, materials, resources, tips, visual, visualUrl: _url, visualFile, ...step }) => ({
         ...step,
+        ...(actions && { actions: actionsOf(actions) }),
         ...(visualFile ? { visual: visualFile } : visual === '' ? { visual: '' } : {}),
         ...(materials && { materials: toIds(materials) }),
         ...(resources && { resources: toIds(resources) }),
