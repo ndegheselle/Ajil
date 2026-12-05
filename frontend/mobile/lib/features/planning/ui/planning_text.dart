@@ -1,9 +1,8 @@
-/// How dates, periods and events read, in the app's language.
+/// How dates, views and events read, in the app's language.
 library;
 
-import 'package:ajil/features/planning/models/day_plan.dart';
+import 'package:ajil/features/planning/models/calendar.dart';
 import 'package:ajil/features/planning/models/event.dart';
-import 'package:ajil/features/planning/models/period.dart';
 import 'package:ajil/features/planning/models/scheduled_block.dart';
 import 'package:ajil/ui/i18n/strings.g.dart';
 
@@ -22,7 +21,7 @@ String clockText(Translations t, int minutesOfDay) {
       : t.planning.dates.time(hours: hours, minutes: minutes.toString().padLeft(2, '0'));
 }
 
-String _clock(Translations t, DateTime moment) => clockText(t, moment.hour * 60 + moment.minute);
+String _clock(Translations t, DateTime moment) => clockText(t, minuteOfDay(moment));
 
 /// *9h30–17h30*.
 String _times(Translations t, DateTime start, DateTime end) =>
@@ -32,62 +31,53 @@ String _times(Translations t, DateTime start, DateTime end) =>
 String _day(Translations t, DateTime day) => t.planning.dates.day(day: day.day, month: _month(t, day));
 
 /// *Samedi 21 novembre*.
-String _fullDay(Translations t, DateTime day) {
+String fullDayText(Translations t, DateTime day) {
   final dates = t.planning.dates;
   return _capitalised(dates.fullDay(weekday: dates.weekdays[day.weekday - 1], day: day.day, month: _month(t, day)));
 }
 
-/// *21 novembre*, *28–29 novembre*, *30 novembre – 2 décembre*; with the year when [withYear],
-/// on each side when the days are in two years.
-String _days(Translations t, DateTime first, DateTime last, {required bool withYear}) {
-  final dates = t.planning.dates;
-  if (first.year != last.year && withYear) {
-    return dates.range(from: _withYear(t, _day(t, first), first), to: _withYear(t, _day(t, last), last));
-  }
+/// *sam.*
+String shortWeekday(Translations t, DateTime day) => t.planning.dates.weekdaysShort[day.weekday - 1];
 
-  final String text;
-  if (first == last) {
-    text = _day(t, first);
-  } else if (first.month == last.month) {
-    text = dates.dayRange(from: first.day, to: last.day, month: _month(t, last));
-  } else {
-    text = dates.range(from: _day(t, first), to: _day(t, last));
-  }
-  return withYear ? _withYear(t, text, last) : text;
+/// *Novembre 2026*.
+String monthText(Translations t, DateTime day) =>
+    t.planning.dates.monthYear(month: _capitalised(_month(t, day)), year: day.year);
+
+/// *21 novembre*, *28–29 novembre*, *30 novembre – 2 décembre*.
+String _days(Translations t, DateTime first, DateTime last) {
+  final dates = t.planning.dates;
+  if (first == last) return _day(t, first);
+  if (first.month == last.month) return dates.dayRange(from: first.day, to: last.day, month: _month(t, last));
+  return dates.range(from: _day(t, first), to: _day(t, last));
 }
 
-/// The period shown: *Samedi 21 novembre 2026*, *16–22 novembre 2026*, *Novembre 2026*, *2026*.
-String periodTitle(Translations t, TimeRange range, Period period) => switch (range) {
-  TimeRange.day => _withYear(t, _fullDay(t, period.from), period.from),
-  TimeRange.week => _days(t, period.from, period.lastDay, withYear: true),
-  TimeRange.month => _withYear(t, _capitalised(_month(t, period.from)), period.from),
-  TimeRange.year => '${period.from.year}',
-};
+/// The header's title: the month shown — *Décembre* —, or the two a few days span —
+/// *Novembre – décembre* —, with the year when it is not [today]'s.
+String viewTitle(Translations t, CalendarView view, DateTime today) {
+  final period = periodOf(view);
+  final spansTwo = switch (view.mode) {
+    CalendarMode.days || CalendarMode.week => period.from.month != period.lastDay.month,
+    _ => false,
+  };
+  final first = spansTwo ? period.from : view.day;
+  final last = spansTwo ? period.lastDay : view.day;
 
-/// A group's heading, within a period of [range]: a week's day, a month's week, a year's month.
-String partTitle(Translations t, TimeRange range, Period part) => switch (range) {
-  TimeRange.day || TimeRange.week => _fullDay(t, part.from),
-  TimeRange.month => _days(t, part.from, part.lastDay, withYear: false),
-  TimeRange.year => _capitalised(_month(t, part.from)),
-};
+  final months = spansTwo
+      ? t.planning.dates.range(from: _capitalised(_month(t, first)), to: _month(t, last))
+      : _capitalised(_month(t, first));
+  return first.year == today.year && last.year == today.year ? months : _withYear(t, months, last);
+}
 
 /// An event's line under its name: its times on one day, its days otherwise, then its status —
 /// *9h30–17h30 · Préparation en cours*, *28–29 novembre*.
 String eventSubtitle(Translations t, PlanningEvent event) => [
-  onOneDay(event) ? _times(t, event.start, event.end) : _days(t, dayOf(event.start), lastDayOf(event), withYear: false),
+  onOneDay(event) ? _times(t, event.start, event.end) : _days(t, dayOf(event.start), lastDayOf(event)),
   if (event.status case final status?) t.planning.status[status.name]!,
 ].join(' · ');
 
-/// A planned block's time: *9h30–10h15*.
-String slotText(Translations t, PlannedBlock block) =>
-    t.planning.dates.times(from: clockText(t, block.start), to: clockText(t, block.end));
+/// A block's time: *9h30–10h15*.
+String blockTimes(Translations t, ScheduledBlock block) => _times(t, block.start, block.end);
 
-/// A saved block's time on the planning: *9h30–10h15* where its group is a day, with its day
-/// before — *21 novembre · 9h30–10h15* — where the group spans several.
-String scheduledText(Translations t, TimeRange range, ScheduledBlock block) {
-  final times = _times(t, block.start, block.end);
-  return switch (range) {
-    TimeRange.day || TimeRange.week => times,
-    TimeRange.month || TimeRange.year => '${_day(t, block.start)} · $times',
-  };
-}
+/// Where a block goes: *Samedi 21 novembre, 10h*.
+String slotText(Translations t, DateTime day, int start) =>
+    t.planning.dates.at(date: fullDayText(t, day), time: clockText(t, start));

@@ -1,6 +1,7 @@
 import 'package:ajil/app/app.dart';
 import 'package:ajil/backend/backend.dart';
 import 'package:ajil/core/data/mapper.dart';
+import 'package:ajil/features/planning/api/event_mapper.dart';
 import 'package:ajil/features/user/api/preferences_api.dart';
 import 'package:ajil/ui/i18n/strings.g.dart';
 import 'package:flutter/widgets.dart';
@@ -125,7 +126,9 @@ void main() {
     expect(find.text('Préparation et matériel'), findsOneWidget, reason: 'back on the sheet');
   });
 
-  testWidgets("the Planning tab shows the week's events by day, and another range on demand", (tester) async {
+  testWidgets("the Planning tab opens on the week, today's events heading their day, and lists them on demand", (
+    tester,
+  ) async {
     final today = DateTime.now();
     await pumpApp(
       tester,
@@ -139,8 +142,8 @@ void main() {
             'id': 'e1',
             'owner': 'u1',
             'name': 'Sortie SG',
-            'start': DateTime(today.year, today.month, today.day, 9, 30).toUtc().toIso8601String(),
-            'end': DateTime(today.year, today.month, today.day, 17, 30).toUtc().toIso8601String(),
+            'start': backendDate(DateTime(today.year, today.month, today.day, 9, 30)),
+            'end': backendDate(DateTime(today.year, today.month, today.day, 17, 30)),
             'status': 'PREPARING',
           },
         ],
@@ -149,20 +152,37 @@ void main() {
 
     await tester.tap(find.text('Planning').last);
     await tester.pumpAndSettle();
-
     expect(find.text('Sortie SG'), findsOneWidget);
-    expect(find.text('9h30–17h30 · Préparation en cours'), findsOneWidget);
-    expect(find.text('Commencer un planning'), findsOneWidget);
 
-    await tester.tap(find.bySemanticsLabel('Afficher par'));
+    await tester.tap(find.bySemanticsLabel('Affichage'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Année'));
+    await tester.tap(find.text('Jour'));
     await tester.pumpAndSettle();
-    expect(find.text('${today.year}'), findsOneWidget, reason: 'the period shown is the year');
-    expect(find.text('Sortie SG'), findsOneWidget);
+    expect(find.text('Sortie SG'), findsOneWidget, reason: 'today alone');
+    final tomorrow = DateTime(today.year, today.month, today.day + 1);
+    await tester.tap(find.descendant(of: find.byType(FLineCalendar), matching: find.text('${tomorrow.day}')));
+    await tester.pumpAndSettle();
+    expect(find.text('Sortie SG'), findsNothing, reason: 'the day tapped in the line is shown');
+    await tester.tap(find.bySemanticsLabel("Aujourd'hui"));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('Affichage'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Mois'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sortie SG'), findsOneWidget, reason: 'in its day of the month');
+
+    await tester.tap(find.bySemanticsLabel('Affichage'));
+    await tester.pumpAndSettle();
+    // The menu's, not the dock's.
+    await tester.tap(find.descendant(of: find.byType(FItem), matching: find.text('Planning')));
+    await tester.pumpAndSettle();
+    expect(find.text('9h30–17h30 · Préparation en cours'), findsOneWidget, reason: 'the schedule says when');
   });
 
-  testWidgets('planning picks activities in the catalogue, then lays them out from the start time', (tester) async {
+  testWidgets('an activity picked for the planning opens the edit sheet, and is saved on the day chosen', (
+    tester,
+  ) async {
     await pumpApp(
       tester,
       user: sessionRecord(),
@@ -178,36 +198,31 @@ void main() {
 
     await tester.tap(find.text('Planning').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Commencer un planning'));
+    await tester.tap(find.bySemanticsLabel('Ajouter'));
     await tester.pumpAndSettle();
-    expect(find.text('Planification en cours · aucun bloc'), findsOneWidget, reason: 'the catalogue, in planning mode');
+    await tester.tap(find.text('Une activité'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choisissez une activité'), findsOneWidget, reason: 'the catalogue, picking');
 
     await tester.tap(find.text('La quête du remède'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(FLucideIcons.calendarPlus));
+    await tester.tap(find.byIcon(FLucideIcons.calendarCheck));
     await tester.pumpAndSettle();
-    expect(find.text('Planification en cours · 1 bloc'), findsOneWidget);
-    expect(find.byIcon(FLucideIcons.calendarMinus), findsOneWidget, reason: 'it is in the plan now: the button takes it out');
-    await tester.tap(find.text('Valider'));
+    expect(find.text('Nouveau bloc'), findsOneWidget);
+    expect(find.text('La quête du remède'), findsWidgets, reason: 'the activity picked, in the sheet');
+
+    // The sheet's, above the page's.
+    final save = find.bySemanticsLabel('Enregistrer').last;
+    await tester.ensureVisible(save);
+    await tester.pumpAndSettle();
+    await tester.tap(save);
     await tester.pumpAndSettle();
 
-    expect(find.text('Heure de début'), findsOneWidget, reason: 'asked the first time');
-    await tester.tap(find.text('Valider'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Planning de la journée'), findsOneWidget);
-    expect(find.text('9h–9h30'), findsOneWidget, reason: 'an activity with no length takes half an hour');
-    expect(find.text('Enregistrer le planning'), findsOneWidget);
-
-    await tester.tap(find.text('9h–9h30'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Retirer'));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('Rien de prévu.'), findsOneWidget);
-    expect(find.text('Enregistrer le planning'), findsNothing, reason: 'nothing to save');
+    expect(find.text('Choisissez une activité'), findsNothing, reason: 'back on the planning, picking done');
+    expect(find.text('La quête du remède'), findsOneWidget, reason: 'the block, at 9h on the day chosen');
   });
 
-  testWidgets('a time the user names is added to the plan once it has a name', (tester) async {
+  testWidgets('a time the user names is saved once it has a name', (tester) async {
     await pumpApp(
       tester,
       user: sessionRecord(),
@@ -219,34 +234,28 @@ void main() {
     );
     await tester.tap(find.text('Planning').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Commencer un planning'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Valider'));
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Ajouter'));
+    await tester.tap(find.bySemanticsLabel('Ajouter'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Un temps'));
     await tester.pumpAndSettle();
-    // The sheet's own button, scrolled into view below the wheels.
-    final add = find.text('Ajouter').last;
-    await tester.ensureVisible(add);
-    await tester.pumpAndSettle();
-    await tester.tap(add);
-    await tester.pumpAndSettle();
-    expect(find.text('Nouveau temps'), findsOneWidget, reason: 'no name yet: nothing is added');
 
-    await tester.enterText(find.byType(EditableText), 'Repas');
+    // The sheet's, above the page's.
+    final save = find.bySemanticsLabel('Enregistrer').last;
+    await tester.ensureVisible(save);
     await tester.pumpAndSettle();
-    await tester.ensureVisible(add);
+    await tester.tap(save);
     await tester.pumpAndSettle();
-    await tester.tap(add);
+    expect(find.text('Nouveau bloc'), findsOneWidget, reason: 'no name yet: nothing is saved');
+
+    await tester.enterText(find.byType(EditableText).first, 'Repas');
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(save);
+    await tester.pumpAndSettle();
+    await tester.tap(save);
     await tester.pumpAndSettle();
 
-    expect(find.text('Nouveau temps'), findsNothing, reason: 'the sheet closed');
+    expect(find.text('Nouveau bloc'), findsNothing, reason: 'the sheet closed');
     expect(find.text('Repas'), findsOneWidget);
-    expect(find.text('9h–9h30'), findsOneWidget, reason: 'offered at the usual start, for half an hour');
-    expect(find.text('Enregistrer le planning'), findsOneWidget);
   });
 
   testWidgets('a dock tab that is not built yet says so', (tester) async {

@@ -9,7 +9,7 @@ import 'package:ajil/features/activities/ui/activity/activity_details.dart';
 import 'package:ajil/features/activities/ui/activity/step_sheet.dart';
 import 'package:ajil/features/activities/ui/activity/workshop_sheet.dart';
 import 'package:ajil/features/follow_up/state/history.dart';
-import 'package:ajil/features/planning/ui/day_plan/planning_mode.dart';
+import 'package:ajil/features/planning/ui/block/picking.dart';
 import 'package:ajil/ui/async/async_view.dart';
 import 'package:ajil/ui/async/run_action.dart';
 import 'package:ajil/ui/content/html_text.dart';
@@ -26,7 +26,7 @@ import 'package:go_router/go_router.dart';
 
 /// An activity's sheet (A03): what it is, what it takes, how it runs. Full screen, its actions
 /// at the bottom; *Mode guidé* is the only way into a run. *Ajouter au planning* is always there;
-/// in planning mode, the planning's bar follows.
+/// while an activity is picked for the planning, the picking bar follows.
 class ActivityPage extends ConsumerWidget {
   const ActivityPage({super.key, required this.activityId});
 
@@ -188,7 +188,7 @@ class _ActivitySheet extends ConsumerWidget {
               ),
             ],
           ),
-          const PlanningFooter(),
+          const PickingFooter(),
         ],
       ),
     );

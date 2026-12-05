@@ -7,48 +7,49 @@
         "newBlock": "Paramétrer le temps",
         "coordination": "Coordination"
     },
-    "start": "Commencer un planning",
-    "mode": {
-        "title": "Planification en cours",
-        "count": {
-            "zero": "aucun bloc",
-            "one": "{n} bloc",
-            "other": "{n} blocs"
-        },
-        "replacing": "Remplacer « {name} »",
-        "add": "Ajouter au planning",
-        "remove": "Retirer du planning"
+    "modes(map)": {
+        "schedule": "Planning",
+        "day": "Jour",
+        "days": "Plusieurs jours",
+        "week": "Semaine",
+        "month": "Mois"
     },
-    "plan": {
-        "title": "Planning de la journée",
-        "empty": "Rien de prévu. Ajoutez une activité ou un temps.",
-        "hint": "Touchez un bloc pour changer son heure ou sa durée, ou maintenez-le pour le déplacer.",
-        "startTitle": "Heure de début",
-        "startHint": "Le premier bloc commence à cette heure ; les suivants s'enchaînent.",
-        "remove": "Retirer",
-        "save": "Enregistrer le planning",
-        "saveTitle": "Jour du planning",
-        "saveHint": "Les blocs sont enregistrés à leur heure, ce jour-là.",
-        "saved": "Planning enregistré",
-        "saveFailed": "Le planning n'a pas pu être enregistré.",
+    "dayCount": {
+        "one": "{n} jour",
+        "other": "{n} jours"
+    },
+    "view": "Affichage",
+    "fewerDays": "Moins de jours",
+    "moreDays": "Plus de jours",
+    "today": "Aujourd'hui",
+    "pickDate": "Choisir une date",
+    "add": "Ajouter",
+    "emptyMonth": "Rien de prévu.",
+    "more": "+{n}",
+    "picking": {
+        "title": "Choisissez une activité",
+        "add": "Ajouter au planning",
+        "choose": "Choisir cette activité"
+    },
+    "block": {
+        "newTitle": "Nouveau bloc",
         "addTitle": "Ajouter au planning",
         "addActivity": "Une activité",
         "addActivityHint": "À choisir dans le catalogue",
         "addNamed": "Un temps",
         "addNamedHint": "Repas, goûter, transition… à nommer",
-        "namedTitle": "Nouveau temps",
         "label": "Nom",
         "labelHint": "Repas, goûter, transition…",
+        "change": "Changer d'activité",
+        "open": "Voir l'activité",
+        "date": "Date",
         "start": "Début",
-        "length": "Durée"
-    },
-    "empty": "Rien de prévu sur cette période.",
-    "range": "Afficher par",
-    "ranges(map)": {
-        "day": "Jour",
-        "week": "Semaine",
-        "month": "Mois",
-        "year": "Année"
+        "length": "Durée",
+        "remove": "Retirer",
+        "saved": "Ajouté au planning",
+        "saveFailed": "Le bloc n'a pas pu être enregistré.",
+        "moveFailed": "Le bloc n'a pas pu être déplacé.",
+        "removeFailed": "Le bloc n'a pas pu être retiré."
     },
     "status(map)": {
         "draft": "Brouillon",
@@ -86,6 +87,17 @@
         "withYear": "{date} {year}",
         "hour": "{hours}h",
         "time": "{hours}h{minutes}",
-        "times": "{from}–{to}"
+        "times": "{from}–{to}",
+        "weekdaysShort": [
+            "lun.",
+            "mar.",
+            "mer.",
+            "jeu.",
+            "ven.",
+            "sam.",
+            "dim."
+        ],
+        "monthYear": "{month} {year}",
+        "at": "{date}, {time}"
     }
 }

@@ -1,8 +1,8 @@
 # Mobile app: logic and UI separation
 
 **Verdict:** ready for a theme change, mostly ready for a restyle. `models/` and `state/` import
-neither Flutter nor forui, and `ui/` never calls `api/`. What blocks a clean style swap is a few
-planning rules still in a widget, and wording helpers kept inside widget files.
+neither Flutter nor forui, and `ui/` never calls `api/`. What blocks a clean style swap is wording
+helpers kept inside widget files.
 
 The cost depends on what "a different style" means:
 
@@ -14,12 +14,7 @@ The cost depends on what "a different style" means:
 
 ## To fix before trying styles
 
-1. **Planning rules in `planning/ui/day_plan/day_plan_page.dart`.** Move them to `models/day_plan.dart`, each with a spec:
-   - `_snapMinutes = 5` (line 31) copies `blockStepMinutes` from the model. The drag snaps and clamps
-     at lines 316-319. Keep the pixel-to-minute conversion in the widget.
-   - `initState` (lines 52-61) decides where the view opens and when to ask for the day's start.
-   - The label check (lines 470-472) rejects a blank label but sends it untrimmed. This is a small bug.
-2. **Wording helpers live in widget files.** They are plain functions of `Translations` and models,
+1. **Wording helpers live in widget files.** They are plain functions of `Translations` and models,
    so they survive any style, but a rewrite would have to dig them out:
    - `activity_card.dart:13-29`: `participantsText`, `factsOf`. They are also used by the activity page.
    - `activity_card.dart:41`: which "family" a card shows. This is a rule, so it belongs in `models/activity.dart`.
@@ -31,12 +26,12 @@ The cost depends on what "a different style" means:
 
    Move them to one file per feature beside `ui/`, for example `features/<name>/text.dart`.
    It may import models and strings, not forui or widgets. Add that rule to `check_architecture.dart`.
-3. **Hardcoded values.** The paddings and gaps are `AppSpaces` now, checked by
+2. **Hardcoded values.** The paddings and gaps are `AppSpaces` now, checked by
    `check_architecture.dart`. Left: the numeric sizes (images, pickers), and route the 13
    `context.theme` reads in features through `lib/ui/theme/` or the shared surfaces.
-4. **`me_page.dart:18`** hardcodes `['device', 'fr', 'en']`. Build the list from
+3. **`me_page.dart:18`** hardcodes `['device', 'fr', 'en']`. Build the list from
    `AppLocaleUtils.supportedLocales`, as `app.dart` does.
-5. **Enforce the boundary.** `check_architecture.dart` does not reject Flutter or forui imports in
+4. **Enforce the boundary.** `check_architecture.dart` does not reject Flutter or forui imports in
    `state/` and `models/`. None exist today, so the check costs nothing.
 
 ## Acceptable as it is

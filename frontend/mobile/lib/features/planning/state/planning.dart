@@ -1,45 +1,43 @@
 import 'package:ajil/features/planning/api/events_api.dart';
 import 'package:ajil/features/planning/api/scheduled_blocks_api.dart';
+import 'package:ajil/features/planning/models/calendar.dart';
 import 'package:ajil/features/planning/models/event.dart';
-import 'package:ajil/features/planning/models/period.dart';
+import 'package:ajil/features/planning/models/scheduled_block.dart';
 import 'package:ajil/features/user/state/session.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Today, at midnight. A provider so a spec can say which day it is.
 final todayProvider = Provider<DateTime>((ref) => dayOf(DateTime.now()));
 
-/// What the planning shows: the day chosen, and the range around it.
-class PlanningView {
-  const PlanningView({required this.day, required this.range});
-
-  /// A local midnight.
-  final DateTime day;
-  final TimeRange range;
-
-  Period get period => periodOf(range, day);
-}
-
-/// The planning opens on today's week. Another range keeps the day chosen.
-class PlanningNotifier extends Notifier<PlanningView> {
+/// The planning's view. It opens on today's week; another mode keeps the day chosen.
+class CalendarNotifier extends Notifier<CalendarView> {
   @override
-  PlanningView build() => PlanningView(day: ref.read(todayProvider), range: TimeRange.week);
+  CalendarView build() => CalendarView(mode: CalendarMode.week, day: ref.read(todayProvider));
 
-  void select(DateTime day) => state = PlanningView(day: dayOf(day), range: state.range);
+  void select(DateTime day) => state = state.copyWith(day: dayOf(day));
 
-  void show(TimeRange range) => state = PlanningView(day: state.day, range: range);
+  void showToday() => select(ref.read(todayProvider));
+
+  void show(CalendarMode mode) => state = state.copyWith(mode: mode);
+
+  /// Shows [count] days at once, kept between [minDayCount] and [maxDayCount].
+  void showDays(int count) =>
+      state = state.copyWith(mode: CalendarMode.days, dayCount: count.clamp(minDayCount, maxDayCount));
 }
 
-final planningProvider = NotifierProvider<PlanningNotifier, PlanningView>(PlanningNotifier.new);
+final calendarProvider = NotifierProvider<CalendarNotifier, CalendarView>(CalendarNotifier.new);
 
-/// The user's events and saved blocks of the period shown, grouped. Another day of the same
-/// period reads nothing again.
-final planningGroupsProvider = FutureProvider.autoDispose<List<PeriodGroup>>((ref) async {
-  final (range, period) = ref.watch(planningProvider.select((view) => (view.range, view.period)));
+/// What a period holds: the user's events taking part of it, and their blocks.
+typedef PeriodItems = ({List<PlanningEvent> events, List<ScheduledBlock> blocks});
+
+/// The user's events and blocks of [period]: one read per period shown, so a swipe reads only the
+/// period it lands on.
+final periodItemsProvider = FutureProvider.autoDispose.family<PeriodItems, Period>((ref, period) async {
   final user = ref.watch(currentUserIdProvider);
   final (events, blocks) = await (
     ref.read(eventsApiProvider).between(user, period.from, period.until),
     ref.read(scheduledBlocksApiProvider).between(user, period.from, period.until),
   ).wait;
   final inPeriod = events.where((event) => overlaps(event, period.from, period.until)).toList();
-  return groupedByPart(inPeriod, blocks, range, period);
+  return (events: inPeriod, blocks: blocks);
 });

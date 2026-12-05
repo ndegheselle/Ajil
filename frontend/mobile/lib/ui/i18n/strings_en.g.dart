@@ -202,17 +202,27 @@ class _Translations$planning$en extends Translations$planning$fr {
 
 	// Translations
 	@override late final _Translations$planning$screens$en screens = _Translations$planning$screens$en._(_root);
-	@override String get start => 'Start planning';
-	@override late final _Translations$planning$mode$en mode = _Translations$planning$mode$en._(_root);
-	@override late final _Translations$planning$plan$en plan = _Translations$planning$plan$en._(_root);
-	@override String get empty => 'Nothing planned for this period.';
-	@override String get range => 'Show by';
-	@override Map<String, String> get ranges => {
+	@override Map<String, String> get modes => {
+		'schedule': 'Schedule',
 		'day': 'Day',
+		'days': 'Several days',
 		'week': 'Week',
 		'month': 'Month',
-		'year': 'Year',
 	};
+	@override String dayCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} day',
+		other: '${n} days',
+	);
+	@override String get view => 'View';
+	@override String get fewerDays => 'Fewer days';
+	@override String get moreDays => 'More days';
+	@override String get today => 'Today';
+	@override String get pickDate => 'Pick a date';
+	@override String get add => 'Add';
+	@override String get emptyMonth => 'Nothing planned.';
+	@override String more({required Object n}) => '+${n}';
+	@override late final _Translations$planning$picking$en picking = _Translations$planning$picking$en._(_root);
+	@override late final _Translations$planning$block$en block = _Translations$planning$block$en._(_root);
 	@override Map<String, String> get status => {
 		'draft': 'Draft',
 		'preparing': 'Being prepared',
@@ -636,52 +646,43 @@ class _Translations$planning$screens$en extends Translations$planning$screens$fr
 	@override String get coordination => 'Coordination';
 }
 
-// Path: planning.mode
-class _Translations$planning$mode$en extends Translations$planning$mode$fr {
-	_Translations$planning$mode$en._(TranslationsEn root) : this._root = root, super.internal(root);
+// Path: planning.picking
+class _Translations$planning$picking$en extends Translations$planning$picking$fr {
+	_Translations$planning$picking$en._(TranslationsEn root) : this._root = root, super.internal(root);
 
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Currently planning';
-	@override String count({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		zero: 'no block',
-		one: '${n} block',
-		other: '${n} blocks',
-	);
-	@override String replacing({required Object name}) => 'Replacing “${name}”';
-	@override String get add => 'Add to planning';
-	@override String get remove => 'Remove from planning';
+	@override String get title => 'Pick an activity';
+	@override String get add => 'Add to the planning';
+	@override String get choose => 'Pick this activity';
 }
 
-// Path: planning.plan
-class _Translations$planning$plan$en extends Translations$planning$plan$fr {
-	_Translations$planning$plan$en._(TranslationsEn root) : this._root = root, super.internal(root);
+// Path: planning.block
+class _Translations$planning$block$en extends Translations$planning$block$fr {
+	_Translations$planning$block$en._(TranslationsEn root) : this._root = root, super.internal(root);
 
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'The day\'s planning';
-	@override String get empty => 'Nothing planned. Add an activity or a time.';
-	@override String get hint => 'Tap a block to change its time or length, or hold it to move it.';
-	@override String get startTitle => 'Start time';
-	@override String get startHint => 'The first block starts at this time; the others follow on.';
-	@override String get remove => 'Remove';
-	@override String get save => 'Save the planning';
-	@override String get saveTitle => 'The planning\'s day';
-	@override String get saveHint => 'The blocks are saved at their time, on that day.';
-	@override String get saved => 'Planning saved';
-	@override String get saveFailed => 'The planning could not be saved.';
+	@override String get newTitle => 'New block';
 	@override String get addTitle => 'Add to the planning';
 	@override String get addActivity => 'An activity';
 	@override String get addActivityHint => 'Picked from the catalogue';
 	@override String get addNamed => 'A time';
-	@override String get addNamedHint => 'Meal, snack, transition… you name it';
-	@override String get namedTitle => 'New time';
+	@override String get addNamedHint => 'Meal, snack, transition… to name';
 	@override String get label => 'Name';
 	@override String get labelHint => 'Meal, snack, transition…';
+	@override String get change => 'Replace the activity';
+	@override String get open => 'Open the activity';
+	@override String get date => 'Date';
 	@override String get start => 'Start';
 	@override String get length => 'Length';
+	@override String get remove => 'Remove';
+	@override String get saved => 'Added to the planning';
+	@override String get saveFailed => 'The block could not be saved.';
+	@override String get moveFailed => 'The block could not be moved.';
+	@override String get removeFailed => 'The block could not be removed.';
 }
 
 // Path: planning.dates
@@ -722,6 +723,17 @@ class _Translations$planning$dates$en extends Translations$planning$dates$fr {
 	@override String hour({required Object hours}) => '${hours}:00';
 	@override String time({required Object hours, required Object minutes}) => '${hours}:${minutes}';
 	@override String times({required Object from, required Object to}) => '${from}–${to}';
+	@override List<String> get weekdaysShort => [
+		'Mon',
+		'Tue',
+		'Wed',
+		'Thu',
+		'Fri',
+		'Sat',
+		'Sun',
+	];
+	@override String monthYear({required Object month, required Object year}) => '${month} ${year}';
+	@override String at({required Object date, required Object time}) => '${date}, ${time}';
 }
 
 // Path: resources.screens
@@ -1205,39 +1217,41 @@ extension on TranslationsEn {
 			'planning.screens.edit' => 'Edit the event',
 			'planning.screens.newBlock' => 'Set up the time',
 			'planning.screens.coordination' => 'Coordination',
-			'planning.start' => 'Start planning',
-			'planning.mode.title' => 'Currently planning',
-			'planning.mode.count' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, zero: 'no block', one: '${n} block', other: '${n} blocks', ), 
-			'planning.mode.replacing' => ({required Object name}) => 'Replacing “${name}”',
-			'planning.mode.add' => 'Add to planning',
-			'planning.mode.remove' => 'Remove from planning',
-			'planning.plan.title' => 'The day\'s planning',
-			'planning.plan.empty' => 'Nothing planned. Add an activity or a time.',
-			'planning.plan.hint' => 'Tap a block to change its time or length, or hold it to move it.',
-			'planning.plan.startTitle' => 'Start time',
-			'planning.plan.startHint' => 'The first block starts at this time; the others follow on.',
-			'planning.plan.remove' => 'Remove',
-			'planning.plan.save' => 'Save the planning',
-			'planning.plan.saveTitle' => 'The planning\'s day',
-			'planning.plan.saveHint' => 'The blocks are saved at their time, on that day.',
-			'planning.plan.saved' => 'Planning saved',
-			'planning.plan.saveFailed' => 'The planning could not be saved.',
-			'planning.plan.addTitle' => 'Add to the planning',
-			'planning.plan.addActivity' => 'An activity',
-			'planning.plan.addActivityHint' => 'Picked from the catalogue',
-			'planning.plan.addNamed' => 'A time',
-			'planning.plan.addNamedHint' => 'Meal, snack, transition… you name it',
-			'planning.plan.namedTitle' => 'New time',
-			'planning.plan.label' => 'Name',
-			'planning.plan.labelHint' => 'Meal, snack, transition…',
-			'planning.plan.start' => 'Start',
-			'planning.plan.length' => 'Length',
-			'planning.empty' => 'Nothing planned for this period.',
-			'planning.range' => 'Show by',
-			'planning.ranges.day' => 'Day',
-			'planning.ranges.week' => 'Week',
-			'planning.ranges.month' => 'Month',
-			'planning.ranges.year' => 'Year',
+			'planning.modes.schedule' => 'Schedule',
+			'planning.modes.day' => 'Day',
+			'planning.modes.days' => 'Several days',
+			'planning.modes.week' => 'Week',
+			'planning.modes.month' => 'Month',
+			'planning.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} day', other: '${n} days', ), 
+			'planning.view' => 'View',
+			'planning.fewerDays' => 'Fewer days',
+			'planning.moreDays' => 'More days',
+			'planning.today' => 'Today',
+			'planning.pickDate' => 'Pick a date',
+			'planning.add' => 'Add',
+			'planning.emptyMonth' => 'Nothing planned.',
+			'planning.more' => ({required Object n}) => '+${n}',
+			'planning.picking.title' => 'Pick an activity',
+			'planning.picking.add' => 'Add to the planning',
+			'planning.picking.choose' => 'Pick this activity',
+			'planning.block.newTitle' => 'New block',
+			'planning.block.addTitle' => 'Add to the planning',
+			'planning.block.addActivity' => 'An activity',
+			'planning.block.addActivityHint' => 'Picked from the catalogue',
+			'planning.block.addNamed' => 'A time',
+			'planning.block.addNamedHint' => 'Meal, snack, transition… to name',
+			'planning.block.label' => 'Name',
+			'planning.block.labelHint' => 'Meal, snack, transition…',
+			'planning.block.change' => 'Replace the activity',
+			'planning.block.open' => 'Open the activity',
+			'planning.block.date' => 'Date',
+			'planning.block.start' => 'Start',
+			'planning.block.length' => 'Length',
+			'planning.block.remove' => 'Remove',
+			'planning.block.saved' => 'Added to the planning',
+			'planning.block.saveFailed' => 'The block could not be saved.',
+			'planning.block.moveFailed' => 'The block could not be moved.',
+			'planning.block.removeFailed' => 'The block could not be removed.',
 			'planning.status.draft' => 'Draft',
 			'planning.status.preparing' => 'Being prepared',
 			'planning.status.ready' => 'Ready',
@@ -1268,6 +1282,15 @@ extension on TranslationsEn {
 			'planning.dates.hour' => ({required Object hours}) => '${hours}:00',
 			'planning.dates.time' => ({required Object hours, required Object minutes}) => '${hours}:${minutes}',
 			'planning.dates.times' => ({required Object from, required Object to}) => '${from}–${to}',
+			'planning.dates.weekdaysShort.0' => 'Mon',
+			'planning.dates.weekdaysShort.1' => 'Tue',
+			'planning.dates.weekdaysShort.2' => 'Wed',
+			'planning.dates.weekdaysShort.3' => 'Thu',
+			'planning.dates.weekdaysShort.4' => 'Fri',
+			'planning.dates.weekdaysShort.5' => 'Sat',
+			'planning.dates.weekdaysShort.6' => 'Sun',
+			'planning.dates.monthYear' => ({required Object month, required Object year}) => '${month} ${year}',
+			'planning.dates.at' => ({required Object date, required Object time}) => '${date}, ${time}',
 			'resources.screens.list' => 'Resources',
 			'resources.screens.resource' => 'Resource',
 			'reviews.screens.review' => 'Review',

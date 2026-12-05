@@ -4,8 +4,8 @@ import 'package:ajil/features/activities/state/catalogue.dart';
 import 'package:ajil/features/activities/state/favorites.dart';
 import 'package:ajil/features/activities/ui/activity/activity_card.dart';
 import 'package:ajil/features/activities/ui/catalogue/catalogue_filters_sheet.dart';
-import 'package:ajil/features/planning/state/day_plan.dart';
-import 'package:ajil/features/planning/ui/day_plan/planning_mode.dart';
+import 'package:ajil/features/planning/state/block_editor.dart';
+import 'package:ajil/features/planning/ui/block/picking.dart';
 import 'package:ajil/features/user/state/filter_defaults.dart';
 import 'package:ajil/ui/async/async_view.dart';
 import 'package:ajil/ui/content/surfaces.dart';
@@ -22,8 +22,8 @@ import 'package:forui/forui.dart';
 enum CatalogueSegment { all, favorites, mine, shared }
 
 /// The Catalogue tab: the activities, searched and filtered, or the user's favorites. *Mes
-/// créations* and *Partagés avec moi* need data that does not exist yet. In planning mode, it
-/// ends with the planning's bar.
+/// créations* and *Partagés avec moi* need data that does not exist yet. While an activity is
+/// picked for the planning, it ends with the picking bar.
 class CataloguePage extends ConsumerWidget {
   const CataloguePage({super.key});
 
@@ -52,8 +52,8 @@ class CataloguePage extends ConsumerWidget {
           ],
         ),
       ),
-      // Only in planning mode: an action bar keeps the bottom safe area, which the dock already does.
-      actions: ref.watch(dayPlanProvider) == null ? null : const PlanningFooter(),
+      // Only while picking: an action bar keeps the bottom safe area, which the dock already does.
+      actions: ref.watch(pickingProvider) == null ? null : const PickingFooter(),
     );
   }
 }

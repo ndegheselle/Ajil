@@ -1,4 +1,3 @@
-import 'package:ajil/features/planning/ui/day_plan/day_plan_page.dart';
 import 'package:ajil/features/planning/ui/planning_page.dart';
 import 'package:ajil/ui/i18n/strings.g.dart';
 import 'package:ajil/ui/shell/coming_soon_page.dart';
@@ -7,7 +6,6 @@ import 'package:go_router/go_router.dart';
 
 abstract final class PlanningRoutes {
   static const tab = '/planning';
-  static const dayPlan = '/day-plan';
   static const create = '/events/new';
   static String event(String id) => '/events/$id';
   static String edit(String id) => '/events/$id/edit';
@@ -15,14 +13,13 @@ abstract final class PlanningRoutes {
   static String coordination(String id) => '/events/$id/coordination';
 }
 
-/// The dock tab's root: a period and its events (B01).
+/// The dock tab's root: the calendar (B01).
 final planningTab = GoRoute(
   path: PlanningRoutes.tab,
   pageBuilder: (context, state) => tabPage(state, const PlanningPage()),
 );
 
 final planningRoutes = <GoRoute>[
-  fullScreenRoute(PlanningRoutes.dayPlan, (context, state) => const DayPlanPage()),
   // Not built yet (ADR 0023).
   fullScreenRoute(
     '/events/new',

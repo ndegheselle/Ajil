@@ -209,25 +209,46 @@ class Translations$planning$fr {
 
 	// Translations
 	late final Translations$planning$screens$fr screens = Translations$planning$screens$fr.internal(_root);
-
-	/// fr: 'Commencer un planning'
-	String get start => 'Commencer un planning';
-
-	late final Translations$planning$mode$fr mode = Translations$planning$mode$fr.internal(_root);
-	late final Translations$planning$plan$fr plan = Translations$planning$plan$fr.internal(_root);
-
-	/// fr: 'Rien de prévu sur cette période.'
-	String get empty => 'Rien de prévu sur cette période.';
-
-	/// fr: 'Afficher par'
-	String get range => 'Afficher par';
-
-	Map<String, String> get ranges => {
+	Map<String, String> get modes => {
+		'schedule': 'Planning',
 		'day': 'Jour',
+		'days': 'Plusieurs jours',
 		'week': 'Semaine',
 		'month': 'Mois',
-		'year': 'Année',
 	};
+
+	/// fr: '(one) {{n} jour} (other) {{n} jours}'
+	String dayCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} jour',
+		other: '${n} jours',
+	);
+
+	/// fr: 'Affichage'
+	String get view => 'Affichage';
+
+	/// fr: 'Moins de jours'
+	String get fewerDays => 'Moins de jours';
+
+	/// fr: 'Plus de jours'
+	String get moreDays => 'Plus de jours';
+
+	/// fr: 'Aujourd'hui'
+	String get today => 'Aujourd\'hui';
+
+	/// fr: 'Choisir une date'
+	String get pickDate => 'Choisir une date';
+
+	/// fr: 'Ajouter'
+	String get add => 'Ajouter';
+
+	/// fr: 'Rien de prévu.'
+	String get emptyMonth => 'Rien de prévu.';
+
+	/// fr: '+{n}'
+	String more({required Object n}) => '+${n}';
+
+	late final Translations$planning$picking$fr picking = Translations$planning$picking$fr.internal(_root);
+	late final Translations$planning$block$fr block = Translations$planning$block$fr.internal(_root);
 	Map<String, String> get status => {
 		'draft': 'Brouillon',
 		'preparing': 'Préparation en cours',
@@ -868,74 +889,34 @@ class Translations$planning$screens$fr {
 	String get coordination => 'Coordination';
 }
 
-// Path: planning.mode
-class Translations$planning$mode$fr {
-	Translations$planning$mode$fr.internal(this._root);
+// Path: planning.picking
+class Translations$planning$picking$fr {
+	Translations$planning$picking$fr.internal(this._root);
 
 	final Translations _root; // ignore: unused_field
 
 	// Translations
 
-	/// fr: 'Planification en cours'
-	String get title => 'Planification en cours';
-
-	/// fr: '(zero) {aucun bloc} (one) {{n} bloc} (other) {{n} blocs}'
-	String count({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		zero: 'aucun bloc',
-		one: '${n} bloc',
-		other: '${n} blocs',
-	);
-
-	/// fr: 'Remplacer « {name} »'
-	String replacing({required Object name}) => 'Remplacer « ${name} »';
+	/// fr: 'Choisissez une activité'
+	String get title => 'Choisissez une activité';
 
 	/// fr: 'Ajouter au planning'
 	String get add => 'Ajouter au planning';
 
-	/// fr: 'Retirer du planning'
-	String get remove => 'Retirer du planning';
+	/// fr: 'Choisir cette activité'
+	String get choose => 'Choisir cette activité';
 }
 
-// Path: planning.plan
-class Translations$planning$plan$fr {
-	Translations$planning$plan$fr.internal(this._root);
+// Path: planning.block
+class Translations$planning$block$fr {
+	Translations$planning$block$fr.internal(this._root);
 
 	final Translations _root; // ignore: unused_field
 
 	// Translations
 
-	/// fr: 'Planning de la journée'
-	String get title => 'Planning de la journée';
-
-	/// fr: 'Rien de prévu. Ajoutez une activité ou un temps.'
-	String get empty => 'Rien de prévu. Ajoutez une activité ou un temps.';
-
-	/// fr: 'Touchez un bloc pour changer son heure ou sa durée, ou maintenez-le pour le déplacer.'
-	String get hint => 'Touchez un bloc pour changer son heure ou sa durée, ou maintenez-le pour le déplacer.';
-
-	/// fr: 'Heure de début'
-	String get startTitle => 'Heure de début';
-
-	/// fr: 'Le premier bloc commence à cette heure ; les suivants s'enchaînent.'
-	String get startHint => 'Le premier bloc commence à cette heure ; les suivants s\'enchaînent.';
-
-	/// fr: 'Retirer'
-	String get remove => 'Retirer';
-
-	/// fr: 'Enregistrer le planning'
-	String get save => 'Enregistrer le planning';
-
-	/// fr: 'Jour du planning'
-	String get saveTitle => 'Jour du planning';
-
-	/// fr: 'Les blocs sont enregistrés à leur heure, ce jour-là.'
-	String get saveHint => 'Les blocs sont enregistrés à leur heure, ce jour-là.';
-
-	/// fr: 'Planning enregistré'
-	String get saved => 'Planning enregistré';
-
-	/// fr: 'Le planning n'a pas pu être enregistré.'
-	String get saveFailed => 'Le planning n\'a pas pu être enregistré.';
+	/// fr: 'Nouveau bloc'
+	String get newTitle => 'Nouveau bloc';
 
 	/// fr: 'Ajouter au planning'
 	String get addTitle => 'Ajouter au planning';
@@ -952,20 +933,41 @@ class Translations$planning$plan$fr {
 	/// fr: 'Repas, goûter, transition… à nommer'
 	String get addNamedHint => 'Repas, goûter, transition… à nommer';
 
-	/// fr: 'Nouveau temps'
-	String get namedTitle => 'Nouveau temps';
-
 	/// fr: 'Nom'
 	String get label => 'Nom';
 
 	/// fr: 'Repas, goûter, transition…'
 	String get labelHint => 'Repas, goûter, transition…';
 
+	/// fr: 'Changer d'activité'
+	String get change => 'Changer d\'activité';
+
+	/// fr: 'Voir l'activité'
+	String get open => 'Voir l\'activité';
+
+	/// fr: 'Date'
+	String get date => 'Date';
+
 	/// fr: 'Début'
 	String get start => 'Début';
 
 	/// fr: 'Durée'
 	String get length => 'Durée';
+
+	/// fr: 'Retirer'
+	String get remove => 'Retirer';
+
+	/// fr: 'Ajouté au planning'
+	String get saved => 'Ajouté au planning';
+
+	/// fr: 'Le bloc n'a pas pu être enregistré.'
+	String get saveFailed => 'Le bloc n\'a pas pu être enregistré.';
+
+	/// fr: 'Le bloc n'a pas pu être déplacé.'
+	String get moveFailed => 'Le bloc n\'a pas pu être déplacé.';
+
+	/// fr: 'Le bloc n'a pas pu être retiré.'
+	String get removeFailed => 'Le bloc n\'a pas pu être retiré.';
 }
 
 // Path: planning.dates
@@ -1022,6 +1024,22 @@ class Translations$planning$dates$fr {
 
 	/// fr: '{from}–{to}'
 	String times({required Object from, required Object to}) => '${from}–${to}';
+
+	List<String> get weekdaysShort => [
+		'lun.',
+		'mar.',
+		'mer.',
+		'jeu.',
+		'ven.',
+		'sam.',
+		'dim.',
+	];
+
+	/// fr: '{month} {year}'
+	String monthYear({required Object month, required Object year}) => '${month} ${year}';
+
+	/// fr: '{date}, {time}'
+	String at({required Object date, required Object time}) => '${date}, ${time}';
 }
 
 // Path: resources.screens
@@ -1703,39 +1721,41 @@ extension on Translations {
 			'planning.screens.edit' => 'Modifier l\'événement',
 			'planning.screens.newBlock' => 'Paramétrer le temps',
 			'planning.screens.coordination' => 'Coordination',
-			'planning.start' => 'Commencer un planning',
-			'planning.mode.title' => 'Planification en cours',
-			'planning.mode.count' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, zero: 'aucun bloc', one: '${n} bloc', other: '${n} blocs', ), 
-			'planning.mode.replacing' => ({required Object name}) => 'Remplacer « ${name} »',
-			'planning.mode.add' => 'Ajouter au planning',
-			'planning.mode.remove' => 'Retirer du planning',
-			'planning.plan.title' => 'Planning de la journée',
-			'planning.plan.empty' => 'Rien de prévu. Ajoutez une activité ou un temps.',
-			'planning.plan.hint' => 'Touchez un bloc pour changer son heure ou sa durée, ou maintenez-le pour le déplacer.',
-			'planning.plan.startTitle' => 'Heure de début',
-			'planning.plan.startHint' => 'Le premier bloc commence à cette heure ; les suivants s\'enchaînent.',
-			'planning.plan.remove' => 'Retirer',
-			'planning.plan.save' => 'Enregistrer le planning',
-			'planning.plan.saveTitle' => 'Jour du planning',
-			'planning.plan.saveHint' => 'Les blocs sont enregistrés à leur heure, ce jour-là.',
-			'planning.plan.saved' => 'Planning enregistré',
-			'planning.plan.saveFailed' => 'Le planning n\'a pas pu être enregistré.',
-			'planning.plan.addTitle' => 'Ajouter au planning',
-			'planning.plan.addActivity' => 'Une activité',
-			'planning.plan.addActivityHint' => 'À choisir dans le catalogue',
-			'planning.plan.addNamed' => 'Un temps',
-			'planning.plan.addNamedHint' => 'Repas, goûter, transition… à nommer',
-			'planning.plan.namedTitle' => 'Nouveau temps',
-			'planning.plan.label' => 'Nom',
-			'planning.plan.labelHint' => 'Repas, goûter, transition…',
-			'planning.plan.start' => 'Début',
-			'planning.plan.length' => 'Durée',
-			'planning.empty' => 'Rien de prévu sur cette période.',
-			'planning.range' => 'Afficher par',
-			'planning.ranges.day' => 'Jour',
-			'planning.ranges.week' => 'Semaine',
-			'planning.ranges.month' => 'Mois',
-			'planning.ranges.year' => 'Année',
+			'planning.modes.schedule' => 'Planning',
+			'planning.modes.day' => 'Jour',
+			'planning.modes.days' => 'Plusieurs jours',
+			'planning.modes.week' => 'Semaine',
+			'planning.modes.month' => 'Mois',
+			'planning.dayCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} jour', other: '${n} jours', ), 
+			'planning.view' => 'Affichage',
+			'planning.fewerDays' => 'Moins de jours',
+			'planning.moreDays' => 'Plus de jours',
+			'planning.today' => 'Aujourd\'hui',
+			'planning.pickDate' => 'Choisir une date',
+			'planning.add' => 'Ajouter',
+			'planning.emptyMonth' => 'Rien de prévu.',
+			'planning.more' => ({required Object n}) => '+${n}',
+			'planning.picking.title' => 'Choisissez une activité',
+			'planning.picking.add' => 'Ajouter au planning',
+			'planning.picking.choose' => 'Choisir cette activité',
+			'planning.block.newTitle' => 'Nouveau bloc',
+			'planning.block.addTitle' => 'Ajouter au planning',
+			'planning.block.addActivity' => 'Une activité',
+			'planning.block.addActivityHint' => 'À choisir dans le catalogue',
+			'planning.block.addNamed' => 'Un temps',
+			'planning.block.addNamedHint' => 'Repas, goûter, transition… à nommer',
+			'planning.block.label' => 'Nom',
+			'planning.block.labelHint' => 'Repas, goûter, transition…',
+			'planning.block.change' => 'Changer d\'activité',
+			'planning.block.open' => 'Voir l\'activité',
+			'planning.block.date' => 'Date',
+			'planning.block.start' => 'Début',
+			'planning.block.length' => 'Durée',
+			'planning.block.remove' => 'Retirer',
+			'planning.block.saved' => 'Ajouté au planning',
+			'planning.block.saveFailed' => 'Le bloc n\'a pas pu être enregistré.',
+			'planning.block.moveFailed' => 'Le bloc n\'a pas pu être déplacé.',
+			'planning.block.removeFailed' => 'Le bloc n\'a pas pu être retiré.',
 			'planning.status.draft' => 'Brouillon',
 			'planning.status.preparing' => 'Préparation en cours',
 			'planning.status.ready' => 'Prêt',
@@ -1766,6 +1786,15 @@ extension on Translations {
 			'planning.dates.hour' => ({required Object hours}) => '${hours}h',
 			'planning.dates.time' => ({required Object hours, required Object minutes}) => '${hours}h${minutes}',
 			'planning.dates.times' => ({required Object from, required Object to}) => '${from}–${to}',
+			'planning.dates.weekdaysShort.0' => 'lun.',
+			'planning.dates.weekdaysShort.1' => 'mar.',
+			'planning.dates.weekdaysShort.2' => 'mer.',
+			'planning.dates.weekdaysShort.3' => 'jeu.',
+			'planning.dates.weekdaysShort.4' => 'ven.',
+			'planning.dates.weekdaysShort.5' => 'sam.',
+			'planning.dates.weekdaysShort.6' => 'dim.',
+			'planning.dates.monthYear' => ({required Object month, required Object year}) => '${month} ${year}',
+			'planning.dates.at' => ({required Object date, required Object time}) => '${date}, ${time}',
 			'resources.screens.list' => 'Ressources',
 			'resources.screens.resource' => 'Ressource',
 			'reviews.screens.review' => 'Bilan pédagogique',

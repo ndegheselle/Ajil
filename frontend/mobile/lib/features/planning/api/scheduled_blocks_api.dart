@@ -28,9 +28,16 @@ class ScheduledBlocksApi {
     return found.items;
   }
 
-  /// Creates [blocks], all at once.
-  Future<void> createAll(List<ScheduledBlock> blocks) =>
-      Future.wait([for (final block in blocks) _scheduled.create(block)]);
+  Future<void> create(ScheduledBlock block) => _scheduled.create(block);
+
+  /// Writes [block]'s activity, label and times over the record it was read from. Its user is
+  /// left as it is: the rules refuse a block changing hands.
+  Future<void> update(ScheduledBlock block) {
+    final changes = const ScheduledBlockMapper().toPayload(block)..remove('user');
+    return _scheduled.update(block.id, changes);
+  }
+
+  Future<void> remove(String id) => _scheduled.remove(id);
 }
 
 final scheduledBlocksApiProvider = Provider(

@@ -1,8 +1,21 @@
-/// A block saved on the planning: a day plan's block, on a date.
+/// A block on the planning: an activity picked from the catalogue, or a time the user names — a
+/// meal, a transition —, on a day, from a time, for a length.
 library;
 
 import 'package:ajil/core/data/mapper.dart';
-import 'package:ajil/features/planning/models/day_plan.dart';
+import 'package:ajil/features/planning/models/event.dart';
+
+/// The length given to an activity whose steps say none, so it still takes room on the day. Also
+/// the length offered for a time the user names.
+const defaultActivityMinutes = 30;
+
+/// Where a block starts when the user does not say: 9h.
+const defaultStartMinutes = 9 * 60;
+
+const minutesPerDay = 24 * 60;
+
+/// The shortest length a user sets, and the step a time moves by.
+const blockStepMinutes = 5;
 
 class ScheduledBlock implements Identified {
   const ScheduledBlock({
@@ -29,21 +42,128 @@ class ScheduledBlock implements Identified {
   /// activity's steps does not move it.
   final DateTime start;
   final DateTime end;
+
+  bool get isActivity => activityId != null;
 }
 
-/// [blocks] of a day plan, each at its time on [day], as long as on the plan.
-List<ScheduledBlock> scheduledOn(DateTime day, List<PlannedBlock> blocks, String user) => [
-  for (final block in blocks)
-    ScheduledBlock(
-      id: '',
-      user: user,
-      activityId: block.activityId,
-      label: block.label,
-      start: DateTime(day.year, day.month, day.day, 0, block.start),
-      end: DateTime(day.year, day.month, day.day, 0, block.end),
-    ),
-];
+/// Minutes since midnight of [moment]'s day, on the clock.
+int minuteOfDay(DateTime moment) => moment.hour * 60 + moment.minute;
 
-/// Whether [block] takes part of [from, until).
-bool scheduledWithin(ScheduledBlock block, DateTime from, DateTime until) =>
-    block.start.isBefore(until) && block.end.isAfter(from);
+/// [block]'s length on the clock: across a change of time, 9h to 10h is still an hour.
+int lengthOfBlock(ScheduledBlock block) {
+  final startDay = dayOf(block.start);
+  final endDay = dayOf(block.end);
+  // UTC midnights, whose difference is whole days whatever the change of time between them.
+  final days = DateTime.utc(
+    endDay.year,
+    endDay.month,
+    endDay.day,
+  ).difference(DateTime.utc(startDay.year, startDay.month, startDay.day)).inDays;
+  return days * minutesPerDay + minuteOfDay(block.end) - minuteOfDay(block.start);
+}
+
+/// An activity's length on the planning: its own, or [defaultActivityMinutes] when it has none;
+/// a day at most.
+int lengthOf(int minutes) => minutes > 0 ? minutes.clamp(1, minutesPerDay) : defaultActivityMinutes;
+
+/// A length the user set: on the nearest [blockStepMinutes], at least one step, a day at most.
+int blockLengthOf(int minutes) {
+  final snapped = (minutes / blockStepMinutes).round() * blockStepMinutes;
+  return snapped.clamp(blockStepMinutes, minutesPerDay);
+}
+
+/// [start] moved so a block of [minutes] stays inside the day.
+int clampStart(int start, int minutes) => start.clamp(0, minutesPerDay - minutes);
+
+/// [day] at [minutes] past its midnight, on the clock.
+DateTime _at(DateTime day, int minutes) => DateTime(day.year, day.month, day.day, 0, minutes);
+
+/// [block] moved to [start] on [day], as long as it was, and kept inside that day.
+ScheduledBlock movedTo(ScheduledBlock block, DateTime day, int start) {
+  final minutes = lengthOfBlock(block).clamp(1, minutesPerDay);
+  final from = clampStart(start, minutes);
+  return ScheduledBlock(
+    id: block.id,
+    user: block.user,
+    activityId: block.activityId,
+    label: block.label,
+    start: _at(day, from),
+    end: _at(day, from + minutes),
+  );
+}
+
+/// A block being added or changed, as the edit sheet holds it.
+class BlockDraft {
+  const BlockDraft({
+    required this.day,
+    required this.start,
+    this.id = '',
+    this.activityId,
+    this.label = '',
+    this.minutes = defaultActivityMinutes,
+  });
+
+  /// The block it changes; empty for a new one.
+  final String id;
+  final String? activityId;
+  final String label;
+
+  /// A local midnight, and minutes past it.
+  final DateTime day;
+  final int start;
+  final int minutes;
+
+  bool get isNew => id.isEmpty;
+  bool get isActivity => activityId != null;
+
+  BlockDraft copyWith({String? label, DateTime? day, int? start, int? minutes}) => BlockDraft(
+    id: id,
+    activityId: activityId,
+    label: label ?? this.label,
+    day: day ?? this.day,
+    start: start ?? this.start,
+    minutes: minutes ?? this.minutes,
+  );
+}
+
+/// [block], to change it.
+BlockDraft draftOf(ScheduledBlock block) => BlockDraft(
+  id: block.id,
+  activityId: block.activityId,
+  label: block.label,
+  day: dayOf(block.start),
+  start: minuteOfDay(block.start),
+  minutes: lengthOfBlock(block).clamp(1, minutesPerDay),
+);
+
+/// [draft] running the activity [activityId] instead: it takes the activity's [name], and lasts
+/// its [playMinutes] — see [lengthOf] —, at the same place on the day.
+BlockDraft withActivity(
+  BlockDraft draft, {
+  required String activityId,
+  required String name,
+  required int playMinutes,
+}) => BlockDraft(
+  id: draft.id,
+  activityId: activityId,
+  label: name,
+  day: draft.day,
+  start: draft.start,
+  minutes: lengthOf(playMinutes),
+);
+
+/// Whether [draft] can be saved: an activity, or a time with a name.
+bool canSave(BlockDraft draft) => draft.isActivity || draft.label.trim().isNotEmpty;
+
+/// [draft] as [user]'s block, kept inside its day.
+ScheduledBlock blockOf(BlockDraft draft, String user) {
+  final start = clampStart(draft.start, draft.minutes);
+  return ScheduledBlock(
+    id: draft.id,
+    user: user,
+    activityId: draft.activityId,
+    label: draft.label.trim(),
+    start: _at(draft.day, start),
+    end: _at(draft.day, start + draft.minutes),
+  );
+}

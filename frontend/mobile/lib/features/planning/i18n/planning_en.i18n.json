@@ -7,48 +7,49 @@
         "newBlock": "Set up the time",
         "coordination": "Coordination"
     },
-    "start": "Start planning",
-    "mode": {
-        "title": "Currently planning",
-        "count": {
-            "zero": "no block",
-            "one": "{n} block",
-            "other": "{n} blocks"
-        },
-        "replacing": "Replacing “{name}”",
-        "add": "Add to planning",
-        "remove": "Remove from planning"
+    "modes(map)": {
+        "schedule": "Schedule",
+        "day": "Day",
+        "days": "Several days",
+        "week": "Week",
+        "month": "Month"
     },
-    "plan": {
-        "title": "The day's planning",
-        "empty": "Nothing planned. Add an activity or a time.",
-        "hint": "Tap a block to change its time or length, or hold it to move it.",
-        "startTitle": "Start time",
-        "startHint": "The first block starts at this time; the others follow on.",
-        "remove": "Remove",
-        "save": "Save the planning",
-        "saveTitle": "The planning's day",
-        "saveHint": "The blocks are saved at their time, on that day.",
-        "saved": "Planning saved",
-        "saveFailed": "The planning could not be saved.",
+    "dayCount": {
+        "one": "{n} day",
+        "other": "{n} days"
+    },
+    "view": "View",
+    "fewerDays": "Fewer days",
+    "moreDays": "More days",
+    "today": "Today",
+    "pickDate": "Pick a date",
+    "add": "Add",
+    "emptyMonth": "Nothing planned.",
+    "more": "+{n}",
+    "picking": {
+        "title": "Pick an activity",
+        "add": "Add to the planning",
+        "choose": "Pick this activity"
+    },
+    "block": {
+        "newTitle": "New block",
         "addTitle": "Add to the planning",
         "addActivity": "An activity",
         "addActivityHint": "Picked from the catalogue",
         "addNamed": "A time",
-        "addNamedHint": "Meal, snack, transition… you name it",
-        "namedTitle": "New time",
+        "addNamedHint": "Meal, snack, transition… to name",
         "label": "Name",
         "labelHint": "Meal, snack, transition…",
+        "change": "Replace the activity",
+        "open": "Open the activity",
+        "date": "Date",
         "start": "Start",
-        "length": "Length"
-    },
-    "empty": "Nothing planned for this period.",
-    "range": "Show by",
-    "ranges(map)": {
-        "day": "Day",
-        "week": "Week",
-        "month": "Month",
-        "year": "Year"
+        "length": "Length",
+        "remove": "Remove",
+        "saved": "Added to the planning",
+        "saveFailed": "The block could not be saved.",
+        "moveFailed": "The block could not be moved.",
+        "removeFailed": "The block could not be removed."
     },
     "status(map)": {
         "draft": "Draft",
@@ -86,6 +87,17 @@
         "withYear": "{date}, {year}",
         "hour": "{hours}:00",
         "time": "{hours}:{minutes}",
-        "times": "{from}–{to}"
+        "times": "{from}–{to}",
+        "weekdaysShort": [
+            "Mon",
+            "Tue",
+            "Wed",
+            "Thu",
+            "Fri",
+            "Sat",
+            "Sun"
+        ],
+        "monthYear": "{month} {year}",
+        "at": "{date}, {time}"
     }
 }
