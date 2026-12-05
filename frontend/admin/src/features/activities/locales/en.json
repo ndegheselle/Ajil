@@ -30,6 +30,7 @@
                 "kind": "Kind of step",
                 "duration": "Estimated duration",
                 "description": "Description",
+                "actions": "Actions",
                 "endCriteria": "End criteria",
                 "endCriteriaOther": "Other end criterion",
                 "visualBrief": "Step visual brief",

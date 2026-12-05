@@ -69,6 +69,20 @@ describe('stepMapper', () => {
         expect(stepMapper.toPayload({ ...step, visual: '' as never }).visual).toBe('');
     });
 
+    it('reads its actions as text only, trimmed, and none when the column holds no list', () => {
+        const read = (actions: unknown) => stepMapper.toEntity(aStepPayload({ actions }), files).actions;
+
+        expect(read([' Hide the chest ', '', '   ', 3, null, 'Light the lamps'])).toEqual(['Hide the chest', 'Light the lamps']);
+        // A step written before the column existed holds null.
+        expect(read(null)).toEqual([]);
+        expect(read({ first: 'Hide the chest' })).toEqual([]);
+    });
+
+    it('writes its actions without the rows the editor left blank', () => {
+        expect(stepMapper.toPayload({ actions: ['Hide the chest', '  ', ' Light the lamps'] }).actions)
+            .toEqual(['Hide the chest', 'Light the lamps']);
+    });
+
     it('leaves out a relation the caller did not mention, so an update stays partial', () => {
         expect(stepMapper.toPayload({ description: '<p>Hide.</p>' }))
             .toEqual({ description: '<p>Hide.</p>' });

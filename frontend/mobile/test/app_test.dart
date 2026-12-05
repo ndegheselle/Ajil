@@ -126,6 +126,69 @@ void main() {
     expect(find.text('Préparation et matériel'), findsOneWidget, reason: 'back on the sheet');
   });
 
+  testWidgets(
+    "the guided mode lists a step's actions to tick, keeps the ticks across steps, and drops them on finishing",
+    (tester) async {
+      await pumpApp(
+        tester,
+        user: sessionRecord(),
+        seeds: {
+          'users': [
+            {'id': 'u1', 'favorites': <String>[]},
+          ],
+          'activities': [
+            {
+              'id': 'a1',
+              'name': 'La quête du remède',
+              'state': 'PUBLISHED',
+              'expand': {
+                'steps': [
+                  {
+                    'id': 's1',
+                    'kind': 'PREPARE',
+                    'title': 'Cacher les indices',
+                    'actions': ['Cacher le coffre', 'Installer les ateliers'],
+                  },
+                  {'id': 's2', 'kind': 'CONCLUSION', 'title': 'Le partage du butin'},
+                ],
+              },
+            },
+          ],
+        },
+      );
+
+      await tester.tap(find.text('La quête du remède'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(FLucideIcons.play));
+      await tester.pumpAndSettle();
+
+      bool ticked(int action) => tester.widgetList<FCheckbox>(find.byType(FCheckbox)).elementAt(action).value;
+
+      expect(find.text('Actions'), findsOneWidget);
+      await tester.tap(find.text('Installer les ateliers'));
+      await tester.pumpAndSettle();
+      expect([ticked(0), ticked(1)], [false, true]);
+
+      await tester.tap(find.text('Suivant'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FCheckbox), findsNothing, reason: 'a step without actions lists none');
+
+      await tester.tap(find.text('Précédent'));
+      await tester.pumpAndSettle();
+      expect([ticked(0), ticked(1)], [false, true], reason: 'the ticks outlive the step');
+
+      await tester.tap(find.text('Suivant'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Terminer'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Quitter'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(FLucideIcons.play));
+      await tester.pumpAndSettle();
+      expect([ticked(0), ticked(1)], [false, false], reason: 'a new run starts with nothing ticked');
+    },
+  );
+
   testWidgets("the Planning tab opens on the week, today's events heading their day, and lists them on demand", (
     tester,
   ) async {

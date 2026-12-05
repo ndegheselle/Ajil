@@ -25,6 +25,7 @@ export function createEmptyStep(id: string, activity: string): ActivityStepData 
         activity,
         kind: StepKind.CUSTOM,
         description: "",
+        actions: [] as string[],
         advice: "",
         visual: "",
         visualUrl: "",

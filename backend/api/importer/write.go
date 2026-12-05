@@ -264,28 +264,16 @@ func writeMaterials(app core.App, activity string, file *fiche, references *cata
 	return links, nil
 }
 
-// writeStep writes a step and its files. Its actions follow its own text as a numbered list; the
-// collection refuses a blank description, so the title stands in for one when there is neither.
+// writeStep writes a step and its files. The collection refuses a blank description, so the title
+// stands in for one when the fiche gives none.
 func writeStep(app core.App, activity string, s step, file *fiche, folder folder, references *catalogues, materials []string) (string, error) {
 	record, err := newRecord(app, "activities_steps")
 	if err != nil {
 		return "", err
 	}
 
-	description := ""
-	if !isBlankHTML(s.Description) {
-		description = s.Description
-	}
-	if len(s.Actions) > 0 {
-		var list strings.Builder
-		list.WriteString("<ol>")
-		for _, action := range s.Actions {
-			list.WriteString("<li>" + escape(action) + "</li>")
-		}
-		list.WriteString("</ol>")
-		description += list.String()
-	}
-	if description == "" {
+	description := s.Description
+	if isBlankHTML(description) {
 		description = "<p>" + escape(s.Title) + "</p>"
 	}
 
@@ -294,6 +282,7 @@ func writeStep(app core.App, activity string, s step, file *fiche, folder folder
 	record.Set("title", s.Title)
 	record.Set("duration", orZero(s.Duration))
 	record.Set("description", description)
+	record.Set("actions", actionsOf(s.Actions))
 	record.Set("advice", s.Advice)
 	record.Set("visual_brief", s.Visual.Brief)
 	record.Set("end_criteria", s.EndCriteria)
@@ -417,6 +406,18 @@ func textOf(value *string) string {
 }
 
 // escape writes text into HTML. Quotes are left as they are: the text sits between tags.
+// actionsOf is a step's actions as they are stored: trimmed, without the blank ones, and an empty
+// list rather than none.
+func actionsOf(actions []string) []string {
+	kept := []string{}
+	for _, action := range actions {
+		if action = strings.TrimSpace(action); action != "" {
+			kept = append(kept, action)
+		}
+	}
+	return kept
+}
+
 func escape(text string) string {
 	return strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;").Replace(text)
 }

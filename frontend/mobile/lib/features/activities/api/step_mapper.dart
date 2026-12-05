@@ -71,6 +71,14 @@ class StepTipMapper implements EntityMapper<StepTip> {
   Payload toPayload(StepTip entity) => _readOnly('tips');
 }
 
+/// A step's actions: `actions` is a JSON column, so it may hold anything, or nothing on a step
+/// written before it existed. Only text is an action, trimmed, and a blank one is none.
+List<String> _actionsOf(Object? value) => [
+  if (value is List)
+    for (final action in value)
+      if (action is String && action.trim().isNotEmpty) action.trim(),
+];
+
 /// A step, with its relations read out of `expand`. `visual` is the stored picture's name, read
 /// as the url it is served at. The columns the app sets aside — the visual brief and the end
 /// criteria — are never read.
@@ -95,6 +103,7 @@ class StepMapper implements EntityMapper<ActivityStep> {
     kind: enumOf(StepKind.values, payload['kind']) ?? StepKind.custom,
     title: (payload['title'] as String?) ?? '',
     description: (payload['description'] as String?) ?? '',
+    actions: _actionsOf(payload['actions']),
     duration: _intOf(payload['duration']),
     visualUrl: urlOfColumn(payload, 'visual', files),
     advice: (payload['advice'] as String?) ?? '',

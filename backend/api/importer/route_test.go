@@ -6,6 +6,7 @@ import (
 	"io"
 	"mime/multipart"
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/pocketbase/pocketbase/core"
@@ -166,6 +167,17 @@ func TestImportsTheExampleAsADraftOfTheAdminImportingIt(t *testing.T) {
 	}
 	if n := len(activity.GetStringSlice("steps")); n != 6 {
 		t.Fatalf("expected 6 steps, got %d", n)
+	}
+	first, err := app.FindRecordById("activities_steps", activity.GetStringSlice("steps")[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	var actions []string
+	if err := first.UnmarshalJSONField("actions", &actions); err != nil {
+		t.Fatal(err)
+	}
+	if len(actions) != 5 || strings.Contains(first.GetString("description"), "<ol>") {
+		t.Fatalf("expected the 5 actions of the first step in its own field, got %q and %q", actions, first.GetString("description"))
 	}
 	if n := len(activity.GetStringSlice("theme_tags")); n != 2 {
 		t.Fatalf("expected 2 themes linked, got %d", n)

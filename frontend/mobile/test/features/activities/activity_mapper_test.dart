@@ -128,6 +128,31 @@ void main() {
       expect(activity.steps.first.advice, '<p>Renvoyer lettre par lettre.</p>');
       expect(activity.steps.last.visualUrl, isEmpty);
     });
+
+    test("reads a step's actions as text only, trimmed, and none when the column holds no list", () {
+      final activity = read({
+        'expand': {
+          'steps': [
+            {
+              'id': 's1',
+              'kind': 'CUSTOM',
+              'actions': [' Cacher le coffre ', '', '   ', 3, null, 'Allumer les lampes'],
+            },
+            // A step written before the column existed holds null.
+            {'id': 's2', 'kind': 'CUSTOM', 'actions': null},
+            {
+              'id': 's3',
+              'kind': 'CUSTOM',
+              'actions': {'first': 'Cacher le coffre'},
+            },
+          ],
+        },
+      });
+
+      expect(activity.steps[0].actions, ['Cacher le coffre', 'Allumer les lampes']);
+      expect(activity.steps[1].actions, isEmpty);
+      expect(activity.steps[2].actions, isEmpty);
+    });
   });
 
   group('the catalogue filter', () {
