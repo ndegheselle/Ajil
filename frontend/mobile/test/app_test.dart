@@ -164,7 +164,7 @@ void main() {
 
       bool ticked(int action) => tester.widgetList<FCheckbox>(find.byType(FCheckbox)).elementAt(action).value;
 
-      expect(find.text('Actions à cocher'), findsOneWidget);
+      expect(find.text('Actions'), findsOneWidget);
       await tester.tap(find.text('Installer les ateliers'));
       await tester.pumpAndSettle();
       expect([ticked(0), ticked(1)], [false, true]);

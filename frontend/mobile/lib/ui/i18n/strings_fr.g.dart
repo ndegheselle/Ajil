@@ -637,8 +637,8 @@ class Translations$activities$run$fr {
 	/// fr: 'Pour cette activité'
 	String get advice => 'Pour cette activité';
 
-	/// fr: 'Actions à cocher'
-	String get actions => 'Actions à cocher';
+	/// fr: 'Actions'
+	String get actions => 'Actions';
 
 	/// fr: 'Matériel de l'étape'
 	String get supplies => 'Matériel de l\'étape';
@@ -1670,7 +1670,7 @@ extension on Translations {
 			'activities.run.instructions' => 'Consignes',
 			'activities.run.tips' => 'Conseils',
 			'activities.run.advice' => 'Pour cette activité',
-			'activities.run.actions' => 'Actions à cocher',
+			'activities.run.actions' => 'Actions',
 			'activities.run.supplies' => 'Matériel de l\'étape',
 			'activities.run.historyRefused' => 'Ce passage n\'a pas pu être enregistré dans l\'historique.',
 			'activities.feedback.bravo' => 'Bravo !',
