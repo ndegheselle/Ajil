@@ -10,8 +10,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
-/// The planning's header: the month shown, which opens a calendar to pick a day; *today*; the
-/// view menu; then the shell's actions.
+/// The planning's header: the month shown, which opens a calendar to pick a day; the view menu;
+/// then the shell's actions.
 class PlanningHeader extends ConsumerWidget {
   const PlanningHeader({super.key});
 
@@ -28,40 +28,12 @@ class PlanningHeader extends ConsumerWidget {
           Expanded(
             child: _DateButton(view: view, today: today),
           ),
-          FTooltip(
-            tipBuilder: (context, _) => Text(context.t.planning.today),
-            child: FButton.icon(
-              variant: .ghost,
-              semanticsLabel: context.t.planning.today,
-              onPress: ref.read(calendarProvider.notifier).showToday,
-              child: _TodayIcon(day: today.day),
-            ),
-          ),
           _ViewMenu(view: view),
           ...TabHeaderActions.of(context),
         ],
       ),
     );
   }
-}
-
-/// Today's date in a box, as a calendar app draws it.
-class _TodayIcon extends StatelessWidget {
-  const _TodayIcon({required this.day});
-
-  final int day;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: 22,
-    height: 22,
-    alignment: Alignment.center,
-    decoration: BoxDecoration(
-      border: Border.all(color: context.theme.colors.foreground, width: 1.5),
-      borderRadius: context.theme.style.borderRadius.sm,
-    ),
-    child: Text('$day', style: context.overlineText.copyWith(color: context.theme.colors.foreground)),
-  );
 }
 
 /// The month shown, large, with a chevron: it opens a calendar on the day chosen, and a day tapped

@@ -16,8 +16,6 @@ class CalendarNotifier extends Notifier<CalendarView> {
 
   void select(DateTime day) => state = state.copyWith(day: dayOf(day));
 
-  void showToday() => select(ref.read(todayProvider));
-
   void show(CalendarMode mode) => state = state.copyWith(mode: mode);
 
   /// Shows [count] days at once, kept between [minDayCount] and [maxDayCount].

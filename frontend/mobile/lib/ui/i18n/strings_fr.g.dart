@@ -232,9 +232,6 @@ class Translations$planning$fr {
 	/// fr: 'Plus de jours'
 	String get moreDays => 'Plus de jours';
 
-	/// fr: 'Aujourd'hui'
-	String get today => 'Aujourd\'hui';
-
 	/// fr: 'Choisir une date'
 	String get pickDate => 'Choisir une date';
 
@@ -1730,7 +1727,6 @@ extension on Translations {
 			'planning.view' => 'Affichage',
 			'planning.fewerDays' => 'Moins de jours',
 			'planning.moreDays' => 'Plus de jours',
-			'planning.today' => 'Aujourd\'hui',
 			'planning.pickDate' => 'Choisir une date',
 			'planning.add' => 'Ajouter',
 			'planning.emptyMonth' => 'Rien de prévu.',

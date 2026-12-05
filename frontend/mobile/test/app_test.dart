@@ -160,10 +160,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Sortie SG'), findsOneWidget, reason: 'today alone');
     final tomorrow = DateTime(today.year, today.month, today.day + 1);
-    await tester.tap(find.descendant(of: find.byType(FLineCalendar), matching: find.text('${tomorrow.day}')));
+    // The line builds days of other months, off screen, with the same numbers.
+    await tester.tap(
+      find.descendant(of: find.byType(FLineCalendar), matching: find.text('${tomorrow.day}')).hitTestable(),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Sortie SG'), findsNothing, reason: 'the day tapped in the line is shown');
-    await tester.tap(find.bySemanticsLabel("Aujourd'hui"));
+    await tester.tap(
+      find.descendant(of: find.byType(FLineCalendar), matching: find.text('${today.day}')).hitTestable(),
+    );
     await tester.pumpAndSettle();
 
     await tester.tap(find.bySemanticsLabel('Affichage'));

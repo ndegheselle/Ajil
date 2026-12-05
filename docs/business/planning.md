@@ -25,8 +25,7 @@ dates; events replace that, and it is not carried over.
 
 - **The header** reads the month shown — *Décembre*, or *Novembre – décembre* for days across
   two months —, with the year when it is not this one. Tapping it opens a calendar: a day tapped
-  is chosen. Beside it, **today's date in a box** comes back to today, and **a menu** picks the
-  view. Then the shell's actions.
+  is chosen. Beside it, **a menu** picks the view. Then the shell's actions.
 - **Five views**, in the menu:
   - *Planning*: what is coming from the day chosen, month after month for as long as the user
     scrolls. Each month under its name; in it, each day holding something, with its events then

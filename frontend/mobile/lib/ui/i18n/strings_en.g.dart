@@ -216,7 +216,6 @@ class _Translations$planning$en extends Translations$planning$fr {
 	@override String get view => 'View';
 	@override String get fewerDays => 'Fewer days';
 	@override String get moreDays => 'More days';
-	@override String get today => 'Today';
 	@override String get pickDate => 'Pick a date';
 	@override String get add => 'Add';
 	@override String get emptyMonth => 'Nothing planned.';
@@ -1226,7 +1225,6 @@ extension on TranslationsEn {
 			'planning.view' => 'View',
 			'planning.fewerDays' => 'Fewer days',
 			'planning.moreDays' => 'More days',
-			'planning.today' => 'Today',
 			'planning.pickDate' => 'Pick a date',
 			'planning.add' => 'Add',
 			'planning.emptyMonth' => 'Nothing planned.',
