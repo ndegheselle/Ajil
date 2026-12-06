@@ -13,7 +13,7 @@ dates; events replace that, and it is not carried over.
 | B06 | *Créer un événement* | Not built |
 | B07 | An event | Not built |
 | B08 | *Modifier l'événement* | Not built |
-| B09, B10, B11 | Adding a block: an activity, or a temps de vie and its setup | Built on the planning, simplified: a named time, no setup |
+| B09, B10, B11 | Adding a block: an activity, or a temps de vie and its setup | Built on the planning, simplified: a named time, no setup; and a [preparation](#a-preparation) |
 | B12, B13 | A block's time, and an overlap | Its time built in the edit sheet; no overlap check |
 | B14 | *Coordination* across units | Not built |
 | B16 | *Dupliquer l'événement* | Not built |
@@ -47,7 +47,8 @@ dates; events replace that, and it is not carried over.
   instead — and its events, two at most then *+1*. Tapping the day shows it alone; tapping an event opens it.
 - **A block shows at its time**, as tall as it lasts, half an hour at least so its label stays
   readable; its time under its label when there is room. An activity is filled in the primary
-  colour; a named time is drawn on the secondary one, with a clock. **Overlapping blocks are drawn
+  colour; a named time is drawn on the secondary one, with a clock, and a preparation too, with a
+  checklist. **Overlapping blocks are drawn
   side by side**; nothing prevents an overlap. A block belongs to the day it starts; one running
   past midnight is cut there.
 - **A block keeps the label and the length it was saved with**, even if the activity is renamed
@@ -65,6 +66,8 @@ dates; events replace that, and it is not carried over.
     block goes, and *Annuler*, back to the planning. **One activity is picked**: on its sheet,
     the planning button opens the edit sheet with it. Once saved, the planning shows its day.
   - *Un temps* opens the edit sheet at once, with a name to type.
+  - *Une préparation* opens it too: a name to type — *Courses*, *Rassembler le matériel* —, then
+    what it [prepares](#a-preparation).
 - ***Ajouter au planning*** on an [activity's sheet](activity-sheet.md#the-sheet-a03), outside
   picking, opens the edit sheet on the planning's day at 9h; once saved, the sheet stays, with
   *Ajouté au planning*.
@@ -88,6 +91,39 @@ Opened to add a block, or by tapping one on the planning.
   activity, the pen goes back to the catalogue to pick another, at the same place, and the eye
   opens it; then *Enregistrer*.
 
+### A preparation
+
+A block to buy, gather or print the material of activities planned after it. **Its name says
+which**: there is no kind of preparation to choose.
+
+- **Its edit sheet** has, under its time, *À préparer* and how much of it is done — *4 / 9* —, then
+  its items by activity block, in the order the blocks start: each under its day, time and name —
+  *Samedi 12 décembre, 14h · La quête du remède* —, its own material, then each workshop's, under
+  *Atelier · Le laboratoire*. Each item reads its name and its quantity. **Ticking one saves it**;
+  if saving fails, it is unticked again. A new preparation says *Rien à préparer pour l'instant*.
+- **An activity block starting as or before the preparation** keeps its items, and says *Commence
+  avant cette préparation*.
+- ***Lier des activités*** saves the preparation as it stands, then opens *Activités à venir*: the
+  activity blocks of **the 30 days after it starts**, by day. Each says its time, how much of its
+  material is ticked — *2 / 5 à préparer* —, and how much another preparation already holds —
+  *1 déjà prévu ailleurs*. A block whose activity has no material says *Pas de matériel*, and
+  cannot be ticked.
+  - **Ticking an activity ticks all its material**, or unticks it all when it all was. Its chevron
+    shows its lines, to tick one by one; each says its quantity, its workshop, and the
+    preparations holding it — *Aussi dans : Courses*.
+  - **What the preparation already holds is ticked to begin with.** *Enregistrer* links what is
+    newly ticked and unlinks what no longer is, then goes back to the preparation. It waits for a
+    change.
+- **The same material can be in several preparations**: bought on Thursday, packed on Friday. It
+  is in one preparation once.
+- **A line is copied when it is linked**: changing the activity afterwards, or importing it again,
+  changes nothing in the checklist. A line the activity no longer lists still shows in *Activités
+  à venir*, to unlink.
+- **Removing either block removes its items.** An activity block given another activity loses its
+  items; one whose activity is deleted keeps them.
+- **The bin** removes a saved preparation.
+- **Ticking changes no stock.**
+
 ### Moving a block
 
 **Holding a block** moves it: in a day's columns, up and down by five minutes and across to
@@ -105,6 +141,8 @@ within the day it lands on. It is saved as soon as it is dropped; if saving fail
   a day's *Goûter* or *Transition* fit none of them. It has no setup (B11): groups, preparation
   and tasks do not exist yet.
 - **A block is saved alone, on a date**: it belongs to no event.
+- **Preparation is a block of the planning**, not an event's *Préparation* tab (B15): see
+  [preparation](preparation.md#preparation-blocks). It has no responsable and no due date.
 
 ## An event
 
@@ -207,6 +245,13 @@ event.** *Préparation de l'équipe* assigns tasks per group.
   are to be rebuilt.
 - An event's status is set only from the dashboard: nothing in the app changes it yet.
 - *Mon planning* in Mon espace does not open the calendar yet.
+- **An activity block does not say how much of its material is prepared**, nor which
+  preparations hold it: only *Activités à venir* does.
+- **No shopping list** groups the same material across the activities of a preparation, though
+  each item keeps its catalogue material for it.
+- **Material added to an activity after it was linked** is not marked as new in *Activités à
+  venir*.
+- The window of *Activités à venir* is fixed at 30 days.
 
 ## Not decided
 

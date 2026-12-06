@@ -19,8 +19,8 @@ User journeys (`UF-01`…) are those of *02 — User Flows*.
 | [Running an activity](running-an-activity.md) | A06 A07 A08 A09 A15 | Guided steps built; its ending differs; quick mode not built |
 | [Creating an activity](activity-authoring.md) | B05 A04 A19 | Not built |
 | [Sharing and exporting](sharing.md) | A10–A13 | Not built |
-| [Planning](planning.md) | B01–B14 B16–B18 | The calendar built: schedule, day, days, week, month |
-| [Preparation and inventory](preparation.md) | B15 B19 B20 C02 | Not built |
+| [Planning](planning.md) | B01–B14 B16–B18 | The calendar built: schedule, day, days, week, month; preparation blocks |
+| [Preparation and inventory](preparation.md) | B15 B19 B20 C02 | Preparation blocks built on the planning; tasks and inventory not built |
 | [Follow-up](follow-up.md) | C01 C03–C09 | Not built |
 | [Pedagogy](pedagogy.md) | D01–D11 | Not built |
 
@@ -57,6 +57,7 @@ the app. Today only two roles exist: a user, and an Ajil admin who writes the ca
 | Bilan | What the team thought of a réalisation, an event or a period. |
 | Validation | A responsable's approval of an activity or an event. Optional, per structure. |
 | Tâche | A preparation job drawn from an event: print, buy, set up. It has a responsable and a due date. |
+| Préparation | A block of the planning to buy, gather or print the material of the activities planned after it, named as the user likes. |
 | Fil conducteur | The pedagogical thread of a period: needs, objectives, themes, imaginary world. |
 | Fil rouge, imaginaire | The story world that links activities (*Aventure › Pirates*). |
 | Fil blanc | An optional spiritual intention, per structure. |

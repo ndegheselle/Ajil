@@ -1,14 +1,35 @@
 # Preparation and inventory
 
-The tasks an event needs before it happens, who does them, and the material they use. None of it
-is built.
+The tasks an event needs before it happens, who does them, and the material they use. Only
+preparation blocks are built, on the planning; the rest is not.
 
 | Screen | | Status |
 |---|---|---|
+| — | A preparation block of the planning | Built |
 | B15 | An event's *Préparation* | Not built |
 | B19 | *Attribuer une tâche* | Not built |
 | C02 | *Ma tâche* | Not built |
 | B20 | *Inventaire* of the structure | Not built |
+
+## Preparation blocks
+
+Buying, gathering and printing an activity's material is planned as a block of its own, before
+the activity: [a preparation](planning.md#a-preparation), named as the user likes — *Courses*,
+*Rassembler le matériel au local*. It links the material of the activity blocks of the 30 days
+after it, and ticks it off. It does not need an event, and is not assigned to anyone.
+
+- **The material comes from the activity**, as the [sheet](activity-sheet.md#préparation-a05)
+  lists it: its own, and each workshop's. The set-up, the resources to print and the advice stay
+  on the sheet, and are not linked.
+- **A line is copied when it is linked**, and kept: changing the activity afterwards changes no
+  preparation.
+- **The same material can be in several preparations**, once in each.
+- **Ticking is saved** on the preparation, and changes no stock.
+
+The sheet's *Préparation* lists the material, and no longer ticks it.
+
+What follows is the design for events, which preparation blocks do not replace yet: tasks given to
+someone, with a due date.
 
 ## Where tasks come from
 

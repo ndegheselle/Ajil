@@ -35,6 +35,7 @@ got that shape. When the two disagree, architecture.md is wrong.
 | [0024](0024-mobile-app-uses-forui-theme.md) | The mobile app uses forui's own theme and icons | Accepted |
 | [0025](0025-structures-are-managed-in-a-web-app.md) | Structures are managed in a web app of their own | Proposed |
 | [0026](0026-fiches-are-imported-from-a-zip-written-at-the-source.md) | Fiches are imported from a zip, written as JSON at the source | Accepted |
+| [0027](0027-preparation-is-a-block-of-the-planning.md) | Preparation is a block of the planning, holding copies of the material it covers | Accepted |
 
 ## Writing a new one
 
