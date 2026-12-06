@@ -55,10 +55,11 @@ func findBlock(app core.App, id string) (*core.Record, error) {
 	return record, err
 }
 
-// registerPreparationItemsCleanup deletes a block's preparation items once it runs another
-// activity: they are copies of the first one's material. A block whose activity is deleted keeps
-// them, as it keeps its label.
-func registerPreparationItemsCleanup(app core.App) {
+// registerBlockActivityChange lets go of what a block held of its activity once it runs another
+// one: its preparation items, copies of the first one's material, are deleted, and its runs keep
+// their activity but no longer point at it, so the block is not done. A block whose activity is
+// deleted keeps its items, as it keeps its label; its runs go with the activity.
+func registerBlockActivityChange(app core.App) {
 	app.OnRecordUpdate(plannedBlocksCollection).BindFunc(func(e *core.RecordEvent) error {
 		previous := e.Record.Original().GetString("activity")
 
@@ -77,6 +78,17 @@ func registerPreparationItemsCleanup(app core.App) {
 		}
 		for _, item := range items {
 			if err := e.App.Delete(item); err != nil {
+				return err
+			}
+		}
+
+		runs, err := e.App.FindAllRecords(historyCollection, dbx.HashExp{"block": e.Record.Id})
+		if err != nil {
+			return err
+		}
+		for _, run := range runs {
+			run.Set("block", "")
+			if err := e.App.Save(run); err != nil {
 				return err
 			}
 		}

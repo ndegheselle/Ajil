@@ -126,22 +126,6 @@ func TestAPreparationItemLinksTheUsersOwnBlocks(t *testing.T) {
 }
 
 func TestPreparationItemsFollowTheirBlocks(t *testing.T) {
-	// A second activity, by the same author: newActivity creates the author each time.
-	otherActivity := func(t *testing.T, app *tests.TestApp, user string) *core.Record {
-		activities, err := app.FindCollectionByNameOrId(activitiesCollection)
-		if err != nil {
-			t.Fatal(err)
-		}
-		activity := core.NewRecord(activities)
-		activity.Set("name", "Course d'orientation")
-		activity.Set("state", "DRAFT")
-		activity.Set("user", user)
-		if err := app.Save(activity); err != nil {
-			t.Fatal(err)
-		}
-		return activity
-	}
-
 	scenarios := []struct {
 		name   string
 		change func(t *testing.T, app *tests.TestApp, activity *core.Record, block *core.Record, preparation *core.Record)
@@ -170,7 +154,7 @@ func TestPreparationItemsFollowTheirBlocks(t *testing.T) {
 		{
 			name: "deletes them when the block runs another activity",
 			change: func(t *testing.T, app *tests.TestApp, activity *core.Record, block *core.Record, _ *core.Record) {
-				block.Set("activity", otherActivity(t, app, activity.GetString("user")).Id)
+				block.Set("activity", newOtherActivity(t, app, activity.GetString("user")).Id)
 				if err := app.Save(block); err != nil {
 					t.Fatal(err)
 				}
