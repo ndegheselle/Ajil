@@ -1,5 +1,8 @@
+import 'package:ajil/features/follow_up/api/history_api.dart';
+import 'package:ajil/features/follow_up/state/history.dart';
 import 'package:ajil/features/planning/api/events_api.dart';
 import 'package:ajil/features/planning/api/scheduled_blocks_api.dart';
+import 'package:ajil/features/planning/models/block_runs.dart';
 import 'package:ajil/features/planning/models/calendar.dart';
 import 'package:ajil/features/planning/models/event.dart';
 import 'package:ajil/features/planning/models/scheduled_block.dart';
@@ -25,17 +28,23 @@ class CalendarNotifier extends Notifier<CalendarView> {
 
 final calendarProvider = NotifierProvider<CalendarNotifier, CalendarView>(CalendarNotifier.new);
 
-/// What a period holds: the user's events taking part of it, and their blocks.
-typedef PeriodItems = ({List<PlanningEvent> events, List<ScheduledBlock> blocks});
+/// What a period holds: the user's events taking part of it, their blocks, and the runs started
+/// from those blocks, by block.
+typedef PeriodItems = ({List<PlanningEvent> events, List<ScheduledBlock> blocks, Map<String, BlockRuns> runs});
 
-/// The user's events and blocks of [period]: one read per period shown, so a swipe reads only the
-/// period it lands on.
+/// The user's events and blocks of [period], and their runs: one read per period shown, so a swipe
+/// reads only the period it lands on. Read again once a run is written.
 final periodItemsProvider = FutureProvider.autoDispose.family<PeriodItems, Period>((ref, period) async {
   final user = ref.watch(currentUserIdProvider);
+  ref.watch(runsWrittenProvider);
   final (events, blocks) = await (
     ref.read(eventsApiProvider).between(user, period.from, period.until),
     ref.read(scheduledBlocksApiProvider).between(user, period.from, period.until),
   ).wait;
+  final runs = await ref.read(historyApiProvider).forBlocks(user, [
+    for (final block in blocks)
+      if (block.isActivity) block.id,
+  ]);
   final inPeriod = events.where((event) => overlaps(event, period.from, period.until)).toList();
-  return (events: inPeriod, blocks: blocks);
+  return (events: inPeriod, blocks: blocks, runs: blockRunsOf(runs));
 });

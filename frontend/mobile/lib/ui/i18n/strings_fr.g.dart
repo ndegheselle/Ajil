@@ -981,6 +981,18 @@ class Translations$planning$block$fr {
 
 	/// fr: 'Le bloc n'a pas pu être retiré.'
 	String get removeFailed => 'Le bloc n\'a pas pu être retiré.';
+
+	/// fr: 'Lancer le mode guidé'
+	String get run => 'Lancer le mode guidé';
+
+	/// fr: 'Reprendre à l'étape {step}'
+	String resume({required Object step}) => 'Reprendre à l\'étape ${step}';
+
+	/// fr: 'Relancer le mode guidé'
+	String get runAgain => 'Relancer le mode guidé';
+
+	/// fr: 'Activité terminée'
+	String get finished => 'Activité terminée';
 }
 
 // Path: planning.preparation
@@ -1853,6 +1865,10 @@ extension on Translations {
 			'planning.block.saveFailed' => 'Le bloc n\'a pas pu être enregistré.',
 			'planning.block.moveFailed' => 'Le bloc n\'a pas pu être déplacé.',
 			'planning.block.removeFailed' => 'Le bloc n\'a pas pu être retiré.',
+			'planning.block.run' => 'Lancer le mode guidé',
+			'planning.block.resume' => ({required Object step}) => 'Reprendre à l\'étape ${step}',
+			'planning.block.runAgain' => 'Relancer le mode guidé',
+			'planning.block.finished' => 'Activité terminée',
 			'planning.preparation.title' => 'À préparer',
 			'planning.preparation.progress' => ({required Object done, required Object total}) => '${done} / ${total}',
 			'planning.preparation.blockHeading' => ({required Object slot, required Object name}) => '${slot} · ${name}',

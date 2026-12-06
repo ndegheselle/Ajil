@@ -688,6 +688,10 @@ class _Translations$planning$block$en extends Translations$planning$block$fr {
 	@override String get saveFailed => 'The block could not be saved.';
 	@override String get moveFailed => 'The block could not be moved.';
 	@override String get removeFailed => 'The block could not be removed.';
+	@override String get run => 'Start the guided mode';
+	@override String resume({required Object step}) => 'Resume at step ${step}';
+	@override String get runAgain => 'Run the guided mode again';
+	@override String get finished => 'Activity finished';
 }
 
 // Path: planning.preparation
@@ -1302,6 +1306,10 @@ extension on TranslationsEn {
 			'planning.block.saveFailed' => 'The block could not be saved.',
 			'planning.block.moveFailed' => 'The block could not be moved.',
 			'planning.block.removeFailed' => 'The block could not be removed.',
+			'planning.block.run' => 'Start the guided mode',
+			'planning.block.resume' => ({required Object step}) => 'Resume at step ${step}',
+			'planning.block.runAgain' => 'Run the guided mode again',
+			'planning.block.finished' => 'Activity finished',
 			'planning.preparation.title' => 'To prepare',
 			'planning.preparation.progress' => ({required Object done, required Object total}) => '${done} / ${total}',
 			'planning.preparation.blockHeading' => ({required Object slot, required Object name}) => '${slot} · ${name}',

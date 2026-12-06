@@ -409,6 +409,7 @@ export const UserActivityHistoryStateOptions = {
 export type UserActivityHistoryStateOptions = typeof UserActivityHistoryStateOptions[keyof typeof UserActivityHistoryStateOptions]
 export type UserActivityHistoryRecord = {
 	activity: RecordIdString
+	block?: RecordIdString
 	created: IsoAutoDateString
 	id: string
 	state: UserActivityHistoryStateOptions

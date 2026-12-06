@@ -52,7 +52,11 @@
         "saved": "Added to the planning",
         "saveFailed": "The block could not be saved.",
         "moveFailed": "The block could not be moved.",
-        "removeFailed": "The block could not be removed."
+        "removeFailed": "The block could not be removed.",
+        "run": "Start the guided mode",
+        "resume": "Resume at step {step}",
+        "runAgain": "Run the guided mode again",
+        "finished": "Activity finished"
     },
     "preparation": {
         "title": "To prepare",

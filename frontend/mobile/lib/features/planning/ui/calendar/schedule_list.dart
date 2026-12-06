@@ -1,3 +1,4 @@
+import 'package:ajil/features/planning/models/block_runs.dart';
 import 'package:ajil/features/planning/models/calendar.dart';
 import 'package:ajil/features/planning/models/scheduled_block.dart';
 import 'package:ajil/features/planning/routes.dart';
@@ -60,7 +61,7 @@ class _ScheduleMonth extends ConsumerWidget {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: AppSpaces.md,
-              children: [for (final day in days) _ScheduleDay(agenda: day, today: today)],
+              children: [for (final day in days) _ScheduleDay(agenda: day, runs: items.runs, today: today)],
             );
           },
         ),
@@ -71,9 +72,10 @@ class _ScheduleMonth extends ConsumerWidget {
 
 /// A day of the schedule: its date down the left, its events and blocks beside it, with their times.
 class _ScheduleDay extends StatelessWidget {
-  const _ScheduleDay({required this.agenda, required this.today});
+  const _ScheduleDay({required this.agenda, required this.runs, required this.today});
 
   final DayAgenda agenda;
+  final Map<String, BlockRuns> runs;
   final DateTime today;
 
   @override
@@ -101,7 +103,12 @@ class _ScheduleDay extends StatelessWidget {
               for (final block in agenda.blocks)
                 GestureDetector(
                   onTap: () => showBlockSheet(context, draftOf(block)),
-                  child: PlanningChip(label: block.label, kind: chipKindOf(block), time: blockTimes(t, block)),
+                  child: PlanningChip(
+                    label: block.label,
+                    kind: chipKindOf(block),
+                    progress: runs[block.id]?.progress ?? BlockProgress.planned,
+                    time: blockTimes(t, block),
+                  ),
                 ),
             ],
           ),

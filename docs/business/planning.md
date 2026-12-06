@@ -87,9 +87,30 @@ Opened to add a block, or by tapping one on the planning.
   instead.
 - *Enregistrer* saves it and shows its day; **the hours scroll to a block just added**. If saving
   fails, nothing changes, and the user is still picking.
+- **A saved activity opens in the guided mode** from a button above the actions: see
+  [below](#a-planned-activitys-state).
 - **The actions**, icons only, at the bottom right: the bin removes a saved block; for an
   activity, the pen goes back to the catalogue to pick another, at the same place, and the eye
   opens it; then *Enregistrer*.
+
+### A planned activity's state
+
+**An activity block is *Prévue*, *En cours* or *Terminée*, read from the runs of the guided mode
+started from it** ([ADR 0028](../adr/0028-a-planned-activity-is-done-when-a-run-from-it-is.md)):
+nothing is stored on the block.
+
+- **Its sheet opens it in the guided mode**: *Lancer le mode guidé* starts a run linked to the
+  block, at the first step. While the latest run is started, *Reprendre à l'étape 3* resumes that
+  run where it was left. Once one is finished, the sheet says *Activité terminée* and *Relancer le
+  mode guidé* starts a new run. As from the activity's sheet, failing to record the run says so
+  and opens the guided mode anyway.
+- **On the planning**, a started activity shows a play sign before its name, and a finished one a
+  check, in every view but the narrowest chips.
+- **Finished wins**: running a finished activity again leaves it *Terminée*.
+- **A run started from the activity's sheet does not count**, even for an activity planned that
+  day: only a run started from the block is linked to it.
+- **A block given another activity is *Prévue* again**: its runs stay in the history, unlinked.
+  Removing the block keeps them too.
 
 ### A preparation
 

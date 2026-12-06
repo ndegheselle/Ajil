@@ -1,3 +1,4 @@
+import 'package:ajil/features/planning/models/block_runs.dart';
 import 'package:ajil/features/planning/models/scheduled_block.dart';
 import 'package:ajil/ui/theme/text.dart';
 import 'package:ajil/ui/theme/tokens.dart';
@@ -19,12 +20,23 @@ ChipKind chipKindOf(ScheduledBlock block) => switch (block.kind) {
 
 /// A block or an event on the planning: its label, and its [time] under it when there is room.
 /// An activity is filled in the primary colour; a named time is drawn on the secondary one, with
-/// a clock, and a preparation too, with a checklist; an event is outlined.
+/// a clock, and a preparation too, with a checklist; an event is outlined. An activity started
+/// from the planning shows a play sign, and one done a check.
 class PlanningChip extends StatelessWidget {
-  const PlanningChip({super.key, required this.label, required this.kind, this.time, this.highlighted = false});
+  const PlanningChip({
+    super.key,
+    required this.label,
+    required this.kind,
+    this.time,
+    this.highlighted = false,
+    this.progress = BlockProgress.planned,
+  });
 
   final String label;
   final ChipKind kind;
+
+  /// Where an activity stands; see [blockRunsOf].
+  final BlockProgress progress;
 
   /// *9h30–10h15*; left out where the planning has no room for it.
   final String? time;
@@ -45,10 +57,12 @@ class PlanningChip extends StatelessWidget {
       (false, ChipKind.event) => Border.all(color: colors.primary),
       (false, _) => null,
     };
-    final icon = switch (kind) {
-      ChipKind.named => FLucideIcons.clock,
-      ChipKind.preparation => FLucideIcons.listChecks,
-      ChipKind.activity || ChipKind.event => null,
+    final icon = switch ((kind, progress)) {
+      (ChipKind.named, _) => FLucideIcons.clock,
+      (ChipKind.preparation, _) => FLucideIcons.listChecks,
+      (ChipKind.activity, BlockProgress.finished) => FLucideIcons.circleCheck,
+      (ChipKind.activity, BlockProgress.started) => FLucideIcons.circlePlay,
+      (ChipKind.activity, BlockProgress.planned) || (ChipKind.event, _) => null,
     };
     // In a narrow column, the icon would leave no room for the label.
     Widget title(bool narrow) => Row(

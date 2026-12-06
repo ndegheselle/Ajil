@@ -52,7 +52,11 @@
         "saved": "Ajouté au planning",
         "saveFailed": "Le bloc n'a pas pu être enregistré.",
         "moveFailed": "Le bloc n'a pas pu être déplacé.",
-        "removeFailed": "Le bloc n'a pas pu être retiré."
+        "removeFailed": "Le bloc n'a pas pu être retiré.",
+        "run": "Lancer le mode guidé",
+        "resume": "Reprendre à l'étape {step}",
+        "runAgain": "Relancer le mode guidé",
+        "finished": "Activité terminée"
     },
     "preparation": {
         "title": "À préparer",

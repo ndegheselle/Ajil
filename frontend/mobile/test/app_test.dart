@@ -419,6 +419,67 @@ void main() {
     expect(find.text('1 / 2'), findsOneWidget, reason: 'ticked, and saved');
   });
 
+  testWidgets('a planned activity starts in the guided mode from its block, which shows it started', (tester) async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day, 10);
+    await pumpApp(
+      tester,
+      user: sessionRecord(),
+      seeds: {
+        'users': [
+          {'id': 'u1', 'favorites': <String>[]},
+        ],
+        'activities': [
+          {
+            'id': 'a1',
+            'name': 'La quête du remède',
+            'state': 'PUBLISHED',
+            'expand': {
+              'steps': [
+                {'id': 's1', 'kind': 'PREPARE', 'title': 'Cacher les indices'},
+                {'id': 's2', 'kind': 'CONCLUSION', 'title': 'Le partage du butin'},
+              ],
+            },
+          },
+        ],
+        'planned_blocks': [
+          {
+            'id': 'b1',
+            'user': 'u1',
+            'kind': 'ACTIVITY',
+            'activity': 'a1',
+            'label': 'La quête du remède',
+            'start': backendDate(today),
+            'end': backendDate(today.add(const Duration(hours: 1))),
+          },
+        ],
+      },
+    );
+    await tester.tap(find.text('Planning').last);
+    await tester.pumpAndSettle();
+
+    Future<void> openBlock() async {
+      final chip = find.text('La quête du remède').first;
+      await tester.ensureVisible(chip);
+      await tester.pumpAndSettle();
+      await tester.tap(chip);
+      await tester.pumpAndSettle();
+    }
+
+    await openBlock();
+    await tester.tap(find.text('Lancer le mode guidé'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cacher les indices'), findsOneWidget, reason: 'the guided mode, at its first step');
+    await tester.tap(find.text('Suivant'));
+    await tester.pumpAndSettle();
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byIcon(FLucideIcons.circlePlay), findsOneWidget, reason: 'its chip shows it started');
+    await openBlock();
+    expect(find.text("Reprendre à l'étape 2"), findsOneWidget);
+  });
+
   testWidgets('a dock tab that is not built yet says so', (tester) async {
     await pumpApp(
       tester,

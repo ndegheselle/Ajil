@@ -3,10 +3,22 @@ import 'package:ajil/features/follow_up/models/history.dart';
 import 'package:ajil/features/user/state/session.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// Counts the writes to the history, so whatever shows runs — the history, the planning — reads
+/// them again after each.
+class RunsWrittenNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void written() => state++;
+}
+
+final runsWrittenProvider = NotifierProvider<RunsWrittenNotifier, int>(RunsWrittenNotifier.new);
+
 /// *Historique* (C05): the user's runs, the latest first.
-final historyProvider = FutureProvider.autoDispose<List<HistoryEntry>>(
-  (ref) => ref.read(historyApiProvider).of(ref.watch(currentUserIdProvider)),
-);
+final historyProvider = FutureProvider.autoDispose<List<HistoryEntry>>((ref) {
+  ref.watch(runsWrittenProvider);
+  return ref.read(historyApiProvider).of(ref.watch(currentUserIdProvider));
+});
 
 /// Writes the history as the guided mode opens, moves and finishes, so a run left halfway can be
 /// resumed at its step.
@@ -27,8 +39,9 @@ class RunRecorder {
   HistoryApi get _api => _ref.read(historyApiProvider);
   String get _user => _ref.read(currentUserIdProvider);
 
-  Future<void> start(String activityId) => _once(activityId, () async {
-    final run = await _api.create(_user, activityId, RunState.started, step: 1);
+  /// Starts a run of [activityId], from the planned block [block] if it is given.
+  Future<void> start(String activityId, {String block = ''}) => _once(activityId, () async {
+    final run = await _api.create(_user, activityId, RunState.started, step: 1, block: block);
     _runs[activityId] = run.id;
   });
 
@@ -71,7 +84,7 @@ class RunRecorder {
     final earlier = _queues[activityId] ?? Future<void>.value();
     final next = earlier.catchError((_) {}).then((_) => write());
     _queues[activityId] = next;
-    return next.whenComplete(() => _ref.invalidate(historyProvider));
+    return next.whenComplete(() => _ref.read(runsWrittenProvider.notifier).written());
   }
 }
 

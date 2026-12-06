@@ -1,6 +1,8 @@
 import 'package:ajil/features/activities/routes.dart';
+import 'package:ajil/features/planning/models/block_runs.dart';
 import 'package:ajil/features/planning/models/scheduled_block.dart';
 import 'package:ajil/features/planning/state/block_editor.dart';
+import 'package:ajil/features/planning/state/block_run.dart';
 import 'package:ajil/features/planning/state/preparation.dart';
 import 'package:ajil/features/planning/ui/block/preparation_checklist.dart';
 import 'package:ajil/features/planning/ui/block/upcoming_sheet.dart';
@@ -68,8 +70,9 @@ Future<BlockKind?> _askBlockKind(BuildContext context) {
 
 /// The edit sheet of a block, new or saved: its activity — or its name, for a named time or a
 /// preparation —, its day, its start and its length; a preparation's checklist, and
-/// *Lier des activités*; then its actions: remove, replace or see the activity, save. Resolves to
-/// true once it was saved or removed.
+/// *Lier des activités*; a saved activity's guided mode, to start, resume or run again; then its
+/// actions: remove, replace or see the activity, save. Resolves to true once it was saved or
+/// removed.
 Future<bool?> showBlockSheet(BuildContext context, BlockDraft draft) {
   final t = context.t.planning.block;
 
@@ -233,6 +236,7 @@ class _BlockFormState extends ConsumerState<_BlockForm> {
             ),
           ),
         ],
+        if (activityId != null && !_draft.isNew) _RunButton(blockId: _draft.id, activityId: activityId),
         Row(
           spacing: AppSpaces.spacing,
           children: [
@@ -277,6 +281,66 @@ class _BlockFormState extends ConsumerState<_BlockForm> {
             ],
           ],
         ),
+      ],
+    );
+  }
+}
+
+/// Opens the block's activity in the guided mode, the run it starts linked to the block: *Lancer*
+/// at first, *Reprendre à l'étape 3* while a run is started, and *Relancer* under *Activité
+/// terminée* once one is finished.
+class _RunButton extends ConsumerWidget {
+  const _RunButton({required this.blockId, required this.activityId});
+
+  final String blockId;
+  final String activityId;
+
+  Future<void> _open(BuildContext context, WidgetRef ref, BlockRuns runs) async {
+    final router = GoRouter.of(context);
+    final navigator = Navigator.of(context);
+    // Like the activity's own play button, the run opens even when its start could not be saved.
+    final step =
+        await runAction(
+          context,
+          () => ref.read(blockRunnerProvider).open(blockId: blockId, activityId: activityId, runs: runs),
+          failure: context.t.activities.run.historyRefused,
+        ) ??
+        1;
+    navigator.pop();
+    router.push(ActivitiesRoutes.run(activityId, step));
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.planning.block;
+
+    // Until its runs are read the button waits, so that it does not start a run beside one to
+    // resume; when they cannot be read, it starts one.
+    final runs = switch (ref.watch(blockRunsProvider(blockId))) {
+      AsyncData(:final value) => value,
+      AsyncError() => const BlockRuns(),
+      _ => null,
+    };
+    if (runs == null) return const SizedBox.shrink();
+
+    final (icon, label) = switch (runs.progress) {
+      BlockProgress.planned => (FLucideIcons.play, t.run),
+      BlockProgress.started => (FLucideIcons.circlePlay, t.resume(step: runs.stepToOpen)),
+      BlockProgress.finished => (FLucideIcons.rotateCcw, t.runAgain),
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpaces.sm,
+      children: [
+        if (runs.progress == BlockProgress.finished)
+          Row(
+            spacing: AppSpaces.sm,
+            children: [
+              const Icon(FLucideIcons.circleCheck),
+              Text(t.finished, style: context.labelText),
+            ],
+          ),
+        FButton(variant: .outline, prefix: Icon(icon), onPress: () => _open(context, ref, runs), child: Text(label)),
       ],
     );
   }

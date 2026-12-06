@@ -1,3 +1,4 @@
+import 'package:ajil/features/planning/models/block_runs.dart';
 import 'package:ajil/features/planning/models/calendar.dart';
 import 'package:ajil/features/planning/models/event.dart';
 import 'package:ajil/features/planning/models/scheduled_block.dart';
@@ -67,7 +68,12 @@ class MonthGrid extends ConsumerWidget {
                 children: [
                   for (final day in week)
                     Expanded(
-                      child: _DayCell(agenda: day, today: today, inMonth: day.day.month == view.day.month),
+                      child: _DayCell(
+                        agenda: day,
+                        runs: found?.runs ?? const {},
+                        today: today,
+                        inMonth: day.day.month == view.day.month,
+                      ),
                     ),
                 ],
               ),
@@ -81,9 +87,10 @@ class MonthGrid extends ConsumerWidget {
 /// A day of the month: its number, then its events and blocks, as many as fit. A block dropped
 /// on it moves to it.
 class _DayCell extends ConsumerWidget {
-  const _DayCell({required this.agenda, required this.today, required this.inMonth});
+  const _DayCell({required this.agenda, required this.runs, required this.today, required this.inMonth});
 
   final DayAgenda agenda;
+  final Map<String, BlockRuns> runs;
   final DateTime today;
   final bool inMonth;
 
@@ -99,7 +106,7 @@ class _DayCell extends ConsumerWidget {
     final notifier = ref.read(calendarProvider.notifier);
     final chips = [
       for (final event in agenda.events) _EventChip(event: event),
-      for (final block in agenda.blocks) _BlockChip(block: block),
+      for (final block in agenda.blocks) _BlockChip(block: block, progress: runs[block.id]?.progress),
     ];
 
     return DragTarget<ScheduledBlock>(
@@ -161,13 +168,14 @@ class _EventChip extends StatelessWidget {
 
 /// A block: a tap opens its sheet; held, it is carried to another day.
 class _BlockChip extends StatelessWidget {
-  const _BlockChip({required this.block});
+  const _BlockChip({required this.block, this.progress});
 
   final ScheduledBlock block;
+  final BlockProgress? progress;
 
   @override
   Widget build(BuildContext context) {
-    final chip = PlanningChip(label: block.label, kind: chipKindOf(block));
+    final chip = PlanningChip(label: block.label, kind: chipKindOf(block), progress: progress ?? BlockProgress.planned);
 
     return LayoutBuilder(
       builder: (context, constraints) => LongPressDraggable<ScheduledBlock>(
