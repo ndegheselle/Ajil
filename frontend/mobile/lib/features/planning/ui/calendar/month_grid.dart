@@ -167,7 +167,7 @@ class _BlockChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final chip = PlanningChip(label: block.label, kind: block.isActivity ? ChipKind.activity : ChipKind.named);
+    final chip = PlanningChip(label: block.label, kind: chipKindOf(block));
 
     return LayoutBuilder(
       builder: (context, constraints) => LongPressDraggable<ScheduledBlock>(

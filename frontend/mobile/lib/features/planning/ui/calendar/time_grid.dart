@@ -390,7 +390,7 @@ class _GridBlockState extends ConsumerState<_GridBlock> {
         child: PlanningChip(
           // Moved, a short block shows where it lands rather than its label.
           label: _dragging && !tall ? blockTimes(context.t, shown) : block.label,
-          kind: block.isActivity ? ChipKind.activity : ChipKind.named,
+          kind: chipKindOf(block),
           time: tall ? blockTimes(context.t, shown) : null,
           highlighted: _dragging,
         ),

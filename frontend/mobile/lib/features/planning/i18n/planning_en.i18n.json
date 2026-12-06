@@ -32,13 +32,17 @@
     },
     "block": {
         "newTitle": "New block",
+        "newPreparationTitle": "New preparation",
         "addTitle": "Add to the planning",
         "addActivity": "An activity",
         "addActivityHint": "Picked from the catalogue",
         "addNamed": "A time",
         "addNamedHint": "Meal, snack, transition… to name",
+        "addPreparation": "A preparation",
+        "addPreparationHint": "Buy, gather, print… the material of the activities ahead",
         "label": "Name",
         "labelHint": "Meal, snack, transition…",
+        "preparationLabelHint": "Shopping, gather the material, print…",
         "change": "Replace the activity",
         "open": "Open the activity",
         "date": "Date",
@@ -49,6 +53,32 @@
         "saveFailed": "The block could not be saved.",
         "moveFailed": "The block could not be moved.",
         "removeFailed": "The block could not be removed."
+    },
+    "preparation": {
+        "title": "To prepare",
+        "progress": "{done} / {total}",
+        "blockHeading": "{slot} · {name}",
+        "empty": "Nothing to prepare yet: link the material of the activities ahead.",
+        "link": "Link activities",
+        "late": "Starts before this preparation",
+        "workshop": "Workshop · {name}",
+        "toggleFailed": "The item could not be saved.",
+        "upcoming": {
+            "title": "Activities ahead",
+            "window": "The {days} days after {date}",
+            "none": "No activity planned in the {days} days after this preparation.",
+            "selected": "{selected} / {total} to prepare",
+            "elsewhere": {
+                "one": "{n} already planned elsewhere",
+                "other": "{n} already planned elsewhere"
+            },
+            "alsoIn": "Also in: {names}",
+            "noMaterial": "No material",
+            "showLines": "Show the material",
+            "hideLines": "Hide the material",
+            "save": "Save",
+            "saveFailed": "The preparation could not be saved."
+        }
     },
     "status(map)": {
         "draft": "Draft",

@@ -28,9 +28,24 @@ class ScheduledBlocksApi {
     return found.items;
   }
 
-  Future<void> create(ScheduledBlock block) => _scheduled.create(block);
+  /// The user's blocks among [ids], in no particular order. None for no ids.
+  Future<List<ScheduledBlock>> byIds(String user, Iterable<String> ids) async {
+    final wanted = ids.toSet().toList();
+    if (wanted.isEmpty) return const [];
+    final found = await _scheduled.filter(
+      FilterGroup([
+        Filter('user', user, operator: FilterOperator.equals),
+        Filter('id', wanted, operator: FilterOperator.equals),
+      ]),
+      PageRequest(page: 1, perPage: wanted.length),
+    );
+    return found.items;
+  }
 
-  /// Writes [block]'s activity, label and times over the record it was read from. Its user is
+  /// Resolves to the block as saved, with its id.
+  Future<ScheduledBlock> create(ScheduledBlock block) => _scheduled.create(block);
+
+  /// Writes [block]'s kind, activity, label and times over the record it was read from. Its user is
   /// left as it is: the rules refuse a block changing hands.
   Future<void> update(ScheduledBlock block) {
     final changes = const ScheduledBlockMapper().toPayload(block)..remove('user');

@@ -101,11 +101,7 @@ class _ScheduleDay extends StatelessWidget {
               for (final block in agenda.blocks)
                 GestureDetector(
                   onTap: () => showBlockSheet(context, draftOf(block)),
-                  child: PlanningChip(
-                    label: block.label,
-                    kind: block.isActivity ? ChipKind.activity : ChipKind.named,
-                    time: blockTimes(t, block),
-                  ),
+                  child: PlanningChip(label: block.label, kind: chipKindOf(block), time: blockTimes(t, block)),
                 ),
             ],
           ),

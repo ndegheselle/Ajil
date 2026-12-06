@@ -41,15 +41,18 @@ class BlockEditor {
   ScheduledBlocksApi get _api => _ref.read(scheduledBlocksApiProvider);
 
   /// Creates [draft], or writes it over the block it changes; then stops picking and shows its
-  /// day — a new block, at its time. When saving fails, nothing changes.
-  Future<void> save(BlockDraft draft) async {
+  /// day — a new block, at its time. Resolves to the block as saved, with its id. When saving
+  /// fails, nothing changes.
+  Future<ScheduledBlock> save(BlockDraft draft) async {
     final block = blockOf(draft, _ref.read(currentUserIdProvider));
-    await (draft.isNew ? _api.create(block) : _api.update(block));
+    final saved = draft.isNew ? await _api.create(block) : block;
+    if (!draft.isNew) await _api.update(block);
 
     _ref.read(pickingProvider.notifier).cancel();
     _ref.read(calendarProvider.notifier).select(draft.day);
-    if (draft.isNew) _ref.read(justAddedProvider.notifier).added(block);
+    if (draft.isNew) _ref.read(justAddedProvider.notifier).added(saved);
     _ref.invalidate(periodItemsProvider);
+    return saved;
   }
 
   /// Moves [block] to [start] on [day], as long as it was: see [movedTo].

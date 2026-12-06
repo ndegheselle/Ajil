@@ -27,6 +27,7 @@ class ActivityMaterialMapper implements EntityMapper<ActivityMaterial> {
       id: payload['id'] as String,
       name: (material?['name'] as String?) ?? '',
       quantity: (payload['quantity'] as String?) ?? '',
+      materialId: (payload['material'] as String?) ?? '',
     );
   }
 

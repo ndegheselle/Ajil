@@ -171,7 +171,7 @@
         "noMaterials": "Cette activité ne demande pas de matériel.",
         "noSetup": "Rien à installer avant le jeu.",
         "noAdvice": "Pas de conseil particulier pour cette activité.",
-        "hint": "Ces préparatifs alimentent les tâches de l'événement, attribuées depuis Planning.",
+        "hint": "Pour acheter ou rassembler ce matériel, ajoutez une préparation au Planning et liez-y cette activité.",
         "back": "Retour à la fiche"
     },
     "screens": {

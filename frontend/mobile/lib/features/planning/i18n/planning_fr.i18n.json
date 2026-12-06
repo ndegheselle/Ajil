@@ -32,13 +32,17 @@
     },
     "block": {
         "newTitle": "Nouveau bloc",
+        "newPreparationTitle": "Nouvelle préparation",
         "addTitle": "Ajouter au planning",
         "addActivity": "Une activité",
         "addActivityHint": "À choisir dans le catalogue",
         "addNamed": "Un temps",
         "addNamedHint": "Repas, goûter, transition… à nommer",
+        "addPreparation": "Une préparation",
+        "addPreparationHint": "Acheter, rassembler, imprimer… le matériel des activités à venir",
         "label": "Nom",
         "labelHint": "Repas, goûter, transition…",
+        "preparationLabelHint": "Courses, rassembler le matériel, imprimer…",
         "change": "Changer d'activité",
         "open": "Voir l'activité",
         "date": "Date",
@@ -49,6 +53,32 @@
         "saveFailed": "Le bloc n'a pas pu être enregistré.",
         "moveFailed": "Le bloc n'a pas pu être déplacé.",
         "removeFailed": "Le bloc n'a pas pu être retiré."
+    },
+    "preparation": {
+        "title": "À préparer",
+        "progress": "{done} / {total}",
+        "blockHeading": "{slot} · {name}",
+        "empty": "Rien à préparer pour l'instant : liez le matériel des activités à venir.",
+        "link": "Lier des activités",
+        "late": "Commence avant cette préparation",
+        "workshop": "Atelier · {name}",
+        "toggleFailed": "L'élément n'a pas pu être enregistré.",
+        "upcoming": {
+            "title": "Activités à venir",
+            "window": "Les {days} jours après le {date}",
+            "none": "Aucune activité prévue dans les {days} jours après cette préparation.",
+            "selected": "{selected} / {total} à préparer",
+            "elsewhere": {
+                "one": "{n} déjà prévu ailleurs",
+                "other": "{n} déjà prévus ailleurs"
+            },
+            "alsoIn": "Aussi dans : {names}",
+            "noMaterial": "Pas de matériel",
+            "showLines": "Voir le matériel",
+            "hideLines": "Masquer le matériel",
+            "save": "Enregistrer",
+            "saveFailed": "La préparation n'a pas pu être enregistrée."
+        }
     },
     "status(map)": {
         "draft": "Brouillon",

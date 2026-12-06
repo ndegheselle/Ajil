@@ -12,8 +12,9 @@ class FakeFiles implements FileUrlResolver {
 }
 
 /// One in-memory collection behind the [DataCrud] port: records are payloads, read back through
-/// the mapper as the real adapter does. Filters compare with `=`, and with `<`, `<=`, `>`, `>=` on
-/// strings and numbers — enough for the specs — and anything else is refused, so a spec cannot
+/// the mapper as the real adapter does. Filters compare with `=` — a list value matching when any
+/// of its values does, as the port says —, and with `<`, `<=`, `>`, `>=` on strings and numbers —
+/// enough for the specs — and anything else is refused, so a spec cannot
 /// pass on a filter the fake ignored. A date compares as the backend's text, as it does there.
 class FakeCrud<T> implements DataCrud<T> {
   FakeCrud(this.mapper, this.records, this.writes);
@@ -89,6 +90,9 @@ class FakeCrud<T> implements DataCrud<T> {
   bool _matches(Payload record, FilterGroup group) => group.filters.every(
     (node) => switch (node) {
       final FilterGroup nested => _matches(record, nested),
+      Filter(:final key, value: final List<Object?> values, operator: FilterOperator.equals) => values.contains(
+        record[key],
+      ),
       final Filter filter when filter.operator == FilterOperator.equals => record[filter.key] == filter.value,
       final Filter filter when _ordered.containsKey(filter.operator) => _ordered[filter.operator]!(
         Comparable.compare(record[filter.key] as Comparable<Object?>, filter.value as Comparable<Object?>),

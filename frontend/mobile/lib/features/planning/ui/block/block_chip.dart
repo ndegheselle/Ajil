@@ -1,3 +1,4 @@
+import 'package:ajil/features/planning/models/scheduled_block.dart';
 import 'package:ajil/ui/theme/text.dart';
 import 'package:ajil/ui/theme/tokens.dart';
 import 'package:flutter/widgets.dart';
@@ -6,12 +7,19 @@ import 'package:forui/forui.dart';
 /// Below this width, a chip keeps only its label, on a thinner margin.
 const _narrowWidth = 48.0;
 
-/// What a chip on the planning stands for: an activity, a time the user named, or an event.
-enum ChipKind { activity, named, event }
+/// What a chip on the planning stands for: an activity, a time the user named, a preparation, or
+/// an event.
+enum ChipKind { activity, named, preparation, event }
+
+ChipKind chipKindOf(ScheduledBlock block) => switch (block.kind) {
+  BlockKind.activity => ChipKind.activity,
+  BlockKind.time => ChipKind.named,
+  BlockKind.preparation => ChipKind.preparation,
+};
 
 /// A block or an event on the planning: its label, and its [time] under it when there is room.
 /// An activity is filled in the primary colour; a named time is drawn on the secondary one, with
-/// a clock; an event is outlined.
+/// a clock, and a preparation too, with a checklist; an event is outlined.
 class PlanningChip extends StatelessWidget {
   const PlanningChip({super.key, required this.label, required this.kind, this.time, this.highlighted = false});
 
@@ -29,7 +37,7 @@ class PlanningChip extends StatelessWidget {
     final colors = context.theme.colors;
     final (background, foreground) = switch (kind) {
       ChipKind.activity => (colors.primary, colors.primaryForeground),
-      ChipKind.named => (colors.secondary, colors.secondaryForeground),
+      ChipKind.named || ChipKind.preparation => (colors.secondary, colors.secondaryForeground),
       ChipKind.event => (colors.background, colors.foreground),
     };
     final border = switch ((highlighted, kind)) {
@@ -37,11 +45,16 @@ class PlanningChip extends StatelessWidget {
       (false, ChipKind.event) => Border.all(color: colors.primary),
       (false, _) => null,
     };
-    // In a narrow column, the clock would leave no room for the label.
+    final icon = switch (kind) {
+      ChipKind.named => FLucideIcons.clock,
+      ChipKind.preparation => FLucideIcons.listChecks,
+      ChipKind.activity || ChipKind.event => null,
+    };
+    // In a narrow column, the icon would leave no room for the label.
     Widget title(bool narrow) => Row(
       spacing: AppSpaces.xxs,
       children: [
-        if (kind == ChipKind.named && !narrow) Icon(FLucideIcons.clock, size: 12, color: foreground),
+        if (icon != null && !narrow) Icon(icon, size: 12, color: foreground),
         Expanded(
           child: Text(
             label,
