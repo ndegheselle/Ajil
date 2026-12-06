@@ -22,6 +22,7 @@ export const Collections = {
 	DayTemplates: "day_templates",
 	Events: "events",
 	PlannedBlocks: "planned_blocks",
+	PlannedPreparationItems: "planned_preparation_items",
 	StepsResources: "steps_resources",
 	UserActivityFeedback: "user_activity_feedback",
 	UserActivityHistory: "user_activity_history",
@@ -350,15 +351,36 @@ export type EventsRecord = {
 	updated: IsoAutoDateString
 }
 
+export const PlannedBlocksKindOptions = {
+	"ACTIVITY": "ACTIVITY",
+	"TIME": "TIME",
+	"PREPARATION": "PREPARATION",
+} as const
+export type PlannedBlocksKindOptions = typeof PlannedBlocksKindOptions[keyof typeof PlannedBlocksKindOptions]
 export type PlannedBlocksRecord = {
 	activity?: RecordIdString
 	created: IsoAutoDateString
 	end: IsoDateString
 	id: string
+	kind?: PlannedBlocksKindOptions
 	label: string
 	start: IsoDateString
 	updated: IsoAutoDateString
 	user: RecordIdString
+}
+
+export type PlannedPreparationItemsRecord = {
+	block: RecordIdString
+	created: IsoAutoDateString
+	done?: boolean
+	id: string
+	label: string
+	material?: RecordIdString
+	preparation: RecordIdString
+	quantity?: string
+	updated: IsoAutoDateString
+	user: RecordIdString
+	workshop?: string
 }
 
 export type StepsResourcesRecord = {
@@ -385,7 +407,6 @@ export const UserActivityHistoryStateOptions = {
 	"FINISHED": "FINISHED",
 } as const
 export type UserActivityHistoryStateOptions = typeof UserActivityHistoryStateOptions[keyof typeof UserActivityHistoryStateOptions]
-
 export type UserActivityHistoryRecord = {
 	activity: RecordIdString
 	created: IsoAutoDateString
@@ -464,6 +485,7 @@ export type CatalogTipsResponse<Texpand = unknown> = Required<CatalogTipsRecord>
 export type DayTemplatesResponse<Texpand = unknown> = Required<DayTemplatesRecord> & BaseSystemFields<Texpand>
 export type EventsResponse<Texpand = unknown> = Required<EventsRecord> & BaseSystemFields<Texpand>
 export type PlannedBlocksResponse<Texpand = unknown> = Required<PlannedBlocksRecord> & BaseSystemFields<Texpand>
+export type PlannedPreparationItemsResponse<Texpand = unknown> = Required<PlannedPreparationItemsRecord> & BaseSystemFields<Texpand>
 export type StepsResourcesResponse<Texpand = unknown> = Required<StepsResourcesRecord> & BaseSystemFields<Texpand>
 export type UserActivityFeedbackResponse<Texpand = unknown> = Required<UserActivityFeedbackRecord> & BaseSystemFields<Texpand>
 export type UserActivityHistoryResponse<Texpand = unknown> = Required<UserActivityHistoryRecord> & BaseSystemFields<Texpand>
@@ -488,6 +510,7 @@ export type CollectionRecords = {
 	day_templates: DayTemplatesRecord
 	events: EventsRecord
 	planned_blocks: PlannedBlocksRecord
+	planned_preparation_items: PlannedPreparationItemsRecord
 	steps_resources: StepsResourcesRecord
 	user_activity_feedback: UserActivityFeedbackRecord
 	user_activity_history: UserActivityHistoryRecord
@@ -511,6 +534,7 @@ export type CollectionResponses = {
 	day_templates: DayTemplatesResponse
 	events: EventsResponse
 	planned_blocks: PlannedBlocksResponse
+	planned_preparation_items: PlannedPreparationItemsResponse
 	steps_resources: StepsResourcesResponse
 	user_activity_feedback: UserActivityFeedbackResponse
 	user_activity_history: UserActivityHistoryResponse
