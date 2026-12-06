@@ -133,7 +133,7 @@ class _Activity extends StatelessWidget {
             onChange: (_) => onToggle(),
           ),
           title: Text(activity.block.label),
-          subtitle: Text(
+          subtitle: _wrapping(
             [
               blockTimes(t, activity.block),
               lines.isEmpty ? strings.noMaterial : strings.selected(selected: ticked, total: lines.length),
@@ -174,8 +174,11 @@ Widget? _lineDetails(Translations t, PreparationItem line, List<String>? elsewhe
     if (line.workshop.isNotEmpty) strings.workshop(name: line.workshop),
     if (elsewhere != null) strings.upcoming.alsoIn(names: elsewhere.join(', ')),
   ];
-  return details.isEmpty ? null : Text(details.join(' · '));
+  return details.isEmpty ? null : _wrapping(details.join(' · '));
 }
+
+/// A tile's subtitle shown whole: the tile cuts it to one line otherwise.
+Widget _wrapping(String text) => DefaultTextStyle.merge(overflow: TextOverflow.visible, child: Text(text));
 
 /// *Enregistrer*, enabled once the selection differs from what the preparation holds.
 class _SaveButton extends ConsumerWidget {

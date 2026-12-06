@@ -101,7 +101,7 @@ class _Group extends StatelessWidget {
             slot: slotText(t, dayOf(block.start), minuteOfDay(block.start)),
             name: block.label,
           ),
-          style: context.labelText,
+          style: context.bodyText.copyWith(fontWeight: FontWeight.w600),
         ),
         if (group.late)
           Row(
@@ -112,11 +112,11 @@ class _Group extends StatelessWidget {
             ],
           ),
         if (group.own.isNotEmpty) FTileGroup(children: [for (final item in group.own) tile(item)]),
-        for (final workshop in group.workshops)
-          FTileGroup(
-            label: Text(t.planning.preparation.workshop(name: workshop.workshop)),
-            children: [for (final item in workshop.items) tile(item)],
-          ),
+        // A workshop's name reads under the activity's, not above it as a tile group's label would.
+        for (final workshop in group.workshops) ...[
+          Text(t.planning.preparation.workshop(name: workshop.workshop), style: context.captionText),
+          FTileGroup(children: [for (final item in workshop.items) tile(item)]),
+        ],
       ],
     );
   }
