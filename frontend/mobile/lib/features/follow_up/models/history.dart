@@ -16,6 +16,7 @@ class HistoryEntry implements Identified {
     required this.startedAt,
     this.activityName = '',
     this.step = 0,
+    this.blockId = '',
   });
 
   /// Empty until the backend created it.
@@ -30,6 +31,10 @@ class HistoryEntry implements Identified {
 
   /// Where the run was left, 1-based, as the user counts; 0 when no step was recorded.
   final int step;
+
+  /// The planned block it was started from; empty for a run started from the sheet, and once the
+  /// block is gone or runs another activity.
+  final String blockId;
 
   /// In the device's time.
   final DateTime startedAt;

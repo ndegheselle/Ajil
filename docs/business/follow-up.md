@@ -91,6 +91,9 @@ The history lists **runs, not réalisations**, since *Enregistrer* (A09) is not 
   at that step; the steps reached from then on are that run's. A step not saved — the network
   failed — only means the run resumes from an earlier one.
 - **Every run is its own entry**: running an activity twice shows it twice.
+- **A run started from the planning is linked to its block**, which reads its state from it
+  ([planning](planning.md#a-planned-activitys-state)). In the history it is an entry like any
+  other.
 - *Terminer* with no run started — opened on another device, or its start not saved — adds a
   *Terminée* run on its own.
 - Failing to record a run says so, and never stops the run.

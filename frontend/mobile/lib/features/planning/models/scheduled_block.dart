@@ -1,5 +1,6 @@
-/// A block on the planning: an activity picked from the catalogue, or a time the user names — a
-/// meal, a transition —, on a day, from a time, for a length.
+/// A block on the planning: an activity picked from the catalogue, a time the user names — a
+/// meal, a transition —, or a preparation — buying, gathering, printing, as its name says —, on a
+/// day, from a time, for a length.
 library;
 
 import 'package:ajil/core/data/mapper.dart';
@@ -17,6 +18,9 @@ const minutesPerDay = 24 * 60;
 /// The shortest length a user sets, and the step a time moves by.
 const blockStepMinutes = 5;
 
+/// What a block is. An activity block whose activity was deleted reads as a [time].
+enum BlockKind { activity, time, preparation }
+
 class ScheduledBlock implements Identified {
   const ScheduledBlock({
     required this.id,
@@ -25,6 +29,7 @@ class ScheduledBlock implements Identified {
     required this.start,
     required this.end,
     this.activityId,
+    this.kind = BlockKind.time,
   });
 
   /// Empty until the backend created it.
@@ -43,7 +48,10 @@ class ScheduledBlock implements Identified {
   final DateTime start;
   final DateTime end;
 
+  final BlockKind kind;
+
   bool get isActivity => activityId != null;
+  bool get isPreparation => kind == BlockKind.preparation;
 }
 
 /// Minutes since midnight of [moment]'s day, on the clock.
@@ -86,6 +94,7 @@ ScheduledBlock movedTo(ScheduledBlock block, DateTime day, int start) {
     id: block.id,
     user: block.user,
     activityId: block.activityId,
+    kind: block.kind,
     label: block.label,
     start: _at(day, from),
     end: _at(day, from + minutes),
@@ -99,6 +108,7 @@ class BlockDraft {
     required this.start,
     this.id = '',
     this.activityId,
+    this.kind = BlockKind.time,
     this.label = '',
     this.minutes = defaultActivityMinutes,
   });
@@ -106,6 +116,7 @@ class BlockDraft {
   /// The block it changes; empty for a new one.
   final String id;
   final String? activityId;
+  final BlockKind kind;
   final String label;
 
   /// A local midnight, and minutes past it.
@@ -115,10 +126,12 @@ class BlockDraft {
 
   bool get isNew => id.isEmpty;
   bool get isActivity => activityId != null;
+  bool get isPreparation => kind == BlockKind.preparation;
 
   BlockDraft copyWith({String? label, DateTime? day, int? start, int? minutes}) => BlockDraft(
     id: id,
     activityId: activityId,
+    kind: kind,
     label: label ?? this.label,
     day: day ?? this.day,
     start: start ?? this.start,
@@ -130,6 +143,7 @@ class BlockDraft {
 BlockDraft draftOf(ScheduledBlock block) => BlockDraft(
   id: block.id,
   activityId: block.activityId,
+  kind: block.kind,
   label: block.label,
   day: dayOf(block.start),
   start: minuteOfDay(block.start),
@@ -146,14 +160,18 @@ BlockDraft withActivity(
 }) => BlockDraft(
   id: draft.id,
   activityId: activityId,
+  kind: BlockKind.activity,
   label: name,
   day: draft.day,
   start: draft.start,
   minutes: lengthOf(playMinutes),
 );
 
-/// Whether [draft] can be saved: an activity, or a time with a name.
+/// Whether [draft] can be saved: an activity, or a time or a preparation with a name.
 bool canSave(BlockDraft draft) => draft.isActivity || draft.label.trim().isNotEmpty;
+
+/// When [draft] starts once saved: kept inside its day.
+DateTime startOf(BlockDraft draft) => _at(draft.day, clampStart(draft.start, draft.minutes));
 
 /// [draft] as [user]'s block, kept inside its day.
 ScheduledBlock blockOf(BlockDraft draft, String user) {
@@ -162,6 +180,7 @@ ScheduledBlock blockOf(BlockDraft draft, String user) {
     id: draft.id,
     user: user,
     activityId: draft.activityId,
+    kind: draft.kind,
     label: draft.label.trim(),
     start: _at(draft.day, start),
     end: _at(draft.day, start + draft.minutes),

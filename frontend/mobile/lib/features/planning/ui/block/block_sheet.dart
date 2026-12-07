@@ -1,6 +1,11 @@
 import 'package:ajil/features/activities/routes.dart';
+import 'package:ajil/features/planning/models/block_runs.dart';
 import 'package:ajil/features/planning/models/scheduled_block.dart';
 import 'package:ajil/features/planning/state/block_editor.dart';
+import 'package:ajil/features/planning/state/block_run.dart';
+import 'package:ajil/features/planning/state/preparation.dart';
+import 'package:ajil/features/planning/ui/block/preparation_checklist.dart';
+import 'package:ajil/features/planning/ui/block/upcoming_sheet.dart';
 import 'package:ajil/features/planning/ui/calendar_dates.dart';
 import 'package:ajil/features/planning/ui/planning_text.dart';
 import 'package:ajil/ui/async/run_action.dart';
@@ -13,16 +18,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
-enum _BlockKind { activity, named }
-
 /// Adds a block at [start] on [day]: asks what to add, then *Une activité* opens the catalogue
-/// to pick it, the edit sheet opening once it is picked; *Un temps* opens the edit sheet at once.
+/// to pick it, the edit sheet opening once it is picked; *Un temps* and *Une préparation* open the
+/// edit sheet at once.
 Future<void> startAdding(BuildContext context, WidgetRef ref, {required DateTime day, required int start}) async {
   final kind = await _askBlockKind(context);
   if (kind == null || !context.mounted) return;
 
-  final draft = BlockDraft(day: day, start: start);
-  if (kind == _BlockKind.named) {
+  final draft = BlockDraft(day: day, start: start, kind: kind);
+  if (kind != BlockKind.activity) {
     await showBlockSheet(context, draft);
     return;
   }
@@ -30,10 +34,10 @@ Future<void> startAdding(BuildContext context, WidgetRef ref, {required DateTime
   context.go(ActivitiesRoutes.catalogue);
 }
 
-Future<_BlockKind?> _askBlockKind(BuildContext context) {
+Future<BlockKind?> _askBlockKind(BuildContext context) {
   final t = context.t.planning.block;
 
-  return showAppSheet<_BlockKind>(
+  return showAppSheet<BlockKind>(
     context,
     title: t.addTitle,
     builder: (sheetContext) => FTileGroup(
@@ -43,28 +47,45 @@ Future<_BlockKind?> _askBlockKind(BuildContext context) {
           title: Text(t.addActivity),
           subtitle: Text(t.addActivityHint),
           suffix: const Icon(FLucideIcons.chevronRight),
-          onPress: () => Navigator.of(sheetContext).pop(_BlockKind.activity),
+          onPress: () => Navigator.of(sheetContext).pop(BlockKind.activity),
         ),
         FTile(
           prefix: const Icon(FLucideIcons.clock),
           title: Text(t.addNamed),
           subtitle: Text(t.addNamedHint),
           suffix: const Icon(FLucideIcons.chevronRight),
-          onPress: () => Navigator.of(sheetContext).pop(_BlockKind.named),
+          onPress: () => Navigator.of(sheetContext).pop(BlockKind.time),
+        ),
+        FTile(
+          prefix: const Icon(FLucideIcons.listChecks),
+          title: Text(t.addPreparation),
+          subtitle: Text(t.addPreparationHint),
+          suffix: const Icon(FLucideIcons.chevronRight),
+          onPress: () => Navigator.of(sheetContext).pop(BlockKind.preparation),
         ),
       ],
     ),
   );
 }
 
-/// The edit sheet of a block, new or saved: its activity — or its name, for a named time —, its
-/// day, its start and its length; then its actions: remove, replace or see the activity, save. Resolves to true once it was saved or removed.
+/// The edit sheet of a block, new or saved: its activity — or its name, for a named time or a
+/// preparation —, its day, its start and its length; a preparation's checklist, and
+/// *Lier des activités*; a saved activity's guided mode, to start, resume or run again; then its
+/// actions: remove, replace or see the activity, save. Resolves to true once it was saved or
+/// removed.
 Future<bool?> showBlockSheet(BuildContext context, BlockDraft draft) {
   final t = context.t.planning.block;
 
   return showAppSheet<bool>(
     context,
-    title: draft.isNew ? t.newTitle : draft.label,
+    // An activity's name is in the sheet already: its title says what kind of block it is.
+    title: switch (draft) {
+      BlockDraft(isActivity: true, isNew: true) => t.newActivityTitle,
+      BlockDraft(isActivity: true) => t.activityTitle,
+      BlockDraft(isNew: false) => draft.label,
+      BlockDraft(isPreparation: true) => t.newPreparationTitle,
+      _ => t.newTitle,
+    },
     builder: (sheetContext) => _BlockForm(draft: draft),
   );
 }
@@ -91,6 +112,30 @@ class _BlockFormState extends ConsumerState<_BlockForm> {
   }
 
   BlockDraft get _edited => _draft.isActivity ? _draft : _draft.copyWith(label: _label.text);
+
+  /// The preparation as saved, which its checklist and upcoming activities are read for; null
+  /// for another block, and until a new one is saved.
+  late PreparationRef? _preparation = widget.draft.isPreparation && !widget.draft.isNew
+      ? (id: widget.draft.id, start: startOf(widget.draft))
+      : null;
+
+  /// Saves the preparation as it stands — its upcoming activities start from its time, and its
+  /// items point at it —, then opens them to link.
+  Future<void> _link() async {
+    final saved = await runAction(
+      context,
+      () => ref.read(blockEditorProvider).save(_edited),
+      failure: context.t.planning.block.saveFailed,
+    );
+    if (saved == null || !mounted) return;
+
+    final preparation = preparationRefOf(saved);
+    setState(() {
+      _draft = draftOf(saved);
+      _preparation = preparation;
+    });
+    await showUpcomingSheet(context, preparation);
+  }
 
   Future<void> _save() async {
     final draft = _edited;
@@ -144,7 +189,7 @@ class _BlockFormState extends ConsumerState<_BlockForm> {
           FTextField(
             control: .managed(controller: _label),
             label: Text(block.label),
-            hint: block.labelHint,
+            hint: _draft.isPreparation ? block.preparationLabelHint : block.labelHint,
             maxLength: 200,
           )
         else
@@ -182,6 +227,19 @@ class _BlockFormState extends ConsumerState<_BlockForm> {
             ),
           ],
         ),
+        if (_draft.isPreparation) ...[
+          PreparationChecklistView(preparation: _preparation),
+          ValueListenableBuilder(
+            valueListenable: _label,
+            builder: (context, value, _) => FButton(
+              variant: .outline,
+              prefix: const Icon(FLucideIcons.link),
+              onPress: canSave(_draft.copyWith(label: value.text)) ? _link : null,
+              child: Text(t.planning.preparation.link),
+            ),
+          ),
+        ],
+        if (activityId != null && !_draft.isNew) _RunButton(blockId: _draft.id, activityId: activityId),
         Row(
           spacing: AppSpaces.spacing,
           children: [
@@ -208,13 +266,84 @@ class _BlockFormState extends ConsumerState<_BlockForm> {
                   onPress: _remove,
                   child: const Icon(FLucideIcons.trash2),
                 ),
-            ] else
+            ] else ...[
               ValueListenableBuilder(
                 valueListenable: _label,
                 builder: (context, value, _) => saveButton(enabled: canSave(_draft.copyWith(label: value.text))),
               ),
+              // A named time has no bin yet: only a preparation gets one here.
+              if (_draft.isPreparation && !_draft.isNew) ...[
+                Spacer(),
+                FButton.icon(
+                  variant: .destructive,
+                  semanticsLabel: block.remove,
+                  onPress: _remove,
+                  child: const Icon(FLucideIcons.trash2),
+                ),
+              ],
+            ],
           ],
         ),
+      ],
+    );
+  }
+}
+
+/// Opens the block's activity in the guided mode, the run it starts linked to the block: *Lancer*
+/// at first, *Reprendre à l'étape 3* while a run is started, and *Relancer* under *Activité
+/// terminée* once one is finished.
+class _RunButton extends ConsumerWidget {
+  const _RunButton({required this.blockId, required this.activityId});
+
+  final String blockId;
+  final String activityId;
+
+  Future<void> _open(BuildContext context, WidgetRef ref, BlockRuns runs) async {
+    final router = GoRouter.of(context);
+    final navigator = Navigator.of(context);
+    // Like the activity's own play button, the run opens even when its start could not be saved.
+    final step =
+        await runAction(
+          context,
+          () => ref.read(blockRunnerProvider).open(blockId: blockId, activityId: activityId, runs: runs),
+          failure: context.t.activities.run.historyRefused,
+        ) ??
+        1;
+    navigator.pop();
+    router.push(ActivitiesRoutes.run(activityId, step));
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.planning.block;
+
+    // Until its runs are read the button waits, so that it does not start a run beside one to
+    // resume; when they cannot be read, it starts one.
+    final runs = switch (ref.watch(blockRunsProvider(blockId))) {
+      AsyncData(:final value) => value,
+      AsyncError() => const BlockRuns(),
+      _ => null,
+    };
+    if (runs == null) return const SizedBox.shrink();
+
+    final (icon, label) = switch (runs.progress) {
+      BlockProgress.planned => (FLucideIcons.play, t.run),
+      BlockProgress.started => (FLucideIcons.circlePlay, t.resume(step: runs.stepToOpen)),
+      BlockProgress.finished => (FLucideIcons.rotateCcw, t.runAgain),
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: AppSpaces.sm,
+      children: [
+        if (runs.progress == BlockProgress.finished)
+          Row(
+            spacing: AppSpaces.sm,
+            children: [
+              const Icon(FLucideIcons.circleCheck),
+              Text(t.finished, style: context.labelText),
+            ],
+          ),
+        FButton(variant: .outline, prefix: Icon(icon), onPress: () => _open(context, ref, runs), child: Text(label)),
       ],
     );
   }

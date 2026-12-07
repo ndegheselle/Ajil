@@ -3,7 +3,6 @@ import 'package:ajil/features/activities/models/preparation.dart';
 import 'package:ajil/features/activities/models/step.dart';
 import 'package:ajil/ui/async/run_action.dart';
 import 'package:ajil/features/activities/state/catalogue.dart';
-import 'package:ajil/features/activities/state/preparation.dart';
 import 'package:ajil/ui/async/async_view.dart';
 import 'package:ajil/ui/content/html_text.dart';
 import 'package:ajil/ui/content/surfaces.dart';
@@ -16,9 +15,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// An activity's *Préparation* (A05): the material to gather, ticked off as it is; the set-up
-/// before the game; and the safety and tips to keep in mind. Reached from the sheet, and goes
-/// back to it.
+/// An activity's *Préparation* (A05): the material to gather — ticked off on a preparation of the
+/// planning, not here —; the set-up before the game; and the safety and tips to keep in mind.
+/// Reached from the sheet, and goes back to it.
 class PreparationPage extends ConsumerWidget {
   const PreparationPage({super.key, required this.activityId});
 
@@ -53,7 +52,7 @@ class _Preparation extends StatelessWidget {
     final preparation = preparationOf(activity);
 
     Widget body(PreparationTab tab) => switch (tab) {
-      PreparationTab.materials => _Materials(activityId: activity.id, preparation: preparation),
+      PreparationTab.materials => _Materials(preparation: preparation),
       PreparationTab.setup => _Setup(preparation: preparation),
       PreparationTab.advice => _Advice(preparation: preparation),
     };
@@ -105,14 +104,14 @@ class _TabBody extends StatelessWidget {
   );
 }
 
-class _Materials extends ConsumerWidget {
-  const _Materials({required this.activityId, required this.preparation});
+/// The material, as a list to read: it is ticked off on a preparation of the planning.
+class _Materials extends StatelessWidget {
+  const _Materials({required this.preparation});
 
-  final String activityId;
   final ActivityPreparation preparation;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final t = context.t.activities.preparation;
     if (!preparation.hasMaterials) {
       return _TabBody(
@@ -120,19 +119,11 @@ class _Materials extends ConsumerWidget {
       );
     }
 
-    final ticked = ref.watch(preparationChecklistProvider(activityId));
-    final checklist = ref.read(preparationChecklistProvider(activityId).notifier);
-
-    FTileMixin item(ActivityMaterial material) {
-      void toggle() => checklist.toggle(material.id);
-
-      return .tile(
-        prefix: FCheckbox(value: ticked.contains(material.id), onChange: (_) => toggle()),
-        title: Text(material.name),
-        subtitle: material.quantity.isEmpty ? null : Text(material.quantity),
-        onPress: toggle,
-      );
-    }
+    FTileMixin item(ActivityMaterial material) => .tile(
+      prefix: const Icon(FLucideIcons.package),
+      title: Text(material.name),
+      subtitle: material.quantity.isEmpty ? null : Text(material.quantity),
+    );
 
     return _TabBody(
       children: [

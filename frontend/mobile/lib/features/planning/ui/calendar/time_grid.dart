@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:ajil/features/planning/models/block_runs.dart';
 import 'package:ajil/features/planning/models/calendar.dart';
 import 'package:ajil/features/planning/models/event.dart';
 import 'package:ajil/features/planning/ui/calendar/day_number.dart';
@@ -124,6 +125,7 @@ class _TimeGridState extends ConsumerState<TimeGrid> {
                           Expanded(
                             child: _Columns(
                               agenda: agenda,
+                              runs: found?.runs ?? const {},
                               onSlotTap: (day, start) => startAdding(context, ref, day: day, start: start),
                             ),
                           ),
@@ -222,9 +224,10 @@ class _HourLabels extends StatelessWidget {
 /// The days' columns: their hours' lines, the time now across today, and each block at its time,
 /// side by side with those it overlaps.
 class _Columns extends StatelessWidget {
-  const _Columns({required this.agenda, required this.onSlotTap});
+  const _Columns({required this.agenda, required this.runs, required this.onSlotTap});
 
   final List<DayAgenda> agenda;
+  final Map<String, BlockRuns> runs;
 
   /// An empty hour tapped: its day, and the hour in minutes since midnight.
   final void Function(DateTime day, int start) onSlotTap;
@@ -276,7 +279,13 @@ class _Columns extends StatelessWidget {
                     left: columnWidth * index + columnWidth / slot.lanes * slot.lane,
                     width: columnWidth / slot.lanes - 2,
                     height: max(slot.minutes, defaultActivityMinutes) * _pixelsPerMinute - 2,
-                    child: _GridBlock(slot: slot, dayIndex: index, days: days, columnWidth: columnWidth),
+                    child: _GridBlock(
+                      slot: slot,
+                      dayIndex: index,
+                      days: days,
+                      columnWidth: columnWidth,
+                      progress: runs[slot.block.id]?.progress ?? BlockProgress.planned,
+                    ),
                   ),
             ],
           ),
@@ -316,9 +325,16 @@ class _GridLines extends CustomPainter {
 /// Held, it follows the finger: up and down by five minutes, across to another day; dropped, it
 /// stays where it landed while it is saved.
 class _GridBlock extends ConsumerStatefulWidget {
-  const _GridBlock({required this.slot, required this.dayIndex, required this.days, required this.columnWidth});
+  const _GridBlock({
+    required this.slot,
+    required this.dayIndex,
+    required this.days,
+    required this.columnWidth,
+    required this.progress,
+  });
 
   final TimelineSlot slot;
+  final BlockProgress progress;
   final int dayIndex;
   final List<DateTime> days;
   final double columnWidth;
@@ -390,7 +406,8 @@ class _GridBlockState extends ConsumerState<_GridBlock> {
         child: PlanningChip(
           // Moved, a short block shows where it lands rather than its label.
           label: _dragging && !tall ? blockTimes(context.t, shown) : block.label,
-          kind: block.isActivity ? ChipKind.activity : ChipKind.named,
+          kind: chipKindOf(block),
+          progress: widget.progress,
           time: tall ? blockTimes(context.t, shown) : null,
           highlighted: _dragging,
         ),

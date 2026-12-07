@@ -16,11 +16,15 @@ enum StepKind {
 /// Something the activity needs, with how much of it: the activity's link to a catalogue
 /// material. [name] is the catalogue material's, carried along so a list of them reads as one.
 class ActivityMaterial implements Identified {
-  const ActivityMaterial({required this.id, required this.name, this.quantity = ''});
+  const ActivityMaterial({required this.id, required this.name, this.quantity = '', this.materialId = ''});
 
+  /// The link's own id: a new one each time the activity is imported again.
   @override
   final String id;
   final String name;
+
+  /// The catalogue material it names, whose id survives an import. Empty when unknown.
+  final String materialId;
 
   /// Free text: "one per team" is a quantity too.
   final String quantity;

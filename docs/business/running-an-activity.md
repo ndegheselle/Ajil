@@ -12,7 +12,8 @@ phone in hand. The **quick mode** finds a game right now for the players actuall
 
 ## Guided mode
 
-Opened only from the sheet's *Mode guidé* (UF-05).
+Opened from the sheet's *Mode guidé* (UF-05), or from an activity block of the
+[planning](planning.md#a-planned-activitys-state), which the run is then linked to.
 
 - **It runs the steps of the activity, in the author's order, and nothing else.** The general
   preparation and advice stay on the sheet.
@@ -78,7 +79,8 @@ Also:
 
 - **No réalisation is saved.** Opening the guided mode and finishing it are recorded as a run
   in the [history](follow-up.md#differs-from-the-design) instead.
-- **There is no *Activité en cours* banner.** Leaving the run returns to the sheet.
+- **There is no *Activité en cours* banner.** Leaving the run returns to where it was opened: the
+  sheet, or the planning.
 - **A step's safety** shows as the activity's warning, not as a tab of the step.
 - **No leader is named per step**, since there are no events yet.
 - **A step shows its picture**, when it has one, above its tabs; *Conseils* holds the advice

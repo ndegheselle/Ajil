@@ -26,6 +26,9 @@ func Register(app core.App) {
 	registerVerifiedOnly(app)
 	registerActivityDuration(app)
 	registerPlannedBlockEndCheck(app)
+	registerPreparationItemCheck(app)
+	registerBlockActivityChange(app)
+	registerRunBlockCheck(app)
 	registerDevOTPLog(app)
 }
 

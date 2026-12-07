@@ -37,9 +37,33 @@ class HistoryApi {
     return found.items.firstOrNull;
   }
 
-  Future<HistoryEntry> create(String user, String activity, RunState state, {int step = 0}) => _history.create(
-    HistoryEntry(id: '', user: user, activityId: activity, state: state, startedAt: DateTime.now(), step: step),
-  );
+  /// The user's runs started from any of [blocks]. None for no blocks.
+  Future<List<HistoryEntry>> forBlocks(String user, Iterable<String> blocks) async {
+    final wanted = blocks.toSet().toList();
+    if (wanted.isEmpty) return const [];
+    final found = await _history.filter(
+      FilterGroup([
+        Filter('user', user, operator: FilterOperator.equals),
+        Filter('block', wanted, operator: FilterOperator.equals),
+      ]),
+      const PageRequest(page: 1, perPage: _limit, sort: '-created'),
+    );
+    return found.items;
+  }
+
+  /// [block] is the planned block the run is started from; empty for none.
+  Future<HistoryEntry> create(String user, String activity, RunState state, {int step = 0, String block = ''}) =>
+      _history.create(
+        HistoryEntry(
+          id: '',
+          user: user,
+          activityId: activity,
+          state: state,
+          startedAt: DateTime.now(),
+          step: step,
+          blockId: block,
+        ),
+      );
 
   /// [step] is 1-based.
   Future<void> reach(String id, int step) => _history.update(id, {'step': step});
