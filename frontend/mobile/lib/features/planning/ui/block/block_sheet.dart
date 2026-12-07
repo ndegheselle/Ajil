@@ -78,7 +78,10 @@ Future<bool?> showBlockSheet(BuildContext context, BlockDraft draft) {
 
   return showAppSheet<bool>(
     context,
+    // An activity's name is in the sheet already: its title says what kind of block it is.
     title: switch (draft) {
+      BlockDraft(isActivity: true, isNew: true) => t.newActivityTitle,
+      BlockDraft(isActivity: true) => t.activityTitle,
       BlockDraft(isNew: false) => draft.label,
       BlockDraft(isPreparation: true) => t.newPreparationTitle,
       _ => t.newTitle,

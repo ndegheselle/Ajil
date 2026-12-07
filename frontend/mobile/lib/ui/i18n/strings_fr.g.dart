@@ -919,6 +919,12 @@ class Translations$planning$block$fr {
 	/// fr: 'Nouveau bloc'
 	String get newTitle => 'Nouveau bloc';
 
+	/// fr: 'Nouvelle activité'
+	String get newActivityTitle => 'Nouvelle activité';
+
+	/// fr: 'Activité'
+	String get activityTitle => 'Activité';
+
 	/// fr: 'Nouvelle préparation'
 	String get newPreparationTitle => 'Nouvelle préparation';
 
@@ -1844,6 +1850,8 @@ extension on Translations {
 			'planning.picking.add' => 'Ajouter au planning',
 			'planning.picking.choose' => 'Choisir cette activité',
 			'planning.block.newTitle' => 'Nouveau bloc',
+			'planning.block.newActivityTitle' => 'Nouvelle activité',
+			'planning.block.activityTitle' => 'Activité',
 			'planning.block.newPreparationTitle' => 'Nouvelle préparation',
 			'planning.block.addTitle' => 'Ajouter au planning',
 			'planning.block.addActivity' => 'Une activité',

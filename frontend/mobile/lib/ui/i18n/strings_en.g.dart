@@ -667,6 +667,8 @@ class _Translations$planning$block$en extends Translations$planning$block$fr {
 
 	// Translations
 	@override String get newTitle => 'New block';
+	@override String get newActivityTitle => 'New activity';
+	@override String get activityTitle => 'Activity';
 	@override String get newPreparationTitle => 'New preparation';
 	@override String get addTitle => 'Add to the planning';
 	@override String get addActivity => 'An activity';
@@ -1285,6 +1287,8 @@ extension on TranslationsEn {
 			'planning.picking.add' => 'Add to the planning',
 			'planning.picking.choose' => 'Pick this activity',
 			'planning.block.newTitle' => 'New block',
+			'planning.block.newActivityTitle' => 'New activity',
+			'planning.block.activityTitle' => 'Activity',
 			'planning.block.newPreparationTitle' => 'New preparation',
 			'planning.block.addTitle' => 'Add to the planning',
 			'planning.block.addActivity' => 'An activity',

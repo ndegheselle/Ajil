@@ -32,6 +32,8 @@
     },
     "block": {
         "newTitle": "New block",
+        "newActivityTitle": "New activity",
+        "activityTitle": "Activity",
         "newPreparationTitle": "New preparation",
         "addTitle": "Add to the planning",
         "addActivity": "An activity",

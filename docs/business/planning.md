@@ -74,7 +74,9 @@ dates; events replace that, and it is not carried over.
 
 ### The edit sheet
 
-Opened to add a block, or by tapping one on the planning.
+Opened to add a block, or by tapping one on the planning. **An activity's sheet is titled
+*Activité*** (*Nouvelle activité* before it is saved), since its name is in the sheet; a named
+time or a preparation is titled by its name once saved.
 
 - **The activity's name**, or, for a named time, **its name**, to type: *Enregistrer* waits for
   it.

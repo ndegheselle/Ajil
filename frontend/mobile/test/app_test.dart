@@ -275,7 +275,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byIcon(FLucideIcons.calendarCheck));
     await tester.pumpAndSettle();
-    expect(find.text('Nouveau bloc'), findsOneWidget);
+    expect(find.text('Nouvelle activité'), findsOneWidget, reason: 'its kind as the title');
     expect(find.text('La quête du remède'), findsWidgets, reason: 'the activity picked, in the sheet');
 
     // The sheet's, above the page's.
