@@ -245,27 +245,29 @@ class _BlockFormState extends ConsumerState<_BlockForm> {
           children: [
             if (activityId != null) ...[
               saveButton(enabled: true),
-              Spacer(),
-              FButton.icon(
-                variant: .outline,
-                semanticsLabel: block.change,
-                onPress: _changeActivity,
-                child: const Icon(FLucideIcons.pen),
-              ),
-              FButton.icon(
-                variant: .outline,
-                semanticsLabel: block.open,
-                onPress: () => _openActivity(activityId),
-                child: const Icon(FLucideIcons.eye),
-              ),
-              Spacer(),
-              if (!_draft.isNew)
+              // A new block's activity was just picked: nothing to change or see yet.
+              if (!_draft.isNew) ...[
+                Spacer(),
+                FButton.icon(
+                  variant: .outline,
+                  semanticsLabel: block.change,
+                  onPress: _changeActivity,
+                  child: const Icon(FLucideIcons.pen),
+                ),
+                FButton.icon(
+                  variant: .outline,
+                  semanticsLabel: block.open,
+                  onPress: () => _openActivity(activityId),
+                  child: const Icon(FLucideIcons.eye),
+                ),
+                Spacer(),
                 FButton.icon(
                   variant: .destructive,
                   semanticsLabel: block.remove,
                   onPress: _remove,
                   child: const Icon(FLucideIcons.trash2),
                 ),
+              ],
             ] else ...[
               ValueListenableBuilder(
                 valueListenable: _label,

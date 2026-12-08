@@ -901,9 +901,6 @@ class Translations$planning$picking$fr {
 	/// fr: 'Choisissez une activité'
 	String get title => 'Choisissez une activité';
 
-	/// fr: 'Ajouter au planning'
-	String get add => 'Ajouter au planning';
-
 	/// fr: 'Choisir cette activité'
 	String get choose => 'Choisir cette activité';
 }
@@ -975,9 +972,6 @@ class Translations$planning$block$fr {
 
 	/// fr: 'Retirer'
 	String get remove => 'Retirer';
-
-	/// fr: 'Ajouté au planning'
-	String get saved => 'Ajouté au planning';
 
 	/// fr: 'Le bloc n'a pas pu être enregistré.'
 	String get saveFailed => 'Le bloc n\'a pas pu être enregistré.';
@@ -1847,7 +1841,6 @@ extension on Translations {
 			'planning.emptyMonth' => 'Rien de prévu.',
 			'planning.more' => ({required Object n}) => '+${n}',
 			'planning.picking.title' => 'Choisissez une activité',
-			'planning.picking.add' => 'Ajouter au planning',
 			'planning.picking.choose' => 'Choisir cette activité',
 			'planning.block.newTitle' => 'Nouveau bloc',
 			'planning.block.newActivityTitle' => 'Nouvelle activité',
@@ -1869,7 +1862,6 @@ extension on Translations {
 			'planning.block.start' => 'Début',
 			'planning.block.length' => 'Durée',
 			'planning.block.remove' => 'Retirer',
-			'planning.block.saved' => 'Ajouté au planning',
 			'planning.block.saveFailed' => 'Le bloc n\'a pas pu être enregistré.',
 			'planning.block.moveFailed' => 'Le bloc n\'a pas pu être déplacé.',
 			'planning.block.removeFailed' => 'Le bloc n\'a pas pu être retiré.',

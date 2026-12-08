@@ -273,7 +273,7 @@ void main() {
 
     await tester.tap(find.text('La quête du remède'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(FLucideIcons.calendarCheck));
+    await tester.tap(find.bySemanticsLabel('Choisir cette activité'));
     await tester.pumpAndSettle();
     expect(find.text('Nouvelle activité'), findsOneWidget, reason: 'its kind as the title');
     expect(find.text('La quête du remède'), findsWidgets, reason: 'the activity picked, in the sheet');

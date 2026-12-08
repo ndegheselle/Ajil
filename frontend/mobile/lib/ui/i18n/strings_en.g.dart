@@ -655,7 +655,6 @@ class _Translations$planning$picking$en extends Translations$planning$picking$fr
 
 	// Translations
 	@override String get title => 'Pick an activity';
-	@override String get add => 'Add to the planning';
 	@override String get choose => 'Pick this activity';
 }
 
@@ -686,7 +685,6 @@ class _Translations$planning$block$en extends Translations$planning$block$fr {
 	@override String get start => 'Start';
 	@override String get length => 'Length';
 	@override String get remove => 'Remove';
-	@override String get saved => 'Added to the planning';
 	@override String get saveFailed => 'The block could not be saved.';
 	@override String get moveFailed => 'The block could not be moved.';
 	@override String get removeFailed => 'The block could not be removed.';
@@ -1284,7 +1282,6 @@ extension on TranslationsEn {
 			'planning.emptyMonth' => 'Nothing planned.',
 			'planning.more' => ({required Object n}) => '+${n}',
 			'planning.picking.title' => 'Pick an activity',
-			'planning.picking.add' => 'Add to the planning',
 			'planning.picking.choose' => 'Pick this activity',
 			'planning.block.newTitle' => 'New block',
 			'planning.block.newActivityTitle' => 'New activity',
@@ -1306,7 +1303,6 @@ extension on TranslationsEn {
 			'planning.block.start' => 'Start',
 			'planning.block.length' => 'Length',
 			'planning.block.remove' => 'Remove',
-			'planning.block.saved' => 'Added to the planning',
 			'planning.block.saveFailed' => 'The block could not be saved.',
 			'planning.block.moveFailed' => 'The block could not be moved.',
 			'planning.block.removeFailed' => 'The block could not be removed.',

@@ -63,14 +63,12 @@ dates; events replace that, and it is not carried over.
   at that hour.
 - Both ask what to add:
   - *Une activité* opens the catalogue, ending with a bar: *Choisissez une activité*, where the
-    block goes, and *Annuler*, back to the planning. **One activity is picked**: on its sheet,
-    the planning button opens the edit sheet with it. Once saved, the planning shows its day.
+    block goes, and a cancel button (✕), back to the planning. **One activity is picked**: on
+    its sheet, the same bar sits above the actions, its cancel button replaced by a pick button
+    (✓) that opens the edit sheet with it. Once saved, the planning shows its day.
   - *Un temps* opens the edit sheet at once, with a name to type.
   - *Une préparation* opens it too: a name to type — *Courses*, *Rassembler le matériel* —, then
     what it [prepares](#a-preparation).
-- ***Ajouter au planning*** on an [activity's sheet](activity-sheet.md#the-sheet-a03), outside
-  picking, opens the edit sheet on the planning's day at 9h; once saved, the sheet stays, with
-  *Ajouté au planning*.
 
 ### The edit sheet
 

@@ -25,8 +25,8 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 /// An activity's sheet (A03): what it is, what it takes, how it runs. Full screen, its actions
-/// at the bottom; *Mode guidé* is the only way into a run. *Ajouter au planning* is always there;
-/// while an activity is picked for the planning, the picking bar follows.
+/// at the bottom; *Mode guidé* is the only way into a run. While an activity is picked for the
+/// planning, the picking bar sits above them, with the button that picks this one.
 class ActivityPage extends ConsumerWidget {
   const ActivityPage({super.key, required this.activityId});
 
@@ -131,9 +131,10 @@ class _ActivitySheet extends ConsumerWidget {
               children: [
                 for (final (index, step) in activity.steps.indexed)
                   .tile(
+                    style: .delta(),
                     prefix: Text(
                       (index + 1).toString().padLeft(2, '0'),
-                      style: context.titleText.copyWith(fontWeight: FontWeight.w300),
+                      style: context.titleText.copyWith(height: 1, fontWeight: FontWeight.w300),
                     ),
                     title: Text(step.title.isEmpty ? t.activities.stepKind[step.kind.name]! : step.title),
                     details: step.duration > 0 ? Text(t.activities.minutes(minutes: step.duration)) : null,
@@ -148,22 +149,13 @@ class _ActivitySheet extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          PickingFooter(activity: activity),
           BottomActionBar(
             children: [
               Row(
                 mainAxisSize: .min,
                 spacing: AppSpaces.sm,
                 children: [
-                  AddToPlanningButton(activity: activity),
-                  FTooltip(
-                    tipBuilder: (context, _) => Text(t.activities.actions.share),
-                    child: FButton.icon(
-                      variant: .outline,
-                      // A10, the share sheet, is not built yet.
-                      onPress: () => runAction<void>(context, () => throw UnimplementedError('A10')),
-                      child: const Icon(FLucideIcons.share2),
-                    ),
-                  ),
                   FTooltip(
                     tipBuilder: (context, _) => Text(saved ? t.activities.actions.saved : t.ui.actions.save),
                     child: FavoriteButton(activity: activity),
@@ -188,7 +180,6 @@ class _ActivitySheet extends ConsumerWidget {
               ),
             ],
           ),
-          const PickingFooter(),
         ],
       ),
     );

@@ -27,7 +27,6 @@
     "more": "+{n}",
     "picking": {
         "title": "Choisissez une activité",
-        "add": "Ajouter au planning",
         "choose": "Choisir cette activité"
     },
     "block": {
@@ -51,7 +50,6 @@
         "start": "Début",
         "length": "Durée",
         "remove": "Retirer",
-        "saved": "Ajouté au planning",
         "saveFailed": "Le bloc n'a pas pu être enregistré.",
         "moveFailed": "Le bloc n'a pas pu être déplacé.",
         "removeFailed": "Le bloc n'a pas pu être retiré.",

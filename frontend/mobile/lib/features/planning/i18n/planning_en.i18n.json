@@ -27,7 +27,6 @@
     "more": "+{n}",
     "picking": {
         "title": "Pick an activity",
-        "add": "Add to the planning",
         "choose": "Pick this activity"
     },
     "block": {
@@ -51,7 +50,6 @@
         "start": "Start",
         "length": "Length",
         "remove": "Remove",
-        "saved": "Added to the planning",
         "saveFailed": "The block could not be saved.",
         "moveFailed": "The block could not be moved.",
         "removeFailed": "The block could not be removed.",

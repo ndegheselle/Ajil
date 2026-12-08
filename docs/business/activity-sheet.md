@@ -30,14 +30,16 @@ Then three sections, each opening a page:
 When the activity has safety instructions, a warning shows with their count, and opens them in
 full.
 
-At the bottom, *Ajouter au planning* — [add it to the planning](planning.md#adding-a-block) — then
-four actions:
+At the bottom, four actions:
 
 - *Partager* — [share, export or print](sharing.md);
 - *Enregistrer* — the [favourite](catalogue.md#favourites);
 - *Modifier* — [edit it](activity-authoring.md). On a sheet the user does not own, this makes
   their own copy;
 - *Mode guidé* — [run it](running-an-activity.md). The only way into a run.
+
+While an activity is [picked for the planning](planning.md#adding-a-block), the picking bar sits
+above them, with a button that picks this activity.
 
 There is no *Dupliquer*: adapting an activity goes through *Créer*.
 

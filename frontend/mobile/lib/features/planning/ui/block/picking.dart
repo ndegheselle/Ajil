@@ -2,11 +2,9 @@ import 'package:ajil/features/activities/models/activity.dart';
 import 'package:ajil/features/planning/models/scheduled_block.dart';
 import 'package:ajil/features/planning/routes.dart';
 import 'package:ajil/features/planning/state/block_editor.dart';
-import 'package:ajil/features/planning/state/planning.dart';
 import 'package:ajil/features/planning/ui/block/block_sheet.dart';
 import 'package:ajil/features/planning/ui/planning_text.dart';
 import 'package:ajil/ui/i18n/strings.g.dart';
-import 'package:ajil/ui/overlays/toast.dart';
 import 'package:ajil/ui/shell/page.dart';
 import 'package:ajil/ui/theme/text.dart';
 import 'package:ajil/ui/theme/tokens.dart';
@@ -16,16 +14,20 @@ import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
 /// The bar the catalogue and the activity sheets end with while an activity is picked for the
-/// planning: *Choisissez une activité*, where it goes, and *Annuler*, which goes back to the
-/// planning. Draws nothing otherwise.
+/// planning: *Choisissez une activité*, where it goes, and one icon button. On the catalogue it
+/// cancels, back to the planning; on an [activity]'s sheet it picks that activity. Draws nothing
+/// outside picking.
 class PickingFooter extends ConsumerWidget {
-  const PickingFooter({super.key});
+  const PickingFooter({super.key, this.activity});
+
+  final ActivityData? activity;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
     final draft = ref.watch(pickingProvider);
     if (draft == null) return const SizedBox.shrink();
+    final activity = this.activity;
 
     return BottomActionBar(
       children: [
@@ -41,35 +43,38 @@ class PickingFooter extends ConsumerWidget {
                 ],
               ),
             ),
-            FButton(
-              variant: .outline,
-              size: .sm,
-              mainAxisSize: .min,
-              onPress: () {
-                ref.read(pickingProvider.notifier).cancel();
-                context.go(PlanningRoutes.tab);
-              },
-              child: Text(t.ui.actions.cancel),
-            ),
+            if (activity == null)
+              FTooltip(
+                tipBuilder: (context, _) => Text(t.ui.actions.cancel),
+                child: FButton.icon(
+                  variant: .outline,
+                  semanticsLabel: t.ui.actions.cancel,
+                  onPress: () {
+                    ref.read(pickingProvider.notifier).cancel();
+                    context.go(PlanningRoutes.tab);
+                  },
+                  child: const Icon(FLucideIcons.x),
+                ),
+              )
+            else
+              FTooltip(
+                tipBuilder: (context, _) => Text(t.planning.picking.choose),
+                child: FButton.icon(
+                  variant: .primary,
+                  semanticsLabel: t.planning.picking.choose,
+                  onPress: () => _pick(context, draft, activity),
+                  child: const Icon(FLucideIcons.check),
+                ),
+              ),
           ],
         ),
       ],
     );
   }
-}
 
-/// *Ajouter au planning*, on an activity's sheet: opens the edit sheet with the activity — at the
-/// slot being filled while picking, which then goes back to the planning; otherwise on the
-/// planning's day at 9h, and stays on the sheet.
-class AddToPlanningButton extends ConsumerWidget {
-  const AddToPlanningButton({super.key, required this.activity});
-
-  final ActivityData activity;
-
-  Future<void> _add(BuildContext context, WidgetRef ref) async {
-    final t = context.t.planning;
-    final picking = ref.read(pickingProvider);
-    final slot = picking ?? BlockDraft(day: ref.read(calendarProvider).day, start: defaultStartMinutes);
+  /// Opens the edit sheet with [activity] at the slot being filled; once saved, back to the
+  /// planning.
+  Future<void> _pick(BuildContext context, BlockDraft slot, ActivityData activity) async {
     final draft = withActivity(
       slot,
       activityId: activity.id,
@@ -78,27 +83,6 @@ class AddToPlanningButton extends ConsumerWidget {
     );
 
     final saved = await showBlockSheet(context, draft);
-    if (saved != true || !context.mounted) return;
-    if (picking != null) {
-      context.go(PlanningRoutes.tab);
-      return;
-    }
-    showAppToast(context, title: t.block.saved, icon: FLucideIcons.calendarCheck);
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.t.planning.picking;
-    final picking = ref.watch(pickingProvider) != null;
-
-    return FTooltip(
-      tipBuilder: (context, _) => Text(picking ? t.choose : t.add),
-      child: FButton.icon(
-        variant: picking ? .primary : .secondary,
-        semanticsLabel: picking ? t.choose : t.add,
-        onPress: () => _add(context, ref),
-        child: Icon(picking ? FLucideIcons.calendarCheck : FLucideIcons.calendarPlus),
-      ),
-    );
+    if (saved == true && context.mounted) context.go(PlanningRoutes.tab);
   }
 }
