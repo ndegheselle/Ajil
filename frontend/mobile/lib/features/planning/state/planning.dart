@@ -12,7 +12,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Today, at midnight. A provider so a spec can say which day it is.
 final todayProvider = Provider<DateTime>((ref) => dayOf(DateTime.now()));
 
-/// The planning's view. It opens on today's week; another mode keeps the day chosen.
+/// The planning's view. It opens on today's week; another mode keeps the day chosen. The calendar
+/// says which days it has on screen: see [showing].
 class CalendarNotifier extends Notifier<CalendarView> {
   @override
   CalendarView build() => CalendarView(mode: CalendarMode.week, day: ref.read(todayProvider));
@@ -20,6 +21,9 @@ class CalendarNotifier extends Notifier<CalendarView> {
   void select(DateTime day) => state = state.copyWith(day: dayOf(day));
 
   void show(CalendarMode mode) => state = state.copyWith(mode: mode);
+
+  /// The calendar shows [period]: swiped to, or laid out for the mode.
+  void shows(Period period) => state = showing(state, period);
 
   /// Shows [count] days at once, kept between [minDayCount] and [maxDayCount].
   void showDays(int count) =>

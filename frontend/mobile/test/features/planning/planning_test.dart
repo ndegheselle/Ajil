@@ -150,17 +150,42 @@ void main() {
       expect(record['end'], backendDate(DateTime(2026, 11, 20, 17, 15)));
     });
 
-    test('that could not be saved leaves the user picking', () async {
-      final container = await signedInContainer(crud: _FailingCrudFactory());
-      final slot = BlockDraft(day: DateTime(2026, 12, 5), start: 10 * 60);
-      container.read(pickingProvider.notifier).start(slot);
+    test('picked in the catalogue goes back to its page with it, as the page was left, unsaved', () async {
+      final crud = FakeCrudFactory();
+      final container = await signedInContainer(crud: crud);
+      final left = BlockDraft(day: DateTime(2026, 12, 5), start: 10 * 60, kind: BlockKind.activity);
+      container.read(pickingProvider.notifier).start(left);
 
-      await expectLater(
-        container.read(blockEditorProvider).save(withActivity(slot, activityId: 'a1', name: 'Un', playMinutes: 0)),
-        throwsStateError,
+      container.read(pickingProvider.notifier).pick(activityId: 'a1', name: 'Relais', playMinutes: 45);
+
+      final open = container.read(openBlockProvider)!;
+      expect(
+        (open.activityId, open.label, open.day, open.start, open.minutes),
+        ('a1', 'Relais', DateTime(2026, 12, 5), 10 * 60, 45),
       );
+      expect(container.read(pickingProvider), isNull, reason: 'picking done');
+      expect(crud.records['planned_blocks'] ?? const [], isEmpty, reason: 'saved from its page only');
+    });
 
-      expect(container.read(pickingProvider), same(slot));
+    test('left for the catalogue and not picked opens again as it was left', () async {
+      final container = await signedInContainer();
+      final left = BlockDraft(day: DateTime(2026, 12, 5), start: 10 * 60, kind: BlockKind.activity);
+      container.read(pickingProvider.notifier).start(left);
+
+      container.read(pickingProvider.notifier).cancel();
+
+      expect(container.read(openBlockProvider), same(left));
+    });
+
+    test('that could not be saved changes nothing', () async {
+      final container = await signedInContainer(crud: _FailingCrudFactory());
+      final draft = BlockDraft(day: DateTime(2026, 12, 5), start: 10 * 60, activityId: 'a1', kind: BlockKind.activity);
+      final before = container.read(calendarProvider).day;
+
+      await expectLater(container.read(blockEditorProvider).save(draft), throwsStateError);
+
+      expect(container.read(calendarProvider).day, before);
+      expect(container.read(justAddedProvider), isNull);
     });
   });
 }

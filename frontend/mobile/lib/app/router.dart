@@ -54,7 +54,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state, shell) => AppShell(shell: shell),
         branches: [
           StatefulShellBranch(routes: [catalogueTab]),
-          StatefulShellBranch(routes: [planningTab]),
+          StatefulShellBranch(routes: [planningTab(_rootNavigatorKey)]),
           StatefulShellBranch(routes: [createTab]),
           StatefulShellBranch(routes: [followUpTab]),
           StatefulShellBranch(routes: [pedagogyTab(_rootNavigatorKey)]),

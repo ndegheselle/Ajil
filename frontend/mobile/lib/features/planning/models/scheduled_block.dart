@@ -101,7 +101,7 @@ ScheduledBlock movedTo(ScheduledBlock block, DateTime day, int start) {
   );
 }
 
-/// A block being added or changed, as the edit sheet holds it.
+/// A block being added or changed, as its page holds it.
 class BlockDraft {
   const BlockDraft({
     required this.day,
@@ -167,8 +167,10 @@ BlockDraft withActivity(
   minutes: lengthOf(playMinutes),
 );
 
-/// Whether [draft] can be saved: an activity, or a time or a preparation with a name.
-bool canSave(BlockDraft draft) => draft.isActivity || draft.label.trim().isNotEmpty;
+/// Whether [draft] can be saved: an activity block once its activity is picked, a time or a
+/// preparation once it has a name.
+bool canSave(BlockDraft draft) =>
+    draft.kind == BlockKind.activity ? draft.isActivity : draft.isActivity || draft.label.trim().isNotEmpty;
 
 /// When [draft] starts once saved: kept inside its day.
 DateTime startOf(BlockDraft draft) => _at(draft.day, clampStart(draft.start, draft.minutes));

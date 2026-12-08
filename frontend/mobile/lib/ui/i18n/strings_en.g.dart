@@ -676,6 +676,7 @@ class _Translations$planning$block$en extends Translations$planning$block$fr {
 	@override String get addNamedHint => 'Meal, snack, transition… to name';
 	@override String get addPreparation => 'A preparation';
 	@override String get addPreparationHint => 'Buy, gather, print… the material of the activities ahead';
+	@override String get chooseActivity => 'Choose an activity';
 	@override String get label => 'Name';
 	@override String get labelHint => 'Meal, snack, transition…';
 	@override String get preparationLabelHint => 'Shopping, gather the material, print…';
@@ -1294,6 +1295,7 @@ extension on TranslationsEn {
 			'planning.block.addNamedHint' => 'Meal, snack, transition… to name',
 			'planning.block.addPreparation' => 'A preparation',
 			'planning.block.addPreparationHint' => 'Buy, gather, print… the material of the activities ahead',
+			'planning.block.chooseActivity' => 'Choose an activity',
 			'planning.block.label' => 'Name',
 			'planning.block.labelHint' => 'Meal, snack, transition…',
 			'planning.block.preparationLabelHint' => 'Shopping, gather the material, print…',

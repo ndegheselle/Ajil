@@ -1,11 +1,16 @@
+import 'package:ajil/features/planning/ui/block/block_page.dart';
 import 'package:ajil/features/planning/ui/planning_page.dart';
 import 'package:ajil/ui/i18n/strings.g.dart';
 import 'package:ajil/ui/shell/coming_soon_page.dart';
 import 'package:ajil/ui/shell/pages.dart';
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 abstract final class PlanningRoutes {
   static const tab = '/planning';
+
+  /// The block open on its page: see `openBlockProvider`.
+  static const block = '/planning/block';
   static const create = '/events/new';
   static String event(String id) => '/events/$id';
   static String edit(String id) => '/events/$id/edit';
@@ -13,10 +18,19 @@ abstract final class PlanningRoutes {
   static String coordination(String id) => '/events/$id/coordination';
 }
 
-/// The dock tab's root: the calendar (B01).
-final planningTab = GoRoute(
+/// The dock tab's root: the calendar (B01). A block's page hangs under it, over the dock, so
+/// that going to it from the catalogue lands on it with the calendar behind. [root] is the app's
+/// navigator.
+GoRoute planningTab(GlobalKey<NavigatorState> root) => GoRoute(
   path: PlanningRoutes.tab,
   pageBuilder: (context, state) => tabPage(state, const PlanningPage()),
+  routes: [
+    GoRoute(
+      path: 'block',
+      parentNavigatorKey: root,
+      pageBuilder: (context, state) => fullScreenPage(state, const BlockPage()),
+    ),
+  ],
 );
 
 final planningRoutes = <GoRoute>[

@@ -21,7 +21,7 @@ to `planned_blocks`). It is set once, when the run is created, and the run is ot
 as one started from the sheet.
 
 **A planned activity's state is read from its runs, never stored.** *Terminée* when one of them
-is finished; *En cours* when the latest is still started, which the block's sheet resumes at its
+is finished; *En cours* when the latest is still started, which the block's page resumes at its
 step; *Prévue* with none. Finished wins: starting an activity again does not undo that it was
 done. The planning reads the runs of the activity blocks of the period it shows, alongside the
 blocks.

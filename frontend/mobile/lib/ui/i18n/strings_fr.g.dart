@@ -946,6 +946,9 @@ class Translations$planning$block$fr {
 	/// fr: 'Acheter, rassembler, imprimer… le matériel des activités à venir'
 	String get addPreparationHint => 'Acheter, rassembler, imprimer… le matériel des activités à venir';
 
+	/// fr: 'Choisir une activité'
+	String get chooseActivity => 'Choisir une activité';
+
 	/// fr: 'Nom'
 	String get label => 'Nom';
 
@@ -1853,6 +1856,7 @@ extension on Translations {
 			'planning.block.addNamedHint' => 'Repas, goûter, transition… à nommer',
 			'planning.block.addPreparation' => 'Une préparation',
 			'planning.block.addPreparationHint' => 'Acheter, rassembler, imprimer… le matériel des activités à venir',
+			'planning.block.chooseActivity' => 'Choisir une activité',
 			'planning.block.label' => 'Nom',
 			'planning.block.labelHint' => 'Repas, goûter, transition…',
 			'planning.block.preparationLabelHint' => 'Courses, rassembler le matériel, imprimer…',

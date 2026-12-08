@@ -14,7 +14,7 @@ dates; events replace that, and it is not carried over.
 | B07 | An event | Not built |
 | B08 | *Modifier l'événement* | Not built |
 | B09, B10, B11 | Adding a block: an activity, or a temps de vie and its setup | Built on the planning, simplified: a named time, no setup; and a [preparation](#a-preparation) |
-| B12, B13 | A block's time, and an overlap | Its time built in the edit sheet; no overlap check |
+| B12, B13 | A block's time, and an overlap | Its time built on the block's page; no overlap check |
 | B14 | *Coordination* across units | Not built |
 | B16 | *Dupliquer l'événement* | Not built |
 | B17, B18 | Saving an event as a day template, editing a template | Not built |
@@ -26,31 +26,32 @@ dates; events replace that, and it is not carried over.
 - **The header** reads the month shown — *Décembre*, or *Novembre – décembre* for days across
   two months —, with the year when it is not this one. Tapping it opens a calendar: a day tapped
   is chosen. Beside it, **a menu** picks the view. Then the shell's actions.
+- **The calendar is [kalender](https://pub.dev/packages/kalender)'s**, in the app's colours
+  ([ADR 0029](../adr/0029-the-planning-calendar-is-kalender.md)).
 - **Five views**, in the menu:
-  - *Planning*: what is coming from the day chosen, month after month for as long as the user
-    scrolls. Each month under its name; in it, each day holding something, with its events then
-    its blocks and their times. A month with nothing says *Rien de prévu.*
-  - *Jour*: **a line of days** at the top, the day chosen highlighted, then the day's hours, 0h to
-    24h, down the left, and its column beside them. A day tapped in the line is shown; the line
-    follows a swipe.
-  - *N jours*: as many columns, from the day chosen. **Between 2 and 7**, set by − and + in the
-    menu; 3 unless changed.
+  - *Planning*: what is planned, month by month: each day holding something, with its events then
+    its blocks and their times. A swipe shows the next month. Today with nothing says *Rien de
+    prévu.*
+  - *Jour*: the day, headed by its name, then its hours, 0h to 24h, down the left, and its column
+    beside them.
+  - *N jours*: as many columns. **Between 2 and 7**, set by − and + in the menu; 3 unless changed.
   - *Semaine*: seven columns, Monday to Sunday.
-  - *Mois*: the month's weeks, Monday to Sunday, the days of the months around greyed. Each day
-    lists its events, then its blocks, as many as fit, then *+2*. Tapping a day shows it alone.
+  - *Mois*: the month's weeks, Monday to Sunday, with the days of the months around. Each day
+    lists its events, then its blocks, as many as fit, then *+2*, which lists them all. Tapping a
+    day shows it alone.
 - **The planning opens on today's week.** Another view keeps the day chosen.
 - **A swipe** shows the next period — a day, as many days as shown, a week, a month — or the one
-  before, and chooses its day. A month swiped lands on its first day. *Planning* does not swipe.
-- **The hours open on 8h**, and stay where they were scrolled from one period to the next.
-  Today's column has a line at the time now.
-- **A column's head** is its day — *sam.* over *21*, today's circled; in *Jour*, the line says it
-  instead — and its events, two at most then *+1*. Tapping the day shows it alone; tapping an event opens it.
+  before. The day chosen stays while it is on screen; otherwise the first day shown is chosen — a
+  month's first day for a month.
+- **The hours open on 8h.** Today's column has a line at the time now.
+- **A column's head** is its day — *sam.* over *21*, today's circled — then its events, above the
+  hours, each across the days it takes part of. Tapping the day shows it alone; tapping an event
+  opens it.
 - **A block shows at its time**, as tall as it lasts, half an hour at least so its label stays
   readable; its time under its label when there is room. An activity is filled in the primary
   colour; a named time is drawn on the secondary one, with a clock, and a preparation too, with a
-  checklist. **Overlapping blocks are drawn
-  side by side**; nothing prevents an overlap. A block belongs to the day it starts; one running
-  past midnight is cut there.
+  checklist. **Overlapping blocks share the column**; nothing prevents an overlap. A block
+  belongs to the day it starts.
 - **A block keeps the label and the length it was saved with**, even if the activity is renamed
   or its steps change afterwards. **Deleting the activity keeps the block**, as a named time.
 - **An event is on every day it takes part of.** One ending at midnight ends the day before. In
@@ -61,23 +62,28 @@ dates; events replace that, and it is not carried over.
 
 - ***+*** adds on the day chosen, at 9h. **Tapping an empty hour** of a column adds on that day,
   at that hour.
-- Both ask what to add:
-  - *Une activité* opens the catalogue, ending with a bar: *Choisissez une activité*, where the
-    block goes, and a cancel button (✕), back to the planning. **One activity is picked**: on
-    its sheet, the same bar sits above the actions, its cancel button replaced by a pick button
-    (✓) that opens the edit sheet with it. Once saved, the planning shows its day.
-  - *Un temps* opens the edit sheet at once, with a name to type.
-  - *Une préparation* opens it too: a name to type — *Courses*, *Rassembler le matériel* —, then
-    what it [prepares](#a-preparation).
+- Both ask what to add — *Une activité*, *Un temps* or *Une préparation* —, then open **the new
+  block's page**.
+  - *Une activité*: the page has *Choisir une activité*, and *Enregistrer* waits for one. It opens
+    the catalogue, ending with a bar: *Choisissez une activité*, where the block goes, and a
+    cancel button (✕), back to the page as it was left. **One activity is picked**: on its sheet,
+    the same bar sits above the actions, its cancel button replaced by a pick button (✓). **Back on
+    the block's page**, it shows the activity's name, the day and the time; the user saves it
+    there.
+  - *Un temps*: a name to type.
+  - *Une préparation*: a name to type — *Courses*, *Rassembler le matériel* —, then what it
+    [prepares](#a-preparation).
 
-### The edit sheet
+### A block's page
 
-Opened to add a block, or by tapping one on the planning. **An activity's sheet is titled
-*Activité*** (*Nouvelle activité* before it is saved), since its name is in the sheet; a named
-time or a preparation is titled by its name once saved.
+Opened to add a block, or by tapping one on the planning: **full screen, over the dock, a cross
+(✕) at the top left** to leave it without saving, and ***Enregistrer* at the top right**. **An
+activity's page is titled *Activité*** (*Nouvelle activité* before it is saved), since its name is
+on the page; a named time or a preparation is titled by its name once saved.
 
-- **The activity's name**, or, for a named time, **its name**, to type: *Enregistrer* waits for
-  it.
+- **The activity's name**, with *Changer d'activité*, back to the catalogue to pick another, at
+  the same place, and *Voir l'activité*. Or, for a named time, **its name**, to type:
+  *Enregistrer* waits for it.
 - **The date**, on a calendar; **the start**, behind a clock, and **the length**, behind an
   hourglass, on wheels of hours and five minutes. Neither has a label.
 - **An activity takes its name and lasts its play time** (the steps after the preparation), as
@@ -85,13 +91,11 @@ time or a preparation is titled by its name once saved.
   A length lands on five minutes, five at least.
 - **Everything stays within the day.** A block that would run past midnight ends at midnight
   instead.
-- *Enregistrer* saves it and shows its day; **the hours scroll to a block just added**. If saving
-  fails, nothing changes, and the user is still picking.
-- **A saved activity opens in the guided mode** from a button above the actions: see
+- *Enregistrer* saves it, closes the page and shows its day; **the calendar goes to a block just
+  added**. If saving fails, nothing changes, and the page stays.
+- **A saved activity opens in the guided mode** from a button on the page: see
   [below](#a-planned-activitys-state).
-- **The actions**, icons only, at the bottom right: the bin removes a saved block; for an
-  activity, the pen goes back to the catalogue to pick another, at the same place, and the eye
-  opens it; then *Enregistrer*.
+- **The bin**, *Retirer*, at the bottom, removes a saved activity or preparation.
 
 ### A planned activity's state
 
@@ -99,9 +103,9 @@ time or a preparation is titled by its name once saved.
 started from it** ([ADR 0028](../adr/0028-a-planned-activity-is-done-when-a-run-from-it-is.md)):
 nothing is stored on the block.
 
-- **Its sheet opens it in the guided mode**: *Lancer le mode guidé* starts a run linked to the
+- **Its page opens it in the guided mode**: *Lancer le mode guidé* starts a run linked to the
   block, at the first step. While the latest run is started, *Reprendre à l'étape 3* resumes that
-  run where it was left. Once one is finished, the sheet says *Activité terminée* and *Relancer le
+  run where it was left. Once one is finished, the page says *Activité terminée* and *Relancer le
   mode guidé* starts a new run. As from the activity's sheet, failing to record the run says so
   and opens the guided mode anyway.
 - **On the planning**, a started activity shows a play sign before its name, and a finished one a
@@ -117,7 +121,7 @@ nothing is stored on the block.
 A block to buy, gather or print the material of activities planned after it. **Its name says
 which**: there is no kind of preparation to choose.
 
-- **Its edit sheet** has, under its time, *À préparer* and how much of it is done — *4 / 9* —, then
+- **Its page** has, under its time, *À préparer* and how much of it is done — *4 / 9* —, then
   its items by activity block, in the order the blocks start: each under its day, time and name —
   *Samedi 12 décembre, 14h · La quête du remède* —, its own material, then each workshop's, under
   *Atelier · Le laboratoire*. Each item reads its name and its quantity. **Ticking one saves it**;
@@ -148,8 +152,9 @@ which**: there is no kind of preparation to choose.
 ### Moving a block
 
 **Holding a block** moves it: in a day's columns, up and down by five minutes and across to
-another day; in *Mois*, onto another day, at the same time. **It keeps its length**, and stays
-within the day it lands on. It is saved as soon as it is dropped; if saving fails, it goes back.
+another day; in *Mois*, onto another day. **It keeps its length**, and stays within the day it
+lands on. It is saved as soon as it is dropped; if saving fails, it goes back. A block is not
+resized on the calendar: its length is set on its page.
 
 ### Differs from the design
 
@@ -260,8 +265,9 @@ event.** *Préparation de l'équipe* assigns tasks per group.
 ## Not finished
 
 - An event (B07) and creating one (B06) open on *Bientôt disponible*; nothing links to B06.
+- A block's page opened with no block in memory — a link from outside, or after a restart — says
+  an error occurred.
 - The view chosen and the number of days are not kept when the app restarts.
-- *Planning* lists from the day chosen onwards: nothing before it.
 - *Événements* (B02) and *Journées types* (B03) were removed with the simple planning page, and
   are to be rebuilt.
 - An event's status is set only from the dashboard: nothing in the app changes it yet.

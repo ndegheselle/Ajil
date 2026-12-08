@@ -8,6 +8,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:kalender/kalender.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/container.dart';
@@ -17,6 +19,7 @@ import 'support/fake_crud.dart';
 /// screens as a user would meet them.
 Future<void> pumpApp(WidgetTester tester, {Payload? user, Map<String, List<Payload>> seeds = const {}}) async {
   SharedPreferences.setMockInitialValues({});
+  await initializeDateFormatting();
   final preferences = await SharedPreferences.getInstance();
   LocaleSettings.setLocale(AppLocale.fr);
 
@@ -221,17 +224,12 @@ void main() {
     await tester.tap(find.text('Jour'));
     await tester.pumpAndSettle();
     expect(find.text('Sortie SG'), findsOneWidget, reason: 'today alone');
-    final tomorrow = DateTime(today.year, today.month, today.day + 1);
-    // The line builds days of other months, off screen, with the same numbers.
-    await tester.tap(
-      find.descendant(of: find.byType(FLineCalendar), matching: find.text('${tomorrow.day}')).hitTestable(),
-    );
+    await tester.fling(find.byType(KalenderView), const Offset(-400, 0), 1000);
     await tester.pumpAndSettle();
-    expect(find.text('Sortie SG'), findsNothing, reason: 'the day tapped in the line is shown');
-    await tester.tap(
-      find.descendant(of: find.byType(FLineCalendar), matching: find.text('${today.day}')).hitTestable(),
-    );
+    expect(find.text('Sortie SG'), findsNothing, reason: 'swiped to tomorrow');
+    await tester.fling(find.byType(KalenderView), const Offset(400, 0), 1000);
     await tester.pumpAndSettle();
+    expect(find.text('Sortie SG'), findsOneWidget, reason: 'back to today');
 
     await tester.tap(find.bySemanticsLabel('Affichage'));
     await tester.pumpAndSettle();
@@ -247,7 +245,7 @@ void main() {
     expect(find.text('9h30–17h30 · Préparation en cours'), findsOneWidget, reason: 'the schedule says when');
   });
 
-  testWidgets('an activity picked for the planning opens the edit sheet, and is saved on the day chosen', (
+  testWidgets('an activity block picks its activity in the catalogue, back on its page, and is saved there', (
     tester,
   ) async {
     await pumpApp(
@@ -269,23 +267,26 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Une activité'));
     await tester.pumpAndSettle();
-    expect(find.text('Choisissez une activité'), findsOneWidget, reason: 'the catalogue, picking');
+    expect(find.text('Nouvelle activité'), findsOneWidget, reason: "the block's page");
+    final save = find.bySemanticsLabel('Enregistrer');
+    expect(tester.widget<FButton>(find.ancestor(of: save, matching: find.byType(FButton))).onPress, isNull);
 
+    await tester.tap(find.text('Choisir une activité'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choisissez une activité'), findsOneWidget, reason: 'the catalogue, picking');
     await tester.tap(find.text('La quête du remède'));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Choisir cette activité'));
     await tester.pumpAndSettle();
-    expect(find.text('Nouvelle activité'), findsOneWidget, reason: 'its kind as the title');
-    expect(find.text('La quête du remède'), findsWidgets, reason: 'the activity picked, in the sheet');
 
-    // The sheet's, above the page's.
-    final save = find.bySemanticsLabel('Enregistrer').last;
-    await tester.ensureVisible(save);
-    await tester.pumpAndSettle();
-    await tester.tap(save);
+    expect(find.text('Nouvelle activité'), findsOneWidget, reason: "back on the block's page");
+    expect(find.text('La quête du remède'), findsOneWidget, reason: 'the activity picked');
+    expect(find.text('Changer d\'activité'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Enregistrer'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Choisissez une activité'), findsNothing, reason: 'back on the planning, picking done');
+    expect(find.text('Nouvelle activité'), findsNothing, reason: 'back on the planning');
+    expect(find.text('Choisissez une activité'), findsNothing, reason: 'picking done');
     expect(find.text('La quête du remède'), findsOneWidget, reason: 'the block, at 9h on the day chosen');
   });
 
@@ -306,22 +307,18 @@ void main() {
     await tester.tap(find.text('Un temps'));
     await tester.pumpAndSettle();
 
-    // The sheet's, above the page's.
-    final save = find.bySemanticsLabel('Enregistrer').last;
-    await tester.ensureVisible(save);
-    await tester.pumpAndSettle();
+    // In the page's header.
+    final save = find.bySemanticsLabel('Enregistrer');
     await tester.tap(save);
     await tester.pumpAndSettle();
     expect(find.text('Nouveau bloc'), findsOneWidget, reason: 'no name yet: nothing is saved');
 
     await tester.enterText(find.byType(EditableText).first, 'Repas');
     await tester.pumpAndSettle();
-    await tester.ensureVisible(save);
-    await tester.pumpAndSettle();
     await tester.tap(save);
     await tester.pumpAndSettle();
 
-    expect(find.text('Nouveau bloc'), findsNothing, reason: 'the sheet closed');
+    expect(find.text('Nouveau bloc'), findsNothing, reason: 'the page closed');
     expect(find.text('Repas'), findsOneWidget);
   });
 
@@ -474,6 +471,9 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text("Reprendre à l'étape 2"), findsOneWidget, reason: "back on the block's page");
+    await tester.tap(find.bySemanticsLabel('Fermer'));
     await tester.pumpAndSettle();
     expect(find.byIcon(FLucideIcons.circlePlay), findsOneWidget, reason: 'its chip shows it started');
     await openBlock();

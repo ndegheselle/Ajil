@@ -1,5 +1,4 @@
 import 'package:ajil/features/planning/models/scheduled_block.dart';
-import 'package:ajil/features/planning/models/timeline.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 final saturday = DateTime(2026, 11, 21);
@@ -66,10 +65,11 @@ void main() {
       expect((picked.day, picked.start, picked.minutes), (saturday, 10 * 60, defaultActivityMinutes));
     });
 
-    test('of a named time is saved only with a name', () {
+    test('of a named time is saved only with a name, of an activity only once it is picked', () {
       expect(canSave(BlockDraft(day: saturday, start: 0, label: '  ')), isFalse);
       expect(canSave(BlockDraft(day: saturday, start: 0, label: 'Repas')), isTrue);
-      expect(canSave(BlockDraft(day: saturday, start: 0, activityId: 'a1')), isTrue);
+      expect(canSave(BlockDraft(day: saturday, start: 0, kind: BlockKind.activity, label: 'Repas')), isFalse);
+      expect(canSave(BlockDraft(day: saturday, start: 0, kind: BlockKind.activity, activityId: 'a1')), isTrue);
     });
 
     test('is saved inside its day, its name trimmed', () {
@@ -87,44 +87,6 @@ void main() {
 
       expect((draft.id, draft.day, draft.start, draft.minutes), ('meal', saturday, 12 * 60, 75));
       expect(blockOf(draft, 'u1').end, saved.end);
-    });
-  });
-
-  group('the timeline', () {
-    test('lays blocks apart full width when they do not overlap', () {
-      final slots = timelineOf([block('late', start: 600), block('early', start: 540)]);
-
-      expect([for (final slot in slots) slot.block.id], ['early', 'late'], reason: 'by start');
-      expect([for (final slot in slots) slot.lanes], [1, 1]);
-    });
-
-    test('puts overlapping ones side by side, each in the first free column', () {
-      final slots = timelineOf([
-        block('long', start: 540, minutes: 120),
-        block('second', start: 560),
-        block('third', start: 620),
-      ]);
-
-      expect([for (final slot in slots) slot.lane], [0, 1, 1]);
-      expect([for (final slot in slots) slot.lanes], [2, 2, 2]);
-    });
-
-    test('judges a short block by the length it is drawn at', () {
-      final slots = timelineOf([block('short', start: 540, minutes: 5), block('next', start: 550)]);
-
-      expect([for (final slot in slots) slot.lanes], [2, 2]);
-    });
-
-    test('cuts a block running past midnight at the end of its day', () {
-      final night = ScheduledBlock(
-        id: 'n',
-        user: 'u1',
-        label: 'Nuit',
-        start: DateTime(2026, 11, 21, 23),
-        end: DateTime(2026, 11, 22, 7),
-      );
-
-      expect(timelineOf([night]).single.minutes, 60);
     });
   });
 }

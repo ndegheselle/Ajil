@@ -1,8 +1,6 @@
 import 'package:ajil/features/activities/models/activity.dart';
-import 'package:ajil/features/planning/models/scheduled_block.dart';
 import 'package:ajil/features/planning/routes.dart';
 import 'package:ajil/features/planning/state/block_editor.dart';
-import 'package:ajil/features/planning/ui/block/block_sheet.dart';
 import 'package:ajil/features/planning/ui/planning_text.dart';
 import 'package:ajil/ui/i18n/strings.g.dart';
 import 'package:ajil/ui/shell/page.dart';
@@ -15,8 +13,8 @@ import 'package:go_router/go_router.dart';
 
 /// The bar the catalogue and the activity sheets end with while an activity is picked for the
 /// planning: *Choisissez une activité*, where it goes, and one icon button. On the catalogue it
-/// cancels, back to the planning; on an [activity]'s sheet it picks that activity. Draws nothing
-/// outside picking.
+/// cancels, back to the block's page as it was left; on an [activity]'s sheet it picks that
+/// activity, back to the block's page with it. Draws nothing outside picking.
 class PickingFooter extends ConsumerWidget {
   const PickingFooter({super.key, this.activity});
 
@@ -51,7 +49,7 @@ class PickingFooter extends ConsumerWidget {
                   semanticsLabel: t.ui.actions.cancel,
                   onPress: () {
                     ref.read(pickingProvider.notifier).cancel();
-                    context.go(PlanningRoutes.tab);
+                    context.go(PlanningRoutes.block);
                   },
                   child: const Icon(FLucideIcons.x),
                 ),
@@ -62,7 +60,7 @@ class PickingFooter extends ConsumerWidget {
                 child: FButton.icon(
                   variant: .primary,
                   semanticsLabel: t.planning.picking.choose,
-                  onPress: () => _pick(context, draft, activity),
+                  onPress: () => _pick(context, ref, activity),
                   child: const Icon(FLucideIcons.check),
                 ),
               ),
@@ -72,17 +70,11 @@ class PickingFooter extends ConsumerWidget {
     );
   }
 
-  /// Opens the edit sheet with [activity] at the slot being filled; once saved, back to the
-  /// planning.
-  Future<void> _pick(BuildContext context, BlockDraft slot, ActivityData activity) async {
-    final draft = withActivity(
-      slot,
-      activityId: activity.id,
-      name: activity.name,
-      playMinutes: timingOf(activity).play,
-    );
-
-    final saved = await showBlockSheet(context, draft);
-    if (saved == true && context.mounted) context.go(PlanningRoutes.tab);
+  /// Back to the block's page with [activity], at the slot being filled: the user saves it there.
+  void _pick(BuildContext context, WidgetRef ref, ActivityData activity) {
+    ref
+        .read(pickingProvider.notifier)
+        .pick(activityId: activity.id, name: activity.name, playMinutes: timingOf(activity).play);
+    context.go(PlanningRoutes.block);
   }
 }

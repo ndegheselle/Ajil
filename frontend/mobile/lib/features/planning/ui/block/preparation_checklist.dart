@@ -12,7 +12,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
-/// A preparation's checklist, on its edit sheet: *À préparer* and how much of it is done, then
+/// A preparation's checklist, on its page: *À préparer* and how much of it is done, then
 /// the items by activity block, each under its day, time and name — its own material, then each
 /// workshop's. Ticking an item saves it. A new preparation has nothing to show yet.
 class PreparationChecklistView extends ConsumerWidget {
