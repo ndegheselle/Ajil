@@ -58,12 +58,12 @@ abstract final class Palette {
   /// What deletes, kept apart from [action] so a delete never reads as the main button.
   static const danger = Color(0xFFC42B1C);
 
-  /// The dark theme's surfaces, from [ink].
-  static const night = Color(0xFF0D1C16);
-  static const nightCard = Color(0xFF15281F);
-  static const nightSoft = Color(0xFF1E342A);
-  static const nightLine = Color(0xFF2B4238);
-  static const nightMuted = Color(0xFFA8A19B);
+  /// The dark theme's page, a night blue; its other surfaces are lighter steps of it.
+  static const night = Color(0xFF1b292f);
+  static const nightCard = Color(0xFF223138);
+  static const nightSoft = Color(0xFF293a42);
+  static const nightLine = Color(0xFF34464c);
+  static const nightMuted = Color(0xFFA7B3C2);
   static const nightDanger = Color(0xFFFF6B5B);
 }
 
