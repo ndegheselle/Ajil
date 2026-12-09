@@ -1,10 +1,16 @@
-Deploy a new version, from your own machine:
+Deploy a new version to an environment by pushing to the branch named like it, from your own
+machine:
 
 ```bash
 git push origin main:production
 ```
 
-Or by hand on the server. It is the same script the workflow runs, so it skips the check:
+```bash
+git push origin main:staging
+```
+
+Or by hand on the server, from that environment's checkout. It is the same script the workflow
+runs, so it skips the check:
 
 ```bash
 sh ~/Aventurette-web/backend/scripts/deploy.sh

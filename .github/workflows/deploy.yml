@@ -1,19 +1,23 @@
-# Deploys to the server on every push to the `production` branch:
+# Deploys an environment on every push to the branch named like it:
 #
 #   git push origin main:production
+#   git push origin main:staging
 #
-# Runs the check of both apps first, then backend/scripts/deploy.sh on the server over SSH, which
-# builds and restarts the stack: the clients' app on APP_DOMAIN, the back office on ADMIN_DOMAIN
-# and PocketBase on API_DOMAIN (see backend/.env.example). The deploy key is pinned to that script
-# in the server's authorized_keys, so it cannot run anything else.
-# Setup is in docs/deploying/first-setup.md, "Automatic deploys".
+# Runs the check of both apps first, then that environment's backend/scripts/deploy.sh on the
+# server over SSH, which builds and restarts its stack: the clients' app on APP_DOMAIN, the back
+# office on ADMIN_DOMAIN and PocketBase on API_DOMAIN (see backend/.env.example).
+#
+# The secrets come from the GitHub environment named like the branch. Each environment has its own
+# deploy key, pinned to its own checkout's script in the server's authorized_keys, so it cannot run
+# anything else. Setup is in docs/deploying/first-setup.md, "Automatic deploys".
 name: deploy
 
 on:
   push:
-    branches: [production]
+    branches: [production, staging]
 
-# One deploy at a time; a push during a deploy waits for it instead of cancelling it halfway.
+# One deploy at a time, whatever the environment: they build on the same server, and two builds
+# at once can run it out of memory. A push during a deploy waits for it instead of cancelling it.
 concurrency:
   group: deploy
   cancel-in-progress: false
@@ -25,7 +29,7 @@ jobs:
   deploy:
     needs: check
     runs-on: ubuntu-latest
-    environment: production
+    environment: ${{ github.ref_name }}
     steps:
       - name: Run deploy.sh on the server
         env:

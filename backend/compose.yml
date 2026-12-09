@@ -1,39 +1,36 @@
-# Production stack for a single host. See docs/deploying/first-setup.md for the full procedure.
+# One environment's stack. A server runs one per environment, each from its own checkout and
+# .env, behind the Caddy on the host that holds ports 80 and 443 and the certificates
+# (edge/Caddyfile.example). See docs/deploying/first-setup.md for the full procedure.
 #
-# Five containers on one internal network. Only nginx publishes ports; app, admin and api are
-# reachable by service name from inside the network and from nowhere else.
+# Four containers on one internal network. Only nginx publishes a port, on 127.0.0.1 so that
+# only the host's Caddy reaches it; app, admin and api are reachable by service name from
+# inside the network and from nowhere else.
 #
 # Everything site-specific comes from the .env file next to this one — the domains are set
-# there once and reach nginx, the certificate and both bundles from that single place.
-name: aventurette
+# there once and reach nginx and both bundles from that single place.
+
+# No `name:` here: the project name is COMPOSE_PROJECT_NAME in .env, unique per environment.
+# Compose does not substitute variables into `name:` in every version.
 
 services:
-    # The edge: TLS termination, the ACME challenge, and routing by hostname.
+    # Routing by hostname. TLS is done before it, by the host's Caddy.
     nginx:
         build:
             context: . # backend/
             dockerfile: nginx/Dockerfile
-        container_name: aventurette-nginx
         ports:
-            - '80:80'
-            - '443:443'
+            - '127.0.0.1:${HTTP_PORT:?set HTTP_PORT in .env, see .env.example}:80'
         environment:
-            # Substituted into nginx/templates/*.template on start, and used by the
-            # entrypoint to find /etc/letsencrypt/live/$DOMAIN.
+            # Substituted into nginx/templates/*.template on start.
             DOMAIN: ${DOMAIN:?set DOMAIN in .env, see .env.example}
             APP_DOMAIN: ${APP_DOMAIN:?set APP_DOMAIN in .env, see .env.example}
             ADMIN_DOMAIN: ${ADMIN_DOMAIN:?set ADMIN_DOMAIN in .env, see .env.example}
             API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN in .env, see .env.example}
-        volumes:
-            - ./nginx/certbot/www:/var/www/certbot
-            - ./nginx/certbot/conf:/etc/letsencrypt
         # No `command:` override on purpose. The base image's entrypoint only runs the
-        # scripts in /docker-entrypoint.d/ when the command starts with `nginx`, and those
-        # scripts are what render the vhosts, gate HTTPS on the certificate, and start the
-        # reload loop that picks renewals up.
+        # scripts in /docker-entrypoint.d/ when the command starts with `nginx`, and one of
+        # them renders the vhosts.
 
-        # Started, not healthy: the edge must come up even when the API does not, or a
-        # broken api container would also take down the ACME challenge on port 80.
+        # Started, not healthy: the app and the back office must stay up when the API does not.
         depends_on:
             - app
             - admin
@@ -49,7 +46,6 @@ services:
                 # Compiled into the bundle with --dart-define, so it is a build input, not a
                 # runtime one: changing the domain needs `docker compose up -d --build app`.
                 API_URL: https://${API_DOMAIN}
-        container_name: aventurette-app
         expose:
             - '80'
         restart: unless-stopped
@@ -65,7 +61,6 @@ services:
                 # Vite inlines this into the JS bundle, so it is a build input, not a runtime
                 # one: changing the domain needs `docker compose up -d --build admin`.
                 VITE_API_URL: https://${API_DOMAIN}
-        container_name: aventurette-admin
         expose:
             - '80'
         restart: unless-stopped
@@ -75,7 +70,6 @@ services:
     api:
         build:
             context: ./api
-        container_name: aventurette-api
         expose:
             - '8090'
         volumes:
@@ -88,17 +82,3 @@ services:
             start_period: 15s
         restart: unless-stopped
 
-    # Renewal only, every 12h. The first certificate is issued by scripts/init-certificate.sh.
-    certbot:
-        image: certbot/certbot
-        container_name: aventurette-certbot
-        volumes:
-            - ./nginx/certbot/www:/var/www/certbot
-            - ./nginx/certbot/conf:/etc/letsencrypt
-        entrypoint: >
-            sh -c "trap exit TERM;
-                   while :; do
-                     certbot renew --webroot --webroot-path=/var/www/certbot;
-                     sleep 12h & wait $${!};
-                   done"
-        restart: unless-stopped

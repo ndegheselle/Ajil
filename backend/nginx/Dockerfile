@@ -1,5 +1,5 @@
-# The edge: TLS termination, the ACME challenge, and routing by hostname to the app, admin
-# and api containers. The build context is backend/ (see compose.yml).
+# Routing by hostname to the app, admin and api containers, behind the host's Caddy that
+# terminates TLS. The build context is backend/ (see compose.yml).
 #
 #   docker build -f nginx/Dockerfile -t aventurette-nginx backend
 FROM nginx:alpine
@@ -18,4 +18,4 @@ COPY nginx/templates/ /etc/nginx/vhosts/
 COPY nginx/docker-entrypoint.d/ /docker-entrypoint.d/
 RUN chmod +x /docker-entrypoint.d/*.sh
 
-EXPOSE 80 443
+EXPOSE 80

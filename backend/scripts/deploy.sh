@@ -1,5 +1,6 @@
 #!/bin/sh
-# Deploys the head of the `production` branch: checkout, build, back up, restart.
+# Deploys this checkout's environment: checks out the head of the branch named like it
+# (ENVIRONMENT in .env), builds, backs up, restarts.
 #
 # Run by the deploy workflow (.github/workflows/deploy.yml) over SSH, or by hand on the server:
 #
@@ -14,9 +15,13 @@ set -eu
 main() {
     cd "$(dirname "$0")/.."
 
-    echo "==> Checking out origin/production"
-    git fetch origin production
-    git checkout -f -B production origin/production
+    # The same file compose reads, so the environment is never named twice.
+    . ./.env
+    branch="${ENVIRONMENT:?set ENVIRONMENT in .env, see .env.example}"
+
+    echo "==> Checking out origin/$branch"
+    git fetch origin "$branch"
+    git checkout -f -B "$branch" "origin/$branch"
     git log -1 --format='    %h %s'
 
     echo "==> Building images"

@@ -14,21 +14,24 @@ The end objective is to have the following :
 flowchart LR
     phone["Ajil — clients' app<br/>frontend/mobile"]
     browser["Back office — admins<br/>frontend/admin"]
-    nginx["nginx<br/>TLS, routing by host"]
+    caddy["Caddy, on the host<br/>TLS, one block per environment"]
+    nginx["nginx<br/>routing by host"]
     api["PocketBase<br/>backend/api"]
     appweb["Clients' app, web build<br/>app domain"]
     spa["Back office files<br/>admin domain"]
     smtp["Mail server"]
 
-    phone -- "HTTPS, api domain<br/>(and app domain in a browser)" --> nginx
-    browser -- "HTTPS, admin and api domains" --> nginx
+    phone -- "HTTPS, api domain<br/>(and app domain in a browser)" --> caddy
+    browser -- "HTTPS, admin and api domains" --> caddy
+    caddy -- "HTTP, 127.0.0.1" --> nginx
     nginx --> api
     nginx --> appweb
     nginx --> spa
     api -- "sign-in codes,<br/>password reset links" --> smtp
 ```
 
-The deployment itself is in [the readme](../readme.md#deploy).
+Everything from nginx down is one environment's stack; a server runs one per environment behind
+the same Caddy. The deployment itself is in [the readme](../readme.md#deploy).
 
 ## Signing in
 

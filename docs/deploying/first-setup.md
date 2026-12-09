@@ -14,44 +14,54 @@ Budget about 30 minutes, most of it waiting on the first Docker build.
 - [4. Swap, if the server is small](#4-swap-if-the-server-is-small)
 - [5. Install Docker](#5-install-docker)
 - [6. Get the code and configure it](#6-get-the-code-and-configure-it)
-- [7. First start, over HTTP](#7-first-start-over-http)
-- [8. Get the certificate and turn on HTTPS](#8-get-the-certificate-and-turn-on-https)
+- [7. Start the stack](#7-start-the-stack)
+- [8. Install Caddy, for HTTPS](#8-install-caddy-for-https)
 - [9. Set up PocketBase](#9-set-up-pocketbase)
 - [10. Check it works](#10-check-it-works)
 - [11. Automatic deploys](#11-automatic-deploys)
   - [Back up](#back-up)
   - [Restore a backup](#restore-a-backup)
+- [12. Another environment on the same server](#12-another-environment-on-the-same-server)
 - [When something is wrong](#when-something-is-wrong)
 
 ## What you are building
 
-Five containers on one internal Docker network, defined in [compose.yml](../../backend/compose.yml):
+Caddy on the host, and behind it one stack of four containers per environment, each defined by
+[compose.yml](../../backend/compose.yml) in its own checkout:
 
 ```
                             :80  :443
                               |
                  +------------v------------+
-                 |          nginx          |   TLS, ACME challenge, routing by hostname
+                 |    Caddy, on the host   |   TLS and certificates, for every environment
+                 +------------+------------+
+                              |  127.0.0.1:8080        (another environment: :8081, ...)
+                 +------------v------------+
+                 |          nginx          |   routing by hostname
                  +---+--------+--------+---+   (lubriciel.ovh redirects to app.)
      app.lubriciel.ovh        |        api.lubriciel.ovh
                  |   admin.lubriciel.ovh   |
-            +----v---+   +----v---+   +----v---+     +----------+
-            |  app   |   | admin  |   |  api   |     | certbot  |  renews every 12h
-            |Flutter |   |  Vue   |   |PocketB.|     +----------+
+            +----v---+   +----v---+   +----v---+
+            |  app   |   | admin  |   |  api   |
+            |Flutter |   |  Vue   |   |PocketB.|
             +--------+   +--------+   +---+----+
                                           |
                                     api/pb_data     the only state on the host
 ```
 
-Only `nginx` publishes ports. `app`, `admin` and `api` have no route from the internet except
-through it, so PocketBase is never exposed directly.
+Only Caddy listens on the internet. Each stack's `nginx` publishes one port, on `127.0.0.1`,
+and `app`, `admin` and `api` have no route from outside except through it, so PocketBase is
+never exposed directly.
 
-Two things hold everything site-specific:
+Two things in a checkout hold everything specific to its environment:
 
 | Path | Holds | In git? |
 |---|---|---|
-| `.env` | the domain and the certbot email | no — you create it |
+| `.env` | the environment's name, its port and its domains | no — you create it |
 | `api/pb_data/` | database, uploaded files, PocketBase settings | no — created on first run |
+
+The certificates are Caddy's, in `/var/lib/caddy`. Caddy gets them again by itself if they are
+lost, so they need no backup.
 
 Everything else is rebuilt from the repository, so a rebuild can never lose data and these
 two are all you have to back up.
@@ -134,8 +144,9 @@ sudo systemctl restart ssh
 
 ## 3. Firewall
 
-Only SSH and the two web ports need to be reachable. The container ports do not — Docker
-publishes 80 and 443 itself and everything else stays on the internal network.
+Only SSH and the two web ports need to be reachable. Caddy listens on 80 and 443; Docker
+publishes each stack's port on `127.0.0.1` only, and everything else stays on the internal
+networks.
 
 ```bash
 sudo apt update && sudo apt install -y ufw
@@ -146,7 +157,7 @@ sudo ufw allow OpenSSH && sudo ufw allow 80/tcp && sudo ufw allow 443/tcp && sud
 ```
 
 > Docker writes its own iptables rules and bypasses ufw for published ports. That is
-> harmless here, because the only published ports are the two you just allowed anyway.
+> harmless here, because a port published on `127.0.0.1` is not reachable from outside anyway.
 
 ## 4. Swap, if the server is small
 
@@ -209,19 +220,23 @@ cp .env.example .env && nano .env
 ```
 
 ```
+ENVIRONMENT=production
+COMPOSE_PROJECT_NAME=aventurette-${ENVIRONMENT}
+HTTP_PORT=8080
 DOMAIN=lubriciel.ovh
 APP_DOMAIN=app.lubriciel.ovh
 ADMIN_DOMAIN=admin.lubriciel.ovh
 API_DOMAIN=api.lubriciel.ovh
-CERTBOT_EMAIL=nicolas@degheselle.com
 ```
 
-That is the only place the domains are written. From there they reach the nginx vhosts
-(substituted into `nginx/templates/` on container start), the certificate request, and the
-API URL baked into both bundles. Nothing else needs changing to move the site to
-another domain.
+`ENVIRONMENT` is the branch it deploys from, `COMPOSE_PROJECT_NAME` the name of its stack, and
+`HTTP_PORT` where its nginx listens, on `127.0.0.1`. All three must be unique on the server.
 
-## 7. First start, over HTTP
+That is the only place in the stack where the domains are written. From there they reach the
+nginx vhosts (substituted into `nginx/templates/` on container start) and the API URL baked
+into both bundles. The one other place is Caddy's config, in [step 8](#8-install-caddy-for-https).
+
+## 7. Start the stack
 
 ```bash
 docker compose up -d --build
@@ -235,49 +250,56 @@ the cache. When it finishes:
 docker compose ps
 ```
 
-All five containers should be `Up`, with `api` reaching `healthy` within a minute.
-
-**nginx is serving HTTP only at this point, and that is correct.** It cannot start with the
-HTTPS vhosts yet, because those name a certificate file that does not exist — and Let's
-Encrypt will only create that file once nginx is answering the challenge on port 80. So the
-entrypoint holds the HTTPS vhosts back until the certificate is there, and says so:
+All four containers should be `Up`, with `api` reaching `healthy` within a minute. The stack
+answers on `127.0.0.1` only, by hostname:
 
 ```bash
-docker compose logs nginx | head
+curl -s -H 'Host: api.lubriciel.ovh' http://127.0.0.1:8080/api/health
 ```
 
-```
-no certificate for lubriciel.ovh yet — serving HTTP only.
-```
+## 8. Install Caddy, for HTTPS
 
-## 8. Get the certificate and turn on HTTPS
-
-One certificate covers all four hostnames. Confirm DNS resolves before running this — Let's
-Encrypt rate-limits failed attempts:
+From Caddy's own repository:
 
 ```bash
-sh scripts/init-certificate.sh
-```
-
-The script reads the same `.env` and asks certbot for `DOMAIN`, `APP_DOMAIN`, `ADMIN_DOMAIN` and `API_DOMAIN` over the
-webroot the nginx container is already serving. On success it prints where the certificate
-was written. Then:
-
-```bash
-docker compose restart nginx
+sudo apt install -y debian-keyring debian-archive-keyring apt-transport-https curl
 ```
 
 ```bash
-docker compose logs nginx | head
+curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | sudo gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
 ```
 
-```
-certificate found for lubriciel.ovh — HTTPS enabled
+```bash
+curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' | sudo tee /etc/apt/sources.list.d/caddy-stable.list
 ```
 
-That is the last manual step for TLS. The `certbot` container renews every 12h, and the
-nginx container reloads itself on the same cadence, so a renewed certificate is picked up
-without anyone touching the server.
+```bash
+sudo apt update && sudo apt install -y caddy
+```
+
+Then its config. [edge/Caddyfile.example](../../backend/edge/Caddyfile.example) holds one block
+per environment: the environment's four hostnames, and the `HTTP_PORT` of its `.env`. Keep the
+production block, delete the staging one until [step 12](#12-another-environment-on-the-same-server),
+and set the email Let's Encrypt writes to if a renewal fails:
+
+```bash
+sudo cp edge/Caddyfile.example /etc/caddy/Caddyfile && sudo nano /etc/caddy/Caddyfile
+```
+
+Confirm DNS resolves before reloading — Let's Encrypt rate-limits failed attempts:
+
+```bash
+sudo systemctl reload caddy
+```
+
+Caddy asks for the certificates on its own, then renews them and redirects HTTP to HTTPS
+without anyone touching the server. Follow it:
+
+```bash
+journalctl -u caddy -f
+```
+
+`certificate obtained successfully` should appear once per hostname.
 
 ## 9. Set up PocketBase
 
@@ -369,7 +391,7 @@ curl -I http://admin.lubriciel.ovh
 ```
 
 The bare domain should answer with a `301` to `https://app.lubriciel.ovh`, and the last one with
-a `301` to `https://`. Then open `https://app.lubriciel.ovh` and `https://admin.lubriciel.ovh` in a
+a `308` from Caddy to `https://`. Then open `https://app.lubriciel.ovh` and `https://admin.lubriciel.ovh` in a
 browser, sign in, and confirm the requests go to `api.lubriciel.ovh` in the network tab.
 
 ## 11. Automatic deploys
@@ -401,8 +423,8 @@ for, this key can only run `deploy.sh`:
 echo "command=\"sh $HOME/Aventurette-web/backend/scripts/deploy.sh\",no-port-forwarding,no-agent-forwarding,no-X11-forwarding,no-pty $(cat ~/.ssh/github-deploy.pub)" >> ~/.ssh/authorized_keys
 ```
 
-**The secrets.** On GitHub, under *Settings > Environments*, create an environment named
-`production` and add these four secrets to it:
+**The secrets.** On GitHub, under *Settings > Environments*, create an environment named like the
+branch, `production`, and add these four secrets to it:
 
 | Secret | Value |
 |---|---|
@@ -441,7 +463,7 @@ PocketBase is running would not be consistent, because SQLite may still have wri
 WAL. The scheduled snapshots from the admin UI (*Settings > Backups*, see
 [step 9](#9-set-up-pocketbase)) are separate and land in `api/pb_data/backups`.
 
-Both folders live on the server, so copy them off from time to time, from your own machine:
+Both folders live in the checkout on the server, so copy them off from time to time, from your own machine:
 
 ```bash
 scp -r nicolas@<server-ip>:Aventurette-web/backend/backups .
@@ -483,6 +505,76 @@ docker compose down
 docker compose up -d
 ```
 
+## 12. Another environment on the same server
+
+A staging copy, say, on `*.staging.lubriciel.ovh`. It is a second checkout with its own `.env`
+and its own `pb_data`, deployed from its own branch, behind the same Caddy.
+
+**DNS.** Four more A records, as in [step 1](#1-point-the-domain-at-the-server): `staging`,
+`app.staging`, `admin.staging` and `api.staging`.
+
+**The checkout.**
+
+```bash
+git clone https://github.com/ndegheselle/Aventurette-web.git ~/Aventurette-staging && cd ~/Aventurette-staging/backend
+```
+
+```bash
+cp .env.example .env && nano .env
+```
+
+```
+ENVIRONMENT=staging
+COMPOSE_PROJECT_NAME=aventurette-${ENVIRONMENT}
+HTTP_PORT=8081
+DOMAIN=staging.lubriciel.ovh
+APP_DOMAIN=app.staging.lubriciel.ovh
+ADMIN_DOMAIN=admin.staging.lubriciel.ovh
+API_DOMAIN=api.staging.lubriciel.ovh
+```
+
+`ENVIRONMENT` and `HTTP_PORT` must differ from every other environment's: two stacks with the
+same name replace each other's containers, and two with the same port cannot both start. Leave
+`COMPOSE_PROJECT_NAME` as it is: it follows `ENVIRONMENT`.
+
+```bash
+docker compose up -d --build
+```
+
+**Caddy.** Add the environment's block to `/etc/caddy/Caddyfile`, pointing at its `HTTP_PORT`,
+as in the example's staging block, then:
+
+```bash
+sudo systemctl reload caddy
+```
+
+**PocketBase.** Its own superuser and settings, as in [step 9](#9-set-up-pocketbase), on
+`https://api.staging.lubriciel.ovh/_/`.
+
+**Automatic deploys.** [deploy.yml](../../.github/workflows/deploy.yml) deploys on a push to a
+branch listed under `on.push.branches`, `staging` included; add the environment's name there if
+it is another one. Then, as in [step 11](#11-automatic-deploys), with this checkout's path:
+
+```bash
+ssh-keygen -t ed25519 -N '' -C github-deploy-staging -f ~/.ssh/github-deploy-staging
+```
+
+```bash
+echo "command=\"sh $HOME/Aventurette-staging/backend/scripts/deploy.sh\",no-port-forwarding,no-agent-forwarding,no-X11-forwarding,no-pty $(cat ~/.ssh/github-deploy-staging.pub)" >> ~/.ssh/authorized_keys
+```
+
+On GitHub, create an environment named `staging` with the same four secrets: this new key as
+`DEPLOY_KEY`, and the same host, user and known hosts. Delete the private key from the server,
+then push the branch from your own machine:
+
+```bash
+git push origin main:staging
+```
+
+**Memory.** Two environments mean two sets of images, and a build of either while both run. The
+deploy workflow runs one deploy at a time, but give the server the swap of
+[step 4](#4-swap-if-the-server-is-small) even with 2 GB.
+
 ## When something is wrong
 
 Start here — which containers are up, and what did they say:
@@ -501,6 +593,23 @@ the backup failed, the api was started again anyway. If it is `Permission denied
 check the `authorized_keys` line and the `DEPLOY_*` secrets from
 [step 11](#11-automatic-deploys).
 
+**A hostname answers with an error from Caddy, or no certificate.** Ask Caddy, then the stack
+behind it:
+
+```bash
+journalctl -u caddy -n 50
+```
+
+```bash
+curl -I -H 'Host: app.lubriciel.ovh' http://127.0.0.1:8080
+```
+
+A `502` from Caddy means the stack is not answering on the port its block names: compare it
+with `HTTP_PORT` in the `.env`, and check `docker compose ps`. A certificate that is never
+obtained is DNS, the firewall, or something else already holding port 80
+(`sudo ss -tlnp | grep :80`). Let's Encrypt allows 5 failures per hostname per hour, and Caddy
+spaces its retries out on its own.
+
 **nginx keeps restarting.** Almost always a config error. Ask it:
 
 ```bash
@@ -514,25 +623,6 @@ with your domain substituted in:
 docker compose run --rm --entrypoint sh nginx -c 'cat /etc/nginx/conf.d/*.conf'
 ```
 
-**The certificate request failed.** Confirm the challenge path is really reachable from
-outside, over plain HTTP:
-
-```bash
-docker compose exec nginx sh -c 'echo hello > /var/www/certbot/test'
-```
-
-```bash
-curl http://lubriciel.ovh/.well-known/acme-challenge/test
-```
-
-If that does not print `hello`, the problem is DNS, the firewall, or something else already
-holding port 80 (`sudo ss -tlnp | grep :80`) — not certbot. Fix that, then re-run
-`sh scripts/init-certificate.sh`. Let's Encrypt allows 5 failures per hostname per hour, so
-do not retry in a loop.
-
-**HTTPS still off after a successful request.** The vhosts are only installed on container
-start: `docker compose restart nginx`.
-
 **An app loads but every API call fails.** Check which host the browser is calling. The API
 URL is compiled into both bundles at build time, so a wrong `API_DOMAIN` survives restarts —
 fix `.env`, then `docker compose up -d --build app admin`.
@@ -541,7 +631,7 @@ fix `.env`, then `docker compose up -d --build app admin`.
 [step 4](#4-swap-if-the-server-is-small).
 
 **Reset the containers without touching data.** Images and containers are disposable;
-`api/pb_data` and `nginx/certbot` are not, and nothing below touches them:
+`api/pb_data` is not, and nothing below touches it:
 
 ```bash
 docker compose down && docker compose build --no-cache && docker compose up -d

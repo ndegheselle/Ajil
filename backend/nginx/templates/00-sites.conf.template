@@ -1,18 +1,10 @@
-# Port 443, for the clients' app, the back office and PocketBase.
+# The clients' app, the back office and PocketBase, routed by hostname.
 #
-# Rendered on every container start by /docker-entrypoint.d/20-render-vhosts.sh, then
-# removed again by 40-tls-when-certificate-exists.sh while no certificate exists — nginx
-# will not start if ssl_certificate points at a missing file.
+# Plain HTTP: the host's Caddy terminates TLS and forwards every hostname of this environment
+# here, keeping the Host header (see backend/edge/Caddyfile.example).
 #
-# Every hostname is on one certificate, issued under the name ${DOMAIN}, hence the single
-# live/ path.
-
-# Shared TLS settings.
-ssl_protocols TLSv1.2 TLSv1.3;
-ssl_prefer_server_ciphers off;
-ssl_session_cache shared:SSL:10m;
-ssl_session_timeout 1d;
-ssl_session_tickets off;
+# ${DOMAIN}, ${APP_DOMAIN}, ${ADMIN_DOMAIN} and ${API_DOMAIN} are substituted from the environment on
+# container start by /docker-entrypoint.d/20-render-vhosts.sh; nginx's own $variables are left alone.
 
 # Docker's own DNS. A deploy recreates app, admin and api, and a recreated container comes back on a
 # new address: a `proxy_pass` naming a host outright is resolved once, when nginx starts, and
@@ -20,14 +12,10 @@ ssl_session_tickets off;
 # this resolver again instead, at most every 10s.
 resolver 127.0.0.11 valid=10s ipv6=off;
 
-# The bare domain. Nothing is served here any more; it sends visitors to the clients' app.
+# The bare domain. Nothing is served here; it sends visitors to the clients' app.
 server {
-    listen 443 ssl;
-    http2 on;
+    listen 80;
     server_name ${DOMAIN};
-
-    ssl_certificate     /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
 
     location / {
         return 301 https://${APP_DOMAIN}$request_uri;
@@ -36,12 +24,8 @@ server {
 
 # The clients' app, the Flutter web build.
 server {
-    listen 443 ssl;
-    http2 on;
+    listen 80;
     server_name ${APP_DOMAIN};
-
-    ssl_certificate     /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
 
     # The build lives in the app container, which owns the SPA fallback and the cache headers
     # (see frontend/mobile/deploy/nginx.conf). Nothing is served from this container's filesystem.
@@ -50,19 +34,15 @@ server {
         proxy_pass $app;
         proxy_set_header Host              $host;
         proxy_set_header X-Real-IP         $remote_addr;
-        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For   $remote_addr;
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
     }
 }
 
 # The back office.
 server {
-    listen 443 ssl;
-    http2 on;
+    listen 80;
     server_name ${ADMIN_DOMAIN};
-
-    ssl_certificate     /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
 
     # The built SPA lives in the admin container, which owns the history-mode fallback
     # (see frontend/admin/nginx.conf). Nothing is served from this container's filesystem.
@@ -71,19 +51,15 @@ server {
         proxy_pass $admin;
         proxy_set_header Host              $host;
         proxy_set_header X-Real-IP         $remote_addr;
-        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For   $remote_addr;
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
     }
 }
 
 # The API.
 server {
-    listen 443 ssl;
-    http2 on;
+    listen 80;
     server_name ${API_DOMAIN};
-
-    ssl_certificate     /etc/letsencrypt/live/${DOMAIN}/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/${DOMAIN}/privkey.pem;
 
     # PocketBase accepts file uploads; the nginx default of 1M is too small for them.
     client_max_body_size 50M;
@@ -97,8 +73,9 @@ server {
         proxy_http_version 1.1;
         proxy_set_header Host              $host;
         proxy_set_header X-Real-IP         $remote_addr;
-        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
+        # One address, the visitor's: PocketBase reads it from here (see docs/deploying/first-setup.md, step 9).
+        proxy_set_header X-Forwarded-For   $remote_addr;
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
         proxy_set_header Connection        "";  # keepalive to the upstream
 
         # PocketBase realtime is server-sent events: buffering swallows them, and the

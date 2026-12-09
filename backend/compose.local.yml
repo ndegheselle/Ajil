@@ -3,16 +3,14 @@
 #
 #   docker compose -f compose.yml -f compose.local.yml up -d --build app admin api
 #
-# nginx and certbot are left out on purpose: with no certificate on disk the edge serves
-# the port 80 vhost only, and that one redirects everything to https (see
-# nginx/docker-entrypoint.d/40-tls-when-certificate-exists.sh). Testing the edge itself
-# needs a self-signed certificate instead — see ../readme.md.
+# nginx is left out on purpose: it routes by hostname, so it would need the domains to resolve
+# to this machine. The three services are published on their own ports instead.
 #
-# A .env in backend/ is still required, because compose.yml declares the domains as mandatory.
-# The values do not matter here; the API URL is overridden below anyway.
+# A .env in backend/ is still required, because compose.yml declares the environment and the
+# domains as mandatory. The values do not matter here; the API URL is overridden below anyway.
 services:
     # Published on the host, unlike in production where the SPAs are reachable only through
-    # the edge nginx on the internal network.
+    # the stack's nginx on the internal network.
     app:
         build:
             args:

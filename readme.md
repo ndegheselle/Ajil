@@ -104,43 +104,51 @@ How it is built: [docs/architecture.md](docs/architecture.md#the-mobile-app). Wh
 # Deploy
 
 **Setting up a new server: follow [docs/deploying/first-setup.md](docs/deploying/first-setup.md).** It goes from a bare VPS
-to a working HTTPS site. What follows is the summary and the day-to-day commands, all run from `backend/`.
+to a working HTTPS site, and adds a second environment beside the first. What follows is the
+summary and the day-to-day commands, all run from `backend/`.
 
 ## The stack
 
-`backend/compose.yml` runs five containers on one internal network. Only `nginx` publishes ports, so
-neither app nor PocketBase is reachable from the internet except through it:
+A server runs Caddy on the host, which holds ports 80 and 443 and the certificates, and one
+stack per environment behind it ([ADR 0031](docs/adr/0031-tls-on-the-host-one-stack-per-environment.md)).
+Each environment is its own checkout, with its own `backend/.env` and `backend/api/pb_data`.
+
+`backend/compose.yml` runs four containers on one internal network. Only `nginx` publishes a port,
+on `127.0.0.1`, so neither app nor PocketBase is reachable from the internet except through Caddy
+and it:
 
 | Service | Built from | Served on | Role |
 |---|---|---|---|
-| `nginx` | `backend/nginx/Dockerfile` | every domain | TLS termination, ACME challenge, routing by hostname |
+| `nginx` | `backend/nginx/Dockerfile` | every domain | routing by hostname, on `127.0.0.1:HTTP_PORT` |
 | `app` | `frontend/mobile/Dockerfile` | `APP_DOMAIN` | the Flutter app's web build, on the internal network only |
 | `admin` | `frontend/admin/Dockerfile` | `ADMIN_DOMAIN` | the back office's built SPA, on the internal network only |
 | `api` | `backend/api/Dockerfile` | `API_DOMAIN` | PocketBase, compiled from `backend/api/` |
-| `certbot` | `certbot/certbot` | — | certificate renewal, every 12h |
 
 `DOMAIN` itself redirects to `APP_DOMAIN`. The manager app of
 [ADR 0025](docs/adr/0025-structures-are-managed-in-a-web-app.md) is not part of the stack yet.
 
 ## Configuration
 
-One file, `backend/.env`, holds everything site-specific:
+One file per environment, `backend/.env`, holds everything specific to it:
 
 ```bash
 cp .env.example .env
 ```
 
 ```
+ENVIRONMENT=production
+COMPOSE_PROJECT_NAME=aventurette-${ENVIRONMENT}
+HTTP_PORT=8080
 DOMAIN=lubriciel.ovh
 APP_DOMAIN=app.lubriciel.ovh
 ADMIN_DOMAIN=admin.lubriciel.ovh
 API_DOMAIN=api.lubriciel.ovh
-CERTBOT_EMAIL=nicolas@degheselle.com
 ```
 
-The domains are written nowhere else. They are substituted into
-`backend/nginx/templates/*.template` when the nginx container starts and used by
-`backend/scripts/init-certificate.sh` to request the certificate. `API_DOMAIN` also becomes the
+`ENVIRONMENT` is the branch the environment deploys from, `COMPOSE_PROJECT_NAME` the name of its
+stack; both, and `HTTP_PORT`, must be unique on the server. The domains are substituted into
+`backend/nginx/templates/*.template` when the nginx container starts, and are repeated only in
+the host's `/etc/caddy/Caddyfile` ([example](backend/edge/Caddyfile.example)). `API_DOMAIN` also becomes the
 `VITE_API_URL` that Vite inlines into the back office, and the `API_URL` that
 `flutter build web --dart-define` compiles into the clients' app.
 
@@ -160,27 +168,17 @@ docker compose up -d --build app admin
 git pull && docker compose up -d --build
 ```
 
-Only changed images are rebuilt. The two things that hold state — `backend/api/pb_data` and
-`backend/nginx/certbot` — are host directories, so no rebuild can lose them.
+Only changed images are rebuilt. The one thing that holds state, `backend/api/pb_data`, is a
+host directory, so no rebuild can lose it.
 
 ## HTTPS
 
-The first certificate is issued once, with the stack already running:
+Caddy, installed on the host, gets a certificate for every hostname in `/etc/caddy/Caddyfile`,
+renews it, and redirects HTTP to HTTPS. After adding a hostname or an environment there:
 
 ```bash
-sh scripts/init-certificate.sh && docker compose restart nginx
+sudo systemctl reload caddy
 ```
-
-One certificate, named after `DOMAIN`, covers every hostname. After adding a hostname to `.env`,
-run the same command again: it extends the existing certificate. Renewal is automatic from then on: the `certbot`
-container renews every 12h and the nginx container reloads on the same cadence.
-
-nginx will not start if `ssl_certificate` points at a file that does not exist, and Let's
-Encrypt only issues that file once nginx is answering the challenge on port 80. So
-`backend/nginx/docker-entrypoint.d/40-tls-when-certificate-exists.sh` keeps the HTTPS vhosts out of
-`conf.d` until the certificate is on disk — which is why the certificate step comes after
-the first `up`, and why nginx needs a restart afterwards. It re-checks on every start, so
-this never has to be done twice.
 
 # Debug
 
@@ -194,14 +192,18 @@ docker compose ps
 docker compose logs -f nginx
 ```
 
+```bash
+journalctl -u caddy -f
+```
+
 Check the nginx config, rendered with your domain substituted in:
 
 ```bash
 docker compose exec nginx nginx -t
 ```
 
-Rebuild from nothing. Containers and images are disposable; `backend/api/pb_data` and
-`backend/nginx/certbot` are untouched:
+Rebuild from nothing. Containers and images are disposable; `backend/api/pb_data` is
+untouched:
 
 ```bash
 docker compose down && docker compose build --no-cache && docker compose up -d
