@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:ajil/features/planning/models/block_runs.dart';
+import 'package:ajil/features/planning/models/preparation.dart';
 import 'package:ajil/features/planning/models/calendar.dart';
 import 'package:ajil/features/planning/models/event.dart';
 import 'package:ajil/features/planning/models/scheduled_block.dart';
@@ -100,7 +100,7 @@ class _PlanningCalendarState extends ConsumerState<PlanningCalendar> {
         if (event.end.isAfter(event.start)) _Item.event(event),
       for (final block in found.blocks)
         if (block.end.isAfter(block.start))
-          _Item.block(block, progress: found.runs[block.id]?.progress ?? BlockProgress.planned),
+          _Item.block(block, status: found.status[block.id] ?? BlockStatus.notPrepared),
     ]);
   }
 
@@ -304,7 +304,7 @@ ViewConfiguration _configurationOf(CalendarView view) {
 /// A block or an event, as the calendar holds it. A block moves, held, and keeps its length; an
 /// event is on every day it takes part of, above the hours, and does not move.
 class _Item extends KalenderEvent {
-  _Item.block(ScheduledBlock this.block, {required this.progress})
+  _Item.block(ScheduledBlock this.block, {required this.status})
     : event = null,
       super(
         id: 'block:${block.id}',
@@ -315,7 +315,7 @@ class _Item extends KalenderEvent {
 
   _Item.event(PlanningEvent this.event)
     : block = null,
-      progress = BlockProgress.planned,
+      status = BlockStatus.notPrepared,
       super(
         id: 'event:${event.id}',
         start: event.start,
@@ -324,17 +324,17 @@ class _Item extends KalenderEvent {
         interaction: EventInteraction.allowNone(),
       );
 
-  _Item._({required this.block, required this.event, required this.progress, required super.start, required super.end});
+  _Item._({required this.block, required this.event, required this.status, required super.start, required super.end});
 
   final ScheduledBlock? block;
   final PlanningEvent? event;
 
-  /// Where an activity stands; see [blockRunsOf].
-  final BlockProgress progress;
+  /// Where an activity stands; see [statusOf].
+  final BlockStatus status;
 
   @override
   _Item copyWithData({required DateTime start, required DateTime end}) =>
-      _Item._(block: block, event: event, progress: progress, start: start, end: end);
+      _Item._(block: block, event: event, status: status, start: start, end: end);
 
   @override
   bool operator ==(Object other) =>
@@ -342,10 +342,10 @@ class _Item extends KalenderEvent {
       other is _Item &&
       identical(other.block, block) &&
       identical(other.event, event) &&
-      other.progress == progress;
+      other.status == status;
 
   @override
-  int get hashCode => Object.hash(super.hashCode, block, event, progress);
+  int get hashCode => Object.hash(super.hashCode, block, event, status);
 }
 
 /// An item's chip: its label, and its time under it where there is room — always in the schedule,
@@ -369,7 +369,7 @@ class _Tile extends StatelessWidget {
       builder: (context, constraints) => PlanningChip(
         label: label,
         kind: kind,
-        progress: item.progress,
+        status: item.status,
         time: scheduled || constraints.maxHeight >= _tallTile ? time : null,
       ),
     );

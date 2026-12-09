@@ -1,8 +1,5 @@
-import 'package:ajil/features/planning/models/event.dart';
 import 'package:ajil/features/planning/models/preparation.dart';
-import 'package:ajil/features/planning/models/scheduled_block.dart';
 import 'package:ajil/features/planning/state/preparation.dart';
-import 'package:ajil/features/planning/ui/planning_text.dart';
 import 'package:ajil/ui/async/async_view.dart';
 import 'package:ajil/ui/async/run_action.dart';
 import 'package:ajil/ui/i18n/strings.g.dart';
@@ -12,28 +9,23 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
-/// A preparation's checklist, on its page: *À préparer* and how much of it is done, then
-/// the items by activity block, each under its day, time and name — its own material, then each
-/// workshop's. Ticking an item saves it. A new preparation has nothing to show yet.
+/// A planned activity's checklist, on its block's page: *À préparer* and how much of it is ticked,
+/// then its material — its own, then each workshop's — and its set-up. Ticking a line saves it.
 class PreparationChecklistView extends ConsumerWidget {
-  const PreparationChecklistView({super.key, required this.preparation});
+  const PreparationChecklistView({super.key, required this.planned});
 
-  /// Null until the preparation is saved.
-  final PreparationRef? preparation;
+  final PlannedActivityRef planned;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.planning.preparation;
-    final preparation = this.preparation;
-    if (preparation == null) return _Checklist(checklist: null, onToggle: (_) {});
-
-    final provider = preparationChecklistProvider(preparation);
+    final provider = preparationChecklistProvider(planned);
     return AsyncView(
       value: ref.watch(provider),
       onRetry: () => ref.invalidate(provider),
       data: (checklist) => _Checklist(
         checklist: checklist,
-        onToggle: (item) => runAction(context, () => ref.read(provider.notifier).toggle(item), failure: t.toggleFailed),
+        onToggle: (line) => runAction(context, () => ref.read(provider.notifier).toggle(line), failure: t.toggleFailed),
       ),
     );
   }
@@ -42,80 +34,54 @@ class PreparationChecklistView extends ConsumerWidget {
 class _Checklist extends StatelessWidget {
   const _Checklist({required this.checklist, required this.onToggle});
 
-  final PreparationChecklist? checklist;
+  final PreparationChecklist checklist;
   final ValueChanged<PreparationItem> onToggle;
 
   @override
   Widget build(BuildContext context) {
     final t = context.t.planning.preparation;
-    final groups = checklist?.groups ?? const [];
-    final progress = checklist?.progress ?? (done: 0, total: 0);
+    final progress = checklist.progress;
+    final own = checklist.own;
+    final workshops = checklist.workshops;
+    final setup = checklist.setup;
+
+    FTileMixin tile(PreparationItem line) => .tile(
+      prefix: FCheckbox(value: checklist.isTicked(line), onChange: (_) => onToggle(line)),
+      title: Text(line.label),
+      subtitle: line.quantity.isEmpty ? null : Text(line.quantity),
+      onPress: () => onToggle(line),
+    );
+    Widget heading(String text) => Text(text, style: context.bodyText.copyWith(fontWeight: FontWeight.w600));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpaces.md,
       children: [
         Row(
+          spacing: AppSpaces.sm,
           children: [
             Expanded(child: Text(t.title, style: context.headingText)),
-            if (progress.total > 0)
+            if (progress.total > 0 && checklist.ready) ...[
+              Icon(FLucideIcons.clipboardCheck, size: 16, color: context.theme.colors.primary),
+              Text(t.ready, style: context.labelText),
+            ] else if (progress.total > 0)
               Text(
                 t.progress(done: progress.done, total: progress.total),
                 style: context.captionText,
               ),
           ],
         ),
-        if (groups.isEmpty) Text(t.empty, style: context.captionText),
-        for (final group in groups) _Group(group: group, onToggle: onToggle),
-      ],
-    );
-  }
-}
-
-/// One activity block's items: its day, time and name, a warning when it starts before the
-/// preparation, then its own material, then each workshop's.
-class _Group extends StatelessWidget {
-  const _Group({required this.group, required this.onToggle});
-
-  final ChecklistGroup group;
-  final ValueChanged<PreparationItem> onToggle;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.t;
-    final block = group.block;
-
-    FTileMixin tile(PreparationItem item) => .tile(
-      prefix: FCheckbox(value: item.done, onChange: (_) => onToggle(item)),
-      title: Text(item.label),
-      subtitle: item.quantity.isEmpty ? null : Text(item.quantity),
-      onPress: () => onToggle(item),
-    );
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpaces.sm,
-      children: [
-        Text(
-          t.planning.preparation.blockHeading(
-            slot: slotText(t, dayOf(block.start), minuteOfDay(block.start)),
-            name: block.label,
-          ),
-          style: context.bodyText.copyWith(fontWeight: FontWeight.w600),
-        ),
-        if (group.late)
-          Row(
-            spacing: AppSpaces.xs,
-            children: [
-              Icon(FLucideIcons.triangleAlert, size: 14, color: context.theme.colors.destructive),
-              Expanded(child: Text(t.planning.preparation.late, style: context.captionText)),
-            ],
-          ),
-        if (group.own.isNotEmpty) FTileGroup(children: [for (final item in group.own) tile(item)]),
-        // A workshop's name reads under the activity's, not above it as a tile group's label would.
-        for (final workshop in group.workshops) ...[
-          Text(t.planning.preparation.workshop(name: workshop.workshop), style: context.captionText),
-          FTileGroup(children: [for (final item in workshop.items) tile(item)]),
+        if (progress.total == 0) Text(t.empty, style: context.captionText),
+        if (own.isNotEmpty || workshops.isNotEmpty) heading(t.material),
+        if (own.isNotEmpty) FTileGroup(children: [for (final line in own) tile(line)]),
+        // A workshop's name reads under the material's heading, not above it as a group's label would.
+        for (final workshop in workshops) ...[
+          Text(t.workshop(name: workshop.workshop), style: context.captionText),
+          FTileGroup(children: [for (final line in workshop.lines) tile(line)]),
+        ],
+        if (setup.isNotEmpty) ...[
+          heading(t.setup),
+          FTileGroup(children: [for (final line in setup) tile(line)]),
         ],
       ],
     );

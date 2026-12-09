@@ -719,8 +719,8 @@ class Translations$activities$preparation$fr {
 	/// fr: 'Pas de conseil particulier pour cette activité.'
 	String get noAdvice => 'Pas de conseil particulier pour cette activité.';
 
-	/// fr: 'Pour acheter ou rassembler ce matériel, ajoutez une préparation au Planning et liez-y cette activité.'
-	String get hint => 'Pour acheter ou rassembler ce matériel, ajoutez une préparation au Planning et liez-y cette activité.';
+	/// fr: 'Planifiez cette activité : sa préparation se coche sur son bloc du Planning.'
+	String get hint => 'Planifiez cette activité : sa préparation se coche sur son bloc du Planning.';
 
 	/// fr: 'Retour à la fiche'
 	String get back => 'Retour à la fiche';
@@ -922,9 +922,6 @@ class Translations$planning$block$fr {
 	/// fr: 'Activité'
 	String get activityTitle => 'Activité';
 
-	/// fr: 'Nouvelle préparation'
-	String get newPreparationTitle => 'Nouvelle préparation';
-
 	/// fr: 'Ajouter au planning'
 	String get addTitle => 'Ajouter au planning';
 
@@ -940,12 +937,6 @@ class Translations$planning$block$fr {
 	/// fr: 'Repas, goûter, transition… à nommer'
 	String get addNamedHint => 'Repas, goûter, transition… à nommer';
 
-	/// fr: 'Une préparation'
-	String get addPreparation => 'Une préparation';
-
-	/// fr: 'Acheter, rassembler, imprimer… le matériel des activités à venir'
-	String get addPreparationHint => 'Acheter, rassembler, imprimer… le matériel des activités à venir';
-
 	/// fr: 'Choisir une activité'
 	String get chooseActivity => 'Choisir une activité';
 
@@ -954,9 +945,6 @@ class Translations$planning$block$fr {
 
 	/// fr: 'Repas, goûter, transition…'
 	String get labelHint => 'Repas, goûter, transition…';
-
-	/// fr: 'Courses, rassembler le matériel, imprimer…'
-	String get preparationLabelHint => 'Courses, rassembler le matériel, imprimer…';
 
 	/// fr: 'Changer d'activité'
 	String get change => 'Changer d\'activité';
@@ -1012,25 +1000,23 @@ class Translations$planning$preparation$fr {
 	/// fr: '{done} / {total}'
 	String progress({required Object done, required Object total}) => '${done} / ${total}';
 
-	/// fr: '{slot} · {name}'
-	String blockHeading({required Object slot, required Object name}) => '${slot} · ${name}';
+	/// fr: 'Prête'
+	String get ready => 'Prête';
 
-	/// fr: 'Rien à préparer pour l'instant : liez le matériel des activités à venir.'
-	String get empty => 'Rien à préparer pour l\'instant : liez le matériel des activités à venir.';
+	/// fr: 'Rien à préparer pour cette activité.'
+	String get empty => 'Rien à préparer pour cette activité.';
 
-	/// fr: 'Lier des activités'
-	String get link => 'Lier des activités';
-
-	/// fr: 'Commence avant cette préparation'
-	String get late => 'Commence avant cette préparation';
+	/// fr: 'Matériel'
+	String get material => 'Matériel';
 
 	/// fr: 'Atelier · {name}'
 	String workshop({required Object name}) => 'Atelier · ${name}';
 
+	/// fr: 'Mise en place'
+	String get setup => 'Mise en place';
+
 	/// fr: 'L'élément n'a pas pu être enregistré.'
 	String get toggleFailed => 'L\'élément n\'a pas pu être enregistré.';
-
-	late final Translations$planning$preparation$upcoming$fr upcoming = Translations$planning$preparation$upcoming$fr.internal(_root);
 }
 
 // Path: planning.dates
@@ -1607,51 +1593,6 @@ class Translations$activities$filters$profile$fr {
 	String get empty => 'Vos préférences n\'ont pas encore de filtres par défaut.';
 }
 
-// Path: planning.preparation.upcoming
-class Translations$planning$preparation$upcoming$fr {
-	Translations$planning$preparation$upcoming$fr.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: 'Activités à venir'
-	String get title => 'Activités à venir';
-
-	/// fr: 'Les {days} jours après le {date}'
-	String window({required Object days, required Object date}) => 'Les ${days} jours après le ${date}';
-
-	/// fr: 'Aucune activité prévue dans les {days} jours après cette préparation.'
-	String none({required Object days}) => 'Aucune activité prévue dans les ${days} jours après cette préparation.';
-
-	/// fr: '{selected} / {total} à préparer'
-	String selected({required Object selected, required Object total}) => '${selected} / ${total} à préparer';
-
-	/// fr: '(one) {{n} déjà prévu ailleurs} (other) {{n} déjà prévus ailleurs}'
-	String elsewhere({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
-		one: '${n} déjà prévu ailleurs',
-		other: '${n} déjà prévus ailleurs',
-	);
-
-	/// fr: 'Aussi dans : {names}'
-	String alsoIn({required Object names}) => 'Aussi dans : ${names}';
-
-	/// fr: 'Pas de matériel'
-	String get noMaterial => 'Pas de matériel';
-
-	/// fr: 'Voir le matériel'
-	String get showLines => 'Voir le matériel';
-
-	/// fr: 'Masquer le matériel'
-	String get hideLines => 'Masquer le matériel';
-
-	/// fr: 'Enregistrer'
-	String get save => 'Enregistrer';
-
-	/// fr: 'La préparation n'a pas pu être enregistrée.'
-	String get saveFailed => 'La préparation n\'a pas pu être enregistrée.';
-}
-
 // Path: ui.actions.results
 class Translations$ui$actions$results$fr {
 	Translations$ui$actions$results$fr.internal(this._root);
@@ -1800,7 +1741,7 @@ extension on Translations {
 			'activities.preparation.noMaterials' => 'Cette activité ne demande pas de matériel.',
 			'activities.preparation.noSetup' => 'Rien à installer avant le jeu.',
 			'activities.preparation.noAdvice' => 'Pas de conseil particulier pour cette activité.',
-			'activities.preparation.hint' => 'Pour acheter ou rassembler ce matériel, ajoutez une préparation au Planning et liez-y cette activité.',
+			'activities.preparation.hint' => 'Planifiez cette activité : sa préparation se coche sur son bloc du Planning.',
 			'activities.preparation.back' => 'Retour à la fiche',
 			'activities.screens.quick' => 'Mode rapide',
 			'activityEditor.screens.create' => 'Créer une activité',
@@ -1848,18 +1789,14 @@ extension on Translations {
 			'planning.block.newTitle' => 'Nouveau bloc',
 			'planning.block.newActivityTitle' => 'Nouvelle activité',
 			'planning.block.activityTitle' => 'Activité',
-			'planning.block.newPreparationTitle' => 'Nouvelle préparation',
 			'planning.block.addTitle' => 'Ajouter au planning',
 			'planning.block.addActivity' => 'Une activité',
 			'planning.block.addActivityHint' => 'À choisir dans le catalogue',
 			'planning.block.addNamed' => 'Un temps',
 			'planning.block.addNamedHint' => 'Repas, goûter, transition… à nommer',
-			'planning.block.addPreparation' => 'Une préparation',
-			'planning.block.addPreparationHint' => 'Acheter, rassembler, imprimer… le matériel des activités à venir',
 			'planning.block.chooseActivity' => 'Choisir une activité',
 			'planning.block.label' => 'Nom',
 			'planning.block.labelHint' => 'Repas, goûter, transition…',
-			'planning.block.preparationLabelHint' => 'Courses, rassembler le matériel, imprimer…',
 			'planning.block.change' => 'Changer d\'activité',
 			'planning.block.open' => 'Voir l\'activité',
 			'planning.block.date' => 'Date',
@@ -1875,23 +1812,12 @@ extension on Translations {
 			'planning.block.finished' => 'Activité terminée',
 			'planning.preparation.title' => 'À préparer',
 			'planning.preparation.progress' => ({required Object done, required Object total}) => '${done} / ${total}',
-			'planning.preparation.blockHeading' => ({required Object slot, required Object name}) => '${slot} · ${name}',
-			'planning.preparation.empty' => 'Rien à préparer pour l\'instant : liez le matériel des activités à venir.',
-			'planning.preparation.link' => 'Lier des activités',
-			'planning.preparation.late' => 'Commence avant cette préparation',
+			'planning.preparation.ready' => 'Prête',
+			'planning.preparation.empty' => 'Rien à préparer pour cette activité.',
+			'planning.preparation.material' => 'Matériel',
 			'planning.preparation.workshop' => ({required Object name}) => 'Atelier · ${name}',
+			'planning.preparation.setup' => 'Mise en place',
 			'planning.preparation.toggleFailed' => 'L\'élément n\'a pas pu être enregistré.',
-			'planning.preparation.upcoming.title' => 'Activités à venir',
-			'planning.preparation.upcoming.window' => ({required Object days, required Object date}) => 'Les ${days} jours après le ${date}',
-			'planning.preparation.upcoming.none' => ({required Object days}) => 'Aucune activité prévue dans les ${days} jours après cette préparation.',
-			'planning.preparation.upcoming.selected' => ({required Object selected, required Object total}) => '${selected} / ${total} à préparer',
-			'planning.preparation.upcoming.elsewhere' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} déjà prévu ailleurs', other: '${n} déjà prévus ailleurs', ), 
-			'planning.preparation.upcoming.alsoIn' => ({required Object names}) => 'Aussi dans : ${names}',
-			'planning.preparation.upcoming.noMaterial' => 'Pas de matériel',
-			'planning.preparation.upcoming.showLines' => 'Voir le matériel',
-			'planning.preparation.upcoming.hideLines' => 'Masquer le matériel',
-			'planning.preparation.upcoming.save' => 'Enregistrer',
-			'planning.preparation.upcoming.saveFailed' => 'La préparation n\'a pas pu être enregistrée.',
 			'planning.status.draft' => 'Brouillon',
 			'planning.status.preparing' => 'Préparation en cours',
 			'planning.status.ready' => 'Prêt',

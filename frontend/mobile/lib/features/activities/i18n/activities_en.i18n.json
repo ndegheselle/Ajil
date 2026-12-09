@@ -171,7 +171,7 @@
         "noMaterials": "This activity needs no materials.",
         "noSetup": "Nothing to set up before the game.",
         "noAdvice": "No particular advice for this activity.",
-        "hint": "To buy or gather this material, add a preparation to the planning and link this activity to it.",
+        "hint": "Plan this activity: its preparation is ticked off on its block of the planning.",
         "back": "Back to the sheet"
     },
     "screens": {

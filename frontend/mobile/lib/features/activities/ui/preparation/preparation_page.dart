@@ -15,8 +15,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-/// An activity's *Préparation* (A05): the material to gather — ticked off on a preparation of the
-/// planning, not here —; the set-up before the game; and the safety and tips to keep in mind.
+/// An activity's *Préparation* (A05): the material to gather and the set-up before the game —
+/// ticked off on the activity's block of the planning, not here —; and the safety and tips to
+/// keep in mind.
 /// Reached from the sheet, and goes back to it.
 class PreparationPage extends ConsumerWidget {
   const PreparationPage({super.key, required this.activityId});
@@ -104,7 +105,7 @@ class _TabBody extends StatelessWidget {
   );
 }
 
-/// The material, as a list to read: it is ticked off on a preparation of the planning.
+/// The material, as a list to read: it is ticked off on the activity's block of the planning.
 class _Materials extends StatelessWidget {
   const _Materials({required this.preparation});
 

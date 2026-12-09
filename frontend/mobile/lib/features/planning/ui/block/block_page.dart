@@ -4,9 +4,7 @@ import 'package:ajil/features/planning/models/scheduled_block.dart';
 import 'package:ajil/features/planning/routes.dart';
 import 'package:ajil/features/planning/state/block_editor.dart';
 import 'package:ajil/features/planning/state/block_run.dart';
-import 'package:ajil/features/planning/state/preparation.dart';
 import 'package:ajil/features/planning/ui/block/preparation_checklist.dart';
-import 'package:ajil/features/planning/ui/block/upcoming_sheet.dart';
 import 'package:ajil/features/planning/ui/calendar_dates.dart';
 import 'package:ajil/features/planning/ui/planning_text.dart';
 import 'package:ajil/ui/async/async_view.dart';
@@ -21,8 +19,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
 
-/// Adds a block at [start] on [day]: asks what to add — *Une activité*, *Un temps*, *Une
-/// préparation* —, then opens the new block's page.
+/// Adds a block at [start] on [day]: asks what to add — *Une activité*, *Un temps* —, then opens
+/// the new block's page.
 Future<void> startAdding(BuildContext context, WidgetRef ref, {required DateTime day, required int start}) async {
   final kind = await _askBlockKind(context);
   if (kind == null || !context.mounted) return;
@@ -57,13 +55,6 @@ Future<BlockKind?> _askBlockKind(BuildContext context) {
           suffix: const Icon(FLucideIcons.chevronRight),
           onPress: () => Navigator.of(sheetContext).pop(BlockKind.time),
         ),
-        FTile(
-          prefix: const Icon(FLucideIcons.listChecks),
-          title: Text(t.addPreparation),
-          subtitle: Text(t.addPreparationHint),
-          suffix: const Icon(FLucideIcons.chevronRight),
-          onPress: () => Navigator.of(sheetContext).pop(BlockKind.preparation),
-        ),
       ],
     ),
   );
@@ -71,9 +62,9 @@ Future<BlockKind?> _askBlockKind(BuildContext context) {
 
 /// A block's page, new or saved, full screen: a cross to leave it unsaved and *Enregistrer* in
 /// its header. Its activity — *Choisir une activité* until one is picked, in the catalogue, which
-/// comes back here — or its name, for a named time or a preparation; its day, its start and its
-/// length; a preparation's checklist, and *Lier des activités*; a saved activity's guided mode, to
-/// start, resume or run again; then the bin. Shows the block [openBlockProvider] holds.
+/// comes back here — or its name, for a named time; its day, its start and its length; a saved
+/// activity's guided mode, to start, resume or run again, and its checklist; then the bin. Shows
+/// the block [openBlockProvider] holds.
 class BlockPage extends ConsumerStatefulWidget {
   const BlockPage({super.key});
 
@@ -119,30 +110,6 @@ class _BlockFormState extends ConsumerState<_BlockForm> {
 
   BlockDraft get _edited => _draft.isActivity ? _draft : _draft.copyWith(label: _label.text);
 
-  /// The preparation as saved, which its checklist and upcoming activities are read for; null
-  /// for another block, and until a new one is saved.
-  late PreparationRef? _preparation = widget.draft.isPreparation && !widget.draft.isNew
-      ? (id: widget.draft.id, start: startOf(widget.draft))
-      : null;
-
-  /// Saves the preparation as it stands — its upcoming activities start from its time, and its
-  /// items point at it —, then opens them to link.
-  Future<void> _link() async {
-    final saved = await runAction(
-      context,
-      () => ref.read(blockEditorProvider).save(_edited),
-      failure: context.t.planning.block.saveFailed,
-    );
-    if (saved == null || !mounted) return;
-
-    final preparation = preparationRefOf(saved);
-    setState(() {
-      _draft = draftOf(saved);
-      _preparation = preparation;
-    });
-    await showUpcomingSheet(context, preparation);
-  }
-
   /// Saves the block, then back to the planning, which shows its day.
   Future<void> _save() async {
     final draft = _edited;
@@ -179,7 +146,6 @@ class _BlockFormState extends ConsumerState<_BlockForm> {
     final title = switch (_draft) {
       final draft when picksActivity => draft.isNew ? block.newActivityTitle : block.activityTitle,
       BlockDraft(isNew: false, :final label) => label,
-      BlockDraft(isPreparation: true) => block.newPreparationTitle,
       _ => block.newTitle,
     };
 
@@ -211,7 +177,7 @@ class _BlockFormState extends ConsumerState<_BlockForm> {
             FTextField(
               control: .managed(controller: _label),
               label: Text(block.label),
-              hint: _draft.isPreparation ? block.preparationLabelHint : block.labelHint,
+              hint: block.labelHint,
               maxLength: 200,
             ),
           FDateField.calendar(
@@ -247,21 +213,12 @@ class _BlockFormState extends ConsumerState<_BlockForm> {
               ),
             ],
           ),
-          if (_draft.isPreparation) ...[
-            PreparationChecklistView(preparation: _preparation),
-            ValueListenableBuilder(
-              valueListenable: _label,
-              builder: (context, value, _) => FButton(
-                variant: .outline,
-                prefix: const Icon(FLucideIcons.link),
-                onPress: canSave(_draft.copyWith(label: value.text)) ? _link : null,
-                child: Text(t.planning.preparation.link),
-              ),
-            ),
-          ],
           if (activityId != null && !_draft.isNew) _RunButton(blockId: _draft.id, activityId: activityId),
-          // A named time has no bin yet: only an activity and a preparation get one here.
-          if (!_draft.isNew && (picksActivity || _draft.isPreparation))
+          // Another activity picked has nothing ticked yet: its checklist shows once it is saved.
+          if (activityId != null && !_draft.isNew && activityId == widget.draft.activityId)
+            PreparationChecklistView(planned: (blockId: _draft.id, activityId: activityId)),
+          // A named time has no bin yet: only an activity gets one here.
+          if (!_draft.isNew && picksActivity)
             FButton(
               variant: .destructive,
               prefix: const Icon(FLucideIcons.trash2),

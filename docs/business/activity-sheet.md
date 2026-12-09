@@ -78,12 +78,13 @@ Three tabs: *Matériel*, *Installation*, *Conseils*.
 - *Installation*: what to set up, and how long it takes (*15 min*).
 - *Conseils*: safety (*vérifier les limites et les zones interdites*), and the other variant
   (*réduire la zone et adapter les déplacements*).
-- **Material is listed, not ticked**: it is ticked off on a [preparation](planning.md#a-preparation)
-  of the planning. A note at the end of the tabs says so.
+- **Material is listed, not ticked**: it is ticked off on the activity's
+  [block](planning.md#preparing-an-activity) of the planning. A note at the end of the tabs says
+  so.
 - At the bottom, *Retour à la fiche*.
 
-Planned, the activity's material is linked to a [preparation](preparation.md#preparation-blocks)
-of the planning, which ticks it off. When the activity is placed in an event, its material and
+Planned, the activity's material and set-up are [ticked off on its block](preparation.md#preparing-a-planned-activity)
+of the planning. When the activity is placed in an event, its material and
 preparation become the event's [tasks](preparation.md).
 
 ## Differs from the design
@@ -104,5 +105,5 @@ preparation become the event's [tasks](preparation.md).
   - *Installation* is the steps that prepare the game, each with its duration;
   - *Conseils* is the safety instructions and the tips of every step. The other variant's advice
     (*Variante intérieure*) is not there: an activity does not describe its variants;
-  - **nothing is ticked**: the design draws a checklist of the material, which a preparation of
-    the planning holds instead.
+  - **nothing is ticked**: the design draws a checklist of the material, which the activity's
+    block on the planning holds instead.

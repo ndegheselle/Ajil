@@ -526,7 +526,7 @@ class _Translations$activities$preparation$en extends Translations$activities$pr
 	@override String get noMaterials => 'This activity needs no materials.';
 	@override String get noSetup => 'Nothing to set up before the game.';
 	@override String get noAdvice => 'No particular advice for this activity.';
-	@override String get hint => 'To buy or gather this material, add a preparation to the planning and link this activity to it.';
+	@override String get hint => 'Plan this activity: its preparation is ticked off on its block of the planning.';
 	@override String get back => 'Back to the sheet';
 }
 
@@ -668,18 +668,14 @@ class _Translations$planning$block$en extends Translations$planning$block$fr {
 	@override String get newTitle => 'New block';
 	@override String get newActivityTitle => 'New activity';
 	@override String get activityTitle => 'Activity';
-	@override String get newPreparationTitle => 'New preparation';
 	@override String get addTitle => 'Add to the planning';
 	@override String get addActivity => 'An activity';
 	@override String get addActivityHint => 'Picked from the catalogue';
 	@override String get addNamed => 'A time';
 	@override String get addNamedHint => 'Meal, snack, transition… to name';
-	@override String get addPreparation => 'A preparation';
-	@override String get addPreparationHint => 'Buy, gather, print… the material of the activities ahead';
 	@override String get chooseActivity => 'Choose an activity';
 	@override String get label => 'Name';
 	@override String get labelHint => 'Meal, snack, transition…';
-	@override String get preparationLabelHint => 'Shopping, gather the material, print…';
 	@override String get change => 'Replace the activity';
 	@override String get open => 'Open the activity';
 	@override String get date => 'Date';
@@ -704,13 +700,12 @@ class _Translations$planning$preparation$en extends Translations$planning$prepar
 	// Translations
 	@override String get title => 'To prepare';
 	@override String progress({required Object done, required Object total}) => '${done} / ${total}';
-	@override String blockHeading({required Object slot, required Object name}) => '${slot} · ${name}';
-	@override String get empty => 'Nothing to prepare yet: link the material of the activities ahead.';
-	@override String get link => 'Link activities';
-	@override String get late => 'Starts before this preparation';
+	@override String get ready => 'Ready';
+	@override String get empty => 'Nothing to prepare for this activity.';
+	@override String get material => 'Material';
 	@override String workshop({required Object name}) => 'Workshop · ${name}';
+	@override String get setup => 'Set-up';
 	@override String get toggleFailed => 'The item could not be saved.';
-	@override late final _Translations$planning$preparation$upcoming$en upcoming = _Translations$planning$preparation$upcoming$en._(_root);
 }
 
 // Path: planning.dates
@@ -1070,29 +1065,6 @@ class _Translations$activities$filters$profile$en extends Translations$activitie
 	@override String get empty => 'Your preferences have no default filters yet.';
 }
 
-// Path: planning.preparation.upcoming
-class _Translations$planning$preparation$upcoming$en extends Translations$planning$preparation$upcoming$fr {
-	_Translations$planning$preparation$upcoming$en._(TranslationsEn root) : this._root = root, super.internal(root);
-
-	final TranslationsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Activities ahead';
-	@override String window({required Object days, required Object date}) => 'The ${days} days after ${date}';
-	@override String none({required Object days}) => 'No activity planned in the ${days} days after this preparation.';
-	@override String selected({required Object selected, required Object total}) => '${selected} / ${total} to prepare';
-	@override String elsewhere({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} already planned elsewhere',
-		other: '${n} already planned elsewhere',
-	);
-	@override String alsoIn({required Object names}) => 'Also in: ${names}';
-	@override String get noMaterial => 'No material';
-	@override String get showLines => 'Show the material';
-	@override String get hideLines => 'Hide the material';
-	@override String get save => 'Save';
-	@override String get saveFailed => 'The preparation could not be saved.';
-}
-
 // Path: ui.actions.results
 class _Translations$ui$actions$results$en extends Translations$ui$actions$results$fr {
 	_Translations$ui$actions$results$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -1239,7 +1211,7 @@ extension on TranslationsEn {
 			'activities.preparation.noMaterials' => 'This activity needs no materials.',
 			'activities.preparation.noSetup' => 'Nothing to set up before the game.',
 			'activities.preparation.noAdvice' => 'No particular advice for this activity.',
-			'activities.preparation.hint' => 'To buy or gather this material, add a preparation to the planning and link this activity to it.',
+			'activities.preparation.hint' => 'Plan this activity: its preparation is ticked off on its block of the planning.',
 			'activities.preparation.back' => 'Back to the sheet',
 			'activities.screens.quick' => 'Quick mode',
 			'activityEditor.screens.create' => 'New activity',
@@ -1287,18 +1259,14 @@ extension on TranslationsEn {
 			'planning.block.newTitle' => 'New block',
 			'planning.block.newActivityTitle' => 'New activity',
 			'planning.block.activityTitle' => 'Activity',
-			'planning.block.newPreparationTitle' => 'New preparation',
 			'planning.block.addTitle' => 'Add to the planning',
 			'planning.block.addActivity' => 'An activity',
 			'planning.block.addActivityHint' => 'Picked from the catalogue',
 			'planning.block.addNamed' => 'A time',
 			'planning.block.addNamedHint' => 'Meal, snack, transition… to name',
-			'planning.block.addPreparation' => 'A preparation',
-			'planning.block.addPreparationHint' => 'Buy, gather, print… the material of the activities ahead',
 			'planning.block.chooseActivity' => 'Choose an activity',
 			'planning.block.label' => 'Name',
 			'planning.block.labelHint' => 'Meal, snack, transition…',
-			'planning.block.preparationLabelHint' => 'Shopping, gather the material, print…',
 			'planning.block.change' => 'Replace the activity',
 			'planning.block.open' => 'Open the activity',
 			'planning.block.date' => 'Date',
@@ -1314,23 +1282,12 @@ extension on TranslationsEn {
 			'planning.block.finished' => 'Activity finished',
 			'planning.preparation.title' => 'To prepare',
 			'planning.preparation.progress' => ({required Object done, required Object total}) => '${done} / ${total}',
-			'planning.preparation.blockHeading' => ({required Object slot, required Object name}) => '${slot} · ${name}',
-			'planning.preparation.empty' => 'Nothing to prepare yet: link the material of the activities ahead.',
-			'planning.preparation.link' => 'Link activities',
-			'planning.preparation.late' => 'Starts before this preparation',
+			'planning.preparation.ready' => 'Ready',
+			'planning.preparation.empty' => 'Nothing to prepare for this activity.',
+			'planning.preparation.material' => 'Material',
 			'planning.preparation.workshop' => ({required Object name}) => 'Workshop · ${name}',
+			'planning.preparation.setup' => 'Set-up',
 			'planning.preparation.toggleFailed' => 'The item could not be saved.',
-			'planning.preparation.upcoming.title' => 'Activities ahead',
-			'planning.preparation.upcoming.window' => ({required Object days, required Object date}) => 'The ${days} days after ${date}',
-			'planning.preparation.upcoming.none' => ({required Object days}) => 'No activity planned in the ${days} days after this preparation.',
-			'planning.preparation.upcoming.selected' => ({required Object selected, required Object total}) => '${selected} / ${total} to prepare',
-			'planning.preparation.upcoming.elsewhere' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} already planned elsewhere', other: '${n} already planned elsewhere', ), 
-			'planning.preparation.upcoming.alsoIn' => ({required Object names}) => 'Also in: ${names}',
-			'planning.preparation.upcoming.noMaterial' => 'No material',
-			'planning.preparation.upcoming.showLines' => 'Show the material',
-			'planning.preparation.upcoming.hideLines' => 'Hide the material',
-			'planning.preparation.upcoming.save' => 'Save',
-			'planning.preparation.upcoming.saveFailed' => 'The preparation could not be saved.',
 			'planning.status.draft' => 'Draft',
 			'planning.status.preparing' => 'Being prepared',
 			'planning.status.ready' => 'Ready',

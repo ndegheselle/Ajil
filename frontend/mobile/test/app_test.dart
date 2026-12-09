@@ -121,7 +121,7 @@ void main() {
     expect(find.text('Un par équipe'), findsOneWidget);
 
     expect(find.text('Foulards'), findsOneWidget);
-    expect(find.byType(FCheckbox), findsNothing, reason: 'it is ticked off on a preparation of the planning');
+    expect(find.byType(FCheckbox), findsNothing, reason: 'it is ticked off on the activity planned');
 
     await tester.tap(find.text('Retour à la fiche'));
     await tester.pumpAndSettle();
@@ -322,7 +322,7 @@ void main() {
     expect(find.text('Repas'), findsOneWidget);
   });
 
-  testWidgets('a preparation links the material of an activity ahead, then ticks it off', (tester) async {
+  testWidgets('a planned activity is prepared on its block, which then shows it ready', (tester) async {
     final now = DateTime.now();
     final tomorrow = DateTime(now.year, now.month, now.day + 1, 10);
     await pumpApp(
@@ -366,6 +366,10 @@ void main() {
                   },
                 },
               ],
+              'steps': [
+                {'id': 's1', 'kind': 'PREPARE', 'title': 'Cacher les indices'},
+                {'id': 's2', 'kind': 'CONCLUSION', 'title': 'Le partage du butin'},
+              ],
             },
           },
         ],
@@ -384,36 +388,29 @@ void main() {
     );
     await tester.tap(find.text('Planning').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsLabel('Ajouter'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Une préparation'));
-    await tester.pumpAndSettle();
-    expect(find.text('Nouvelle préparation'), findsOneWidget);
+    expect(find.byIcon(FLucideIcons.clipboardList), findsOneWidget, reason: 'not prepared yet');
 
-    await tester.enterText(find.byType(EditableText).first, 'Courses');
+    final chip = find.text('La quête du remède').first;
+    await tester.ensureVisible(chip);
     await tester.pumpAndSettle();
-    final link = find.text('Lier des activités');
-    await tester.ensureVisible(link);
-    await tester.pumpAndSettle();
-    await tester.tap(link);
+    await tester.tap(chip);
     await tester.pumpAndSettle();
 
-    expect(find.text('Activités à venir'), findsOneWidget, reason: 'saved, then its activities ahead');
-    expect(find.textContaining('0 / 2 à préparer'), findsOneWidget);
-    await tester.tap(find.byType(FCheckbox));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('2 / 2 à préparer'), findsOneWidget, reason: 'all its material at once');
-    await tester.tap(find.text('Enregistrer'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Activités à venir'), findsNothing, reason: 'back on the preparation');
+    expect(find.text('À préparer'), findsOneWidget);
+    expect(find.text('0 / 3'), findsOneWidget);
     expect(find.text('Atelier · Le laboratoire'), findsOneWidget);
-    expect(find.text('0 / 2'), findsOneWidget);
-    await tester.ensureVisible(find.text('Foulards'));
+    for (final line in ['Foulards', 'Cartes indices', 'Cacher les indices']) {
+      await tester.ensureVisible(find.text(line));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(line));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Prête'), findsOneWidget, reason: 'every line ticked, and saved');
+
+    await tester.tap(find.bySemanticsLabel('Fermer'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Foulards'));
-    await tester.pumpAndSettle();
-    expect(find.text('1 / 2'), findsOneWidget, reason: 'ticked, and saved');
+    expect(find.byIcon(FLucideIcons.clipboardCheck), findsOneWidget, reason: 'the planning shows it ready');
+    expect(find.byIcon(FLucideIcons.clipboardList), findsNothing);
   });
 
   testWidgets('a planned activity starts in the guided mode from its block, which shows it started', (tester) async {

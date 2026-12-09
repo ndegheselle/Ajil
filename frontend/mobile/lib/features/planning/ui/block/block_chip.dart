@@ -1,4 +1,4 @@
-import 'package:ajil/features/planning/models/block_runs.dart';
+import 'package:ajil/features/planning/models/preparation.dart';
 import 'package:ajil/features/planning/models/scheduled_block.dart';
 import 'package:ajil/ui/theme/text.dart';
 import 'package:ajil/ui/theme/tokens.dart';
@@ -8,20 +8,18 @@ import 'package:forui/forui.dart';
 /// Below this width, a chip keeps only its label, on a thinner margin.
 const _narrowWidth = 48.0;
 
-/// What a chip on the planning stands for: an activity, a time the user named, a preparation, or
-/// an event.
-enum ChipKind { activity, named, preparation, event }
+/// What a chip on the planning stands for: an activity, a time the user named, or an event.
+enum ChipKind { activity, named, event }
 
 ChipKind chipKindOf(ScheduledBlock block) => switch (block.kind) {
   BlockKind.activity => ChipKind.activity,
   BlockKind.time => ChipKind.named,
-  BlockKind.preparation => ChipKind.preparation,
 };
 
 /// A block or an event on the planning: its label, and its [time] under it when there is room.
-/// An activity is filled in the primary colour; a named time is drawn on the secondary one, with
-/// a clock, and a preparation too, with a checklist; an event is outlined. An activity started
-/// from the planning shows a play sign, and one done a check.
+/// An activity is filled in the primary colour, and says where it stands: a list while it is not
+/// prepared, a ticked list once it is ready, a play sign once started, a check once done. A named
+/// time is drawn on the secondary colour, with a clock; an event is outlined.
 class PlanningChip extends StatelessWidget {
   const PlanningChip({
     super.key,
@@ -29,14 +27,14 @@ class PlanningChip extends StatelessWidget {
     required this.kind,
     this.time,
     this.highlighted = false,
-    this.progress = BlockProgress.planned,
+    this.status = BlockStatus.notPrepared,
   });
 
   final String label;
   final ChipKind kind;
 
-  /// Where an activity stands; see [blockRunsOf].
-  final BlockProgress progress;
+  /// Where an activity stands; see [statusOf].
+  final BlockStatus status;
 
   /// *9h30–10h15*; left out where the planning has no room for it.
   final String? time;
@@ -49,7 +47,7 @@ class PlanningChip extends StatelessWidget {
     final colors = context.theme.colors;
     final (background, foreground) = switch (kind) {
       ChipKind.activity => (colors.primary, colors.primaryForeground),
-      ChipKind.named || ChipKind.preparation => (colors.secondary, colors.secondaryForeground),
+      ChipKind.named => (colors.secondary, colors.secondaryForeground),
       ChipKind.event => (colors.background, colors.foreground),
     };
     final border = switch ((highlighted, kind)) {
@@ -57,12 +55,13 @@ class PlanningChip extends StatelessWidget {
       (false, ChipKind.event) => Border.all(color: colors.primary),
       (false, _) => null,
     };
-    final icon = switch ((kind, progress)) {
+    final icon = switch ((kind, status)) {
       (ChipKind.named, _) => FLucideIcons.clock,
-      (ChipKind.preparation, _) => FLucideIcons.listChecks,
-      (ChipKind.activity, BlockProgress.finished) => FLucideIcons.circleCheck,
-      (ChipKind.activity, BlockProgress.started) => FLucideIcons.circlePlay,
-      (ChipKind.activity, BlockProgress.planned) || (ChipKind.event, _) => null,
+      (ChipKind.activity, BlockStatus.notPrepared) => FLucideIcons.clipboardList,
+      (ChipKind.activity, BlockStatus.ready) => FLucideIcons.clipboardCheck,
+      (ChipKind.activity, BlockStatus.started) => FLucideIcons.circlePlay,
+      (ChipKind.activity, BlockStatus.finished) => FLucideIcons.circleCheck,
+      (ChipKind.event, _) => null,
     };
     // In a narrow column, the icon would leave no room for the label.
     Widget title(bool narrow) => Row(

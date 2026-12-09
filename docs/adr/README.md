@@ -35,7 +35,7 @@ got that shape. When the two disagree, architecture.md is wrong.
 | [0024](0024-mobile-app-uses-forui-theme.md) | The mobile app uses forui's own theme and icons | Accepted |
 | [0025](0025-structures-are-managed-in-a-web-app.md) | Structures are managed in a web app of their own | Proposed |
 | [0026](0026-fiches-are-imported-from-a-zip-written-at-the-source.md) | Fiches are imported from a zip, written as JSON at the source | Accepted |
-| [0027](0027-preparation-is-a-block-of-the-planning.md) | Preparation is a block of the planning, holding copies of the material it covers | Accepted |
+| [0027](0027-a-planned-activity-is-prepared-on-its-block.md) | A planned activity is prepared on its own block, its checklist read from the activity | Accepted |
 | [0028](0028-a-planned-activity-is-done-when-a-run-from-it-is.md) | A planned activity is done when a run started from its block is finished | Accepted |
 | [0029](0029-the-planning-calendar-is-kalender.md) | The planning's calendar is kalender, and a block opens on a page of its own | Accepted |
 

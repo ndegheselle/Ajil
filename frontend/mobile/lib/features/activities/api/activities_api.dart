@@ -16,6 +16,17 @@ class ActivitiesApi {
 
   Future<ActivityData?> byId(String id) => _activities.getById(id);
 
+  /// The activities among [ids] that still exist. None for no ids.
+  Future<List<ActivityData>> byIds(Iterable<String> ids) async {
+    final wanted = ids.toSet().toList();
+    if (wanted.isEmpty) return const [];
+    final found = await _activities.filter(
+      FilterGroup([Filter('id', wanted, operator: FilterOperator.equals)]),
+      PageRequest(page: 1, perPage: wanted.length),
+    );
+    return found.items;
+  }
+
   /// One page of the catalogue, searched and filtered.
   Future<Paginated<ActivityData>> catalogue(CatalogueFilters filters, String search, PageRequest page) =>
       _activities.filter(catalogueFilterOf(filters, search), page);
