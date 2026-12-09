@@ -11,32 +11,19 @@ import (
 
 const preparationItemsCollection = "planned_preparation_items"
 
-// registerPreparationItemCheck refuses an item whose two blocks are not its user's, whose
-// preparation is not a preparation block, or whose block is one. The collection's rules only
-// check the item's own `user`: a relation to someone else's block would pass them.
+// registerPreparationItemCheck refuses an item whose block is not one of its user's activity
+// blocks. The collection's rules only check the item's own `user`: a relation to someone else's
+// block would pass them.
 func registerPreparationItemCheck(app core.App) {
 	app.OnRecordValidate(preparationItemsCollection).BindFunc(func(e *core.RecordEvent) error {
-		user := e.Record.GetString("user")
-		errs := validation.Errors{}
-
-		preparation, err := findBlock(e.App, e.Record.GetString("preparation"))
-		if err != nil {
-			return err
-		}
-		if preparation != nil && (preparation.GetString("user") != user || preparation.GetString("kind") != "PREPARATION") {
-			errs["preparation"] = validation.NewError("validation_not_a_preparation", "Not one of the user's preparation blocks.")
-		}
-
 		block, err := findBlock(e.App, e.Record.GetString("block"))
 		if err != nil {
 			return err
 		}
-		if block != nil && (block.GetString("user") != user || block.GetString("kind") == "PREPARATION") {
-			errs["block"] = validation.NewError("validation_not_an_activity_block", "Not one of the user's activity blocks.")
-		}
-
-		if len(errs) > 0 {
-			return errs
+		if block != nil && (block.GetString("user") != e.Record.GetString("user") || block.GetString("kind") != "ACTIVITY") {
+			return validation.Errors{
+				"block": validation.NewError("validation_not_an_activity_block", "Not one of the user's activity blocks."),
+			}
 		}
 		return e.Next()
 	})
@@ -56,7 +43,7 @@ func findBlock(app core.App, id string) (*core.Record, error) {
 }
 
 // registerBlockActivityChange lets go of what a block held of its activity once it runs another
-// one: its preparation items, copies of the first one's material, are deleted, and its runs keep
+// one: its preparation items, the lines of the first one ticked, are deleted, and its runs keep
 // their activity but no longer point at it, so the block is not done. A block whose activity is
 // deleted keeps its items, as it keeps its label; its runs go with the activity.
 func registerBlockActivityChange(app core.App) {

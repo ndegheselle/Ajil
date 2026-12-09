@@ -1,6 +1,5 @@
-/// A block on the planning: an activity picked from the catalogue, a time the user names — a
-/// meal, a transition —, or a preparation — buying, gathering, printing, as its name says —, on a
-/// day, from a time, for a length.
+/// A block on the planning: an activity picked from the catalogue, or a time the user names — a
+/// meal, a transition —, on a day, from a time, for a length.
 library;
 
 import 'package:ajil/core/data/mapper.dart';
@@ -19,7 +18,7 @@ const minutesPerDay = 24 * 60;
 const blockStepMinutes = 5;
 
 /// What a block is. An activity block whose activity was deleted reads as a [time].
-enum BlockKind { activity, time, preparation }
+enum BlockKind { activity, time }
 
 class ScheduledBlock implements Identified {
   const ScheduledBlock({
@@ -51,7 +50,6 @@ class ScheduledBlock implements Identified {
   final BlockKind kind;
 
   bool get isActivity => activityId != null;
-  bool get isPreparation => kind == BlockKind.preparation;
 }
 
 /// Minutes since midnight of [moment]'s day, on the clock.
@@ -101,7 +99,7 @@ ScheduledBlock movedTo(ScheduledBlock block, DateTime day, int start) {
   );
 }
 
-/// A block being added or changed, as the edit sheet holds it.
+/// A block being added or changed, as its page holds it.
 class BlockDraft {
   const BlockDraft({
     required this.day,
@@ -126,7 +124,6 @@ class BlockDraft {
 
   bool get isNew => id.isEmpty;
   bool get isActivity => activityId != null;
-  bool get isPreparation => kind == BlockKind.preparation;
 
   BlockDraft copyWith({String? label, DateTime? day, int? start, int? minutes}) => BlockDraft(
     id: id,
@@ -167,8 +164,10 @@ BlockDraft withActivity(
   minutes: lengthOf(playMinutes),
 );
 
-/// Whether [draft] can be saved: an activity, or a time or a preparation with a name.
-bool canSave(BlockDraft draft) => draft.isActivity || draft.label.trim().isNotEmpty;
+/// Whether [draft] can be saved: an activity block once its activity is picked, a time once it
+/// has a name.
+bool canSave(BlockDraft draft) =>
+    draft.kind == BlockKind.activity ? draft.isActivity : draft.isActivity || draft.label.trim().isNotEmpty;
 
 /// When [draft] starts once saved: kept inside its day.
 DateTime startOf(BlockDraft draft) => _at(draft.day, clampStart(draft.start, draft.minutes));

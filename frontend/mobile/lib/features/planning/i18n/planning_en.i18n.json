@@ -33,17 +33,14 @@
         "newTitle": "New block",
         "newActivityTitle": "New activity",
         "activityTitle": "Activity",
-        "newPreparationTitle": "New preparation",
         "addTitle": "Add to the planning",
         "addActivity": "An activity",
         "addActivityHint": "Picked from the catalogue",
         "addNamed": "A time",
         "addNamedHint": "Meal, snack, transition… to name",
-        "addPreparation": "A preparation",
-        "addPreparationHint": "Buy, gather, print… the material of the activities ahead",
+        "chooseActivity": "Choose an activity",
         "label": "Name",
         "labelHint": "Meal, snack, transition…",
-        "preparationLabelHint": "Shopping, gather the material, print…",
         "change": "Replace the activity",
         "open": "Open the activity",
         "date": "Date",
@@ -61,28 +58,12 @@
     "preparation": {
         "title": "To prepare",
         "progress": "{done} / {total}",
-        "blockHeading": "{slot} · {name}",
-        "empty": "Nothing to prepare yet: link the material of the activities ahead.",
-        "link": "Link activities",
-        "late": "Starts before this preparation",
+        "ready": "Ready",
+        "empty": "Nothing to prepare for this activity.",
+        "material": "Material",
         "workshop": "Workshop · {name}",
-        "toggleFailed": "The item could not be saved.",
-        "upcoming": {
-            "title": "Activities ahead",
-            "window": "The {days} days after {date}",
-            "none": "No activity planned in the {days} days after this preparation.",
-            "selected": "{selected} / {total} to prepare",
-            "elsewhere": {
-                "one": "{n} already planned elsewhere",
-                "other": "{n} already planned elsewhere"
-            },
-            "alsoIn": "Also in: {names}",
-            "noMaterial": "No material",
-            "showLines": "Show the material",
-            "hideLines": "Hide the material",
-            "save": "Save",
-            "saveFailed": "The preparation could not be saved."
-        }
+        "setup": "Set-up",
+        "toggleFailed": "The item could not be saved."
     },
     "status(map)": {
         "draft": "Draft",

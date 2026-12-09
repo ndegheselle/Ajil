@@ -1,9 +1,8 @@
 /// What the planning shows: a view — the coming days, a day, a few days, a week or a month —
-/// around the day chosen, and the events and blocks of each of its days.
+/// around the day chosen, and the days the calendar has on screen.
 library;
 
 import 'package:ajil/features/planning/models/event.dart';
-import 'package:ajil/features/planning/models/scheduled_block.dart';
 
 /// How the planning shows its days. [schedule] lists what is coming; the others lay days out.
 enum CalendarMode { schedule, day, days, week, month }
@@ -29,9 +28,10 @@ class Period {
   int get hashCode => Object.hash(from, until);
 }
 
-/// The planning's view: how it shows its days, and the day chosen, which every view holds.
+/// The planning's view: how it shows its days, the day chosen, which every view holds, and the
+/// days on screen.
 class CalendarView {
-  const CalendarView({required this.mode, required this.day, this.dayCount = 3});
+  const CalendarView({required this.mode, required this.day, this.dayCount = 3, this.shown});
 
   final CalendarMode mode;
 
@@ -41,8 +41,23 @@ class CalendarView {
   /// How many days [CalendarMode.days] shows, kept while another mode is shown.
   final int dayCount;
 
-  CalendarView copyWith({CalendarMode? mode, DateTime? day, int? dayCount}) =>
-      CalendarView(mode: mode ?? this.mode, day: day ?? this.day, dayCount: dayCount ?? this.dayCount);
+  /// The days the calendar has on screen, once it said; null until then, and after another mode
+  /// is chosen.
+  final Period? shown;
+
+  /// The days on screen once the calendar said, else the days [mode] lays out from [day].
+  Period get period => shown ?? periodOf(this);
+
+  CalendarView copyWith({CalendarMode? mode, DateTime? day, int? dayCount}) {
+    final layout = (mode == null || mode == this.mode) && (dayCount == null || dayCount == this.dayCount);
+    return CalendarView(
+      mode: mode ?? this.mode,
+      day: day ?? this.day,
+      dayCount: dayCount ?? this.dayCount,
+      // Another layout lays out other days.
+      shown: layout ? shown : null,
+    );
+  }
 }
 
 /// The Monday of [day]'s week.
@@ -60,7 +75,7 @@ Period monthGridOf(DateTime day) {
 }
 
 /// The days [view] lays out: the day chosen, [CalendarView.dayCount] days from it, its week from
-/// Monday, or its month's weeks. The schedule is listed by month instead: see [scheduleMonthOf].
+/// Monday, or its month's weeks. The schedule is listed by month: this is its day alone.
 Period periodOf(CalendarView view) => switch (view.mode) {
   CalendarMode.day || CalendarMode.schedule => _days(view.day, 1),
   CalendarMode.days => _days(view.day, view.dayCount),
@@ -68,53 +83,25 @@ Period periodOf(CalendarView view) => switch (view.mode) {
   CalendarMode.month => monthGridOf(view.day),
 };
 
-/// The day chosen once [view] is swiped [steps] periods on — back when negative: a day, as many
-/// days as it shows, a week, or a month, which lands on the month's first day. The schedule does
-/// not swipe: it keeps its day.
-DateTime shiftedDay(CalendarView view, int steps) {
-  final day = view.day;
-  return switch (view.mode) {
-    CalendarMode.schedule => day,
-    CalendarMode.day => addDays(day, steps),
-    CalendarMode.days => addDays(day, steps * view.dayCount),
-    CalendarMode.week => addDays(day, steps * DateTime.daysPerWeek),
-    CalendarMode.month => DateTime(day.year, day.month + steps),
+/// Whether [day] is one of [period]'s days.
+bool isWithin(Period period, DateTime day) => !day.isBefore(period.from) && day.isBefore(period.until);
+
+/// The days of a range the calendar shows, from [start] to [end]: from [start]'s midnight to the
+/// midnight at or after [end], so a range ending at midnight does not take the day after.
+Period periodOfRange(DateTime start, DateTime end) {
+  final lastMidnight = dayOf(end);
+  return Period(dayOf(start), lastMidnight == end ? end : addDays(lastMidnight, 1));
+}
+
+/// [view] once the calendar shows [period]: the day chosen stays while it is on screen; otherwise
+/// the first day shown is chosen. A month's grid starts in the month before: it shows the month
+/// its middle falls in, whose first day is chosen instead.
+CalendarView showing(CalendarView view, Period period) {
+  final middle = addDays(period.from, DateTime.daysPerWeek * 2);
+  final day = switch (view.mode) {
+    CalendarMode.month when view.day.year == middle.year && view.day.month == middle.month => view.day,
+    CalendarMode.month => DateTime(middle.year, middle.month),
+    _ => isWithin(period, view.day) ? view.day : period.from,
   };
+  return CalendarView(mode: view.mode, day: day, dayCount: view.dayCount, shown: period);
 }
-
-/// The schedule's [index]th month from [from]: the rest of [from]'s month first, then each whole
-/// month after it.
-Period scheduleMonthOf(DateTime from, int index) {
-  if (index == 0) return Period(from, DateTime(from.year, from.month + 1));
-  return Period(DateTime(from.year, from.month + index), DateTime(from.year, from.month + index + 1));
-}
-
-/// Each day of [period], in order.
-List<DateTime> daysOf(Period period) => [
-  for (var day = period.from; day.isBefore(period.until); day = addDays(day, 1)) day,
-];
-
-/// A day and what it holds.
-class DayAgenda {
-  const DayAgenda(this.day, {this.events = const [], this.blocks = const []});
-
-  /// A local midnight.
-  final DateTime day;
-
-  /// Each in the order they start.
-  final List<PlanningEvent> events;
-  final List<ScheduledBlock> blocks;
-
-  bool get isEmpty => events.isEmpty && blocks.isEmpty;
-}
-
-/// What each of [days] holds: the events taking part of it, one over several days being on each,
-/// and the blocks starting on it.
-List<DayAgenda> agendaOf(List<DateTime> days, List<PlanningEvent> events, List<ScheduledBlock> blocks) => [
-  for (final day in days)
-    DayAgenda(
-      day,
-      events: sortedByStart(events.where((event) => overlaps(event, day, addDays(day, 1)))),
-      blocks: [...blocks.where((block) => dayOf(block.start) == day)]..sort((a, b) => a.start.compareTo(b.start)),
-    ),
-];

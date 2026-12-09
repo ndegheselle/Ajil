@@ -26,6 +26,9 @@ class _ControlledCatalogue implements ActivitiesApi {
 
   @override
   Future<ActivityData?> byId(String id) => throw UnimplementedError();
+
+  @override
+  Future<List<ActivityData>> byIds(Iterable<String> ids) => throw UnimplementedError();
 }
 
 class _NoDefaults implements FilterDefaultsApi {

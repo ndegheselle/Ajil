@@ -4,14 +4,41 @@ import 'package:ajil/features/planning/state/planning.dart';
 import 'package:ajil/features/user/state/session.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// The block open on its page, as the user left it there, or null when none is open. Kept in
+/// memory only: the page reads it as it opens, and again on coming back from picking an activity.
+class OpenBlockNotifier extends Notifier<BlockDraft?> {
+  @override
+  BlockDraft? build() => null;
+
+  void open(BlockDraft draft) => state = draft;
+}
+
+final openBlockProvider = NotifierProvider<OpenBlockNotifier, BlockDraft?>(OpenBlockNotifier.new);
+
 /// The block waiting for its activity while the user picks one in the catalogue — a new one at
 /// the slot chosen, or one being changed —, or null outside picking. Kept in memory only.
 class PickingNotifier extends Notifier<BlockDraft?> {
   @override
   BlockDraft? build() => null;
 
-  void start(BlockDraft draft) => state = draft;
+  /// Leaves [draft]'s page to pick its activity; the page opens again as it was left.
+  void start(BlockDraft draft) {
+    ref.read(openBlockProvider.notifier).open(draft);
+    state = draft;
+  }
 
+  /// The activity picked: the block's page opens again with it — see [withActivity] —, not saved
+  /// yet. Nothing when not picking.
+  void pick({required String activityId, required String name, required int playMinutes}) {
+    final draft = state;
+    if (draft == null) return;
+    ref
+        .read(openBlockProvider.notifier)
+        .open(withActivity(draft, activityId: activityId, name: name, playMinutes: playMinutes));
+    state = null;
+  }
+
+  /// Stops picking: the block's page opens again as it was left.
   void cancel() => state = null;
 }
 

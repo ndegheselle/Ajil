@@ -8,6 +8,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forui/forui.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:kalender/kalender.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/container.dart';
@@ -17,6 +19,7 @@ import 'support/fake_crud.dart';
 /// screens as a user would meet them.
 Future<void> pumpApp(WidgetTester tester, {Payload? user, Map<String, List<Payload>> seeds = const {}}) async {
   SharedPreferences.setMockInitialValues({});
+  await initializeDateFormatting();
   final preferences = await SharedPreferences.getInstance();
   LocaleSettings.setLocale(AppLocale.fr);
 
@@ -118,7 +121,7 @@ void main() {
     expect(find.text('Un par équipe'), findsOneWidget);
 
     expect(find.text('Foulards'), findsOneWidget);
-    expect(find.byType(FCheckbox), findsNothing, reason: 'it is ticked off on a preparation of the planning');
+    expect(find.byType(FCheckbox), findsNothing, reason: 'it is ticked off on the activity planned');
 
     await tester.tap(find.text('Retour à la fiche'));
     await tester.pumpAndSettle();
@@ -221,17 +224,12 @@ void main() {
     await tester.tap(find.text('Jour'));
     await tester.pumpAndSettle();
     expect(find.text('Sortie SG'), findsOneWidget, reason: 'today alone');
-    final tomorrow = DateTime(today.year, today.month, today.day + 1);
-    // The line builds days of other months, off screen, with the same numbers.
-    await tester.tap(
-      find.descendant(of: find.byType(FLineCalendar), matching: find.text('${tomorrow.day}')).hitTestable(),
-    );
+    await tester.fling(find.byType(KalenderView), const Offset(-400, 0), 1000);
     await tester.pumpAndSettle();
-    expect(find.text('Sortie SG'), findsNothing, reason: 'the day tapped in the line is shown');
-    await tester.tap(
-      find.descendant(of: find.byType(FLineCalendar), matching: find.text('${today.day}')).hitTestable(),
-    );
+    expect(find.text('Sortie SG'), findsNothing, reason: 'swiped to tomorrow');
+    await tester.fling(find.byType(KalenderView), const Offset(400, 0), 1000);
     await tester.pumpAndSettle();
+    expect(find.text('Sortie SG'), findsOneWidget, reason: 'back to today');
 
     await tester.tap(find.bySemanticsLabel('Affichage'));
     await tester.pumpAndSettle();
@@ -247,7 +245,7 @@ void main() {
     expect(find.text('9h30–17h30 · Préparation en cours'), findsOneWidget, reason: 'the schedule says when');
   });
 
-  testWidgets('an activity picked for the planning opens the edit sheet, and is saved on the day chosen', (
+  testWidgets('an activity block picks its activity in the catalogue, back on its page, and is saved there', (
     tester,
   ) async {
     await pumpApp(
@@ -269,23 +267,26 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Une activité'));
     await tester.pumpAndSettle();
-    expect(find.text('Choisissez une activité'), findsOneWidget, reason: 'the catalogue, picking');
+    expect(find.text('Nouvelle activité'), findsOneWidget, reason: "the block's page");
+    final save = find.bySemanticsLabel('Enregistrer');
+    expect(tester.widget<FButton>(find.ancestor(of: save, matching: find.byType(FButton))).onPress, isNull);
 
+    await tester.tap(find.text('Choisir une activité'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choisissez une activité'), findsOneWidget, reason: 'the catalogue, picking');
     await tester.tap(find.text('La quête du remède'));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Choisir cette activité'));
     await tester.pumpAndSettle();
-    expect(find.text('Nouvelle activité'), findsOneWidget, reason: 'its kind as the title');
-    expect(find.text('La quête du remède'), findsWidgets, reason: 'the activity picked, in the sheet');
 
-    // The sheet's, above the page's.
-    final save = find.bySemanticsLabel('Enregistrer').last;
-    await tester.ensureVisible(save);
-    await tester.pumpAndSettle();
-    await tester.tap(save);
+    expect(find.text('Nouvelle activité'), findsOneWidget, reason: "back on the block's page");
+    expect(find.text('La quête du remède'), findsOneWidget, reason: 'the activity picked');
+    expect(find.text('Changer d\'activité'), findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Enregistrer'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Choisissez une activité'), findsNothing, reason: 'back on the planning, picking done');
+    expect(find.text('Nouvelle activité'), findsNothing, reason: 'back on the planning');
+    expect(find.text('Choisissez une activité'), findsNothing, reason: 'picking done');
     expect(find.text('La quête du remède'), findsOneWidget, reason: 'the block, at 9h on the day chosen');
   });
 
@@ -306,26 +307,22 @@ void main() {
     await tester.tap(find.text('Un temps'));
     await tester.pumpAndSettle();
 
-    // The sheet's, above the page's.
-    final save = find.bySemanticsLabel('Enregistrer').last;
-    await tester.ensureVisible(save);
-    await tester.pumpAndSettle();
+    // In the page's header.
+    final save = find.bySemanticsLabel('Enregistrer');
     await tester.tap(save);
     await tester.pumpAndSettle();
     expect(find.text('Nouveau bloc'), findsOneWidget, reason: 'no name yet: nothing is saved');
 
     await tester.enterText(find.byType(EditableText).first, 'Repas');
     await tester.pumpAndSettle();
-    await tester.ensureVisible(save);
-    await tester.pumpAndSettle();
     await tester.tap(save);
     await tester.pumpAndSettle();
 
-    expect(find.text('Nouveau bloc'), findsNothing, reason: 'the sheet closed');
+    expect(find.text('Nouveau bloc'), findsNothing, reason: 'the page closed');
     expect(find.text('Repas'), findsOneWidget);
   });
 
-  testWidgets('a preparation links the material of an activity ahead, then ticks it off', (tester) async {
+  testWidgets('a planned activity is prepared on its block, which then shows it ready', (tester) async {
     final now = DateTime.now();
     final tomorrow = DateTime(now.year, now.month, now.day + 1, 10);
     await pumpApp(
@@ -369,6 +366,10 @@ void main() {
                   },
                 },
               ],
+              'steps': [
+                {'id': 's1', 'kind': 'PREPARE', 'title': 'Cacher les indices'},
+                {'id': 's2', 'kind': 'CONCLUSION', 'title': 'Le partage du butin'},
+              ],
             },
           },
         ],
@@ -387,36 +388,29 @@ void main() {
     );
     await tester.tap(find.text('Planning').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsLabel('Ajouter'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Une préparation'));
-    await tester.pumpAndSettle();
-    expect(find.text('Nouvelle préparation'), findsOneWidget);
+    expect(find.byIcon(FLucideIcons.clipboardList), findsOneWidget, reason: 'not prepared yet');
 
-    await tester.enterText(find.byType(EditableText).first, 'Courses');
+    final chip = find.text('La quête du remède').first;
+    await tester.ensureVisible(chip);
     await tester.pumpAndSettle();
-    final link = find.text('Lier des activités');
-    await tester.ensureVisible(link);
-    await tester.pumpAndSettle();
-    await tester.tap(link);
+    await tester.tap(chip);
     await tester.pumpAndSettle();
 
-    expect(find.text('Activités à venir'), findsOneWidget, reason: 'saved, then its activities ahead');
-    expect(find.textContaining('0 / 2 à préparer'), findsOneWidget);
-    await tester.tap(find.byType(FCheckbox));
-    await tester.pumpAndSettle();
-    expect(find.textContaining('2 / 2 à préparer'), findsOneWidget, reason: 'all its material at once');
-    await tester.tap(find.text('Enregistrer'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Activités à venir'), findsNothing, reason: 'back on the preparation');
+    expect(find.text('À préparer'), findsOneWidget);
+    expect(find.text('0 / 3'), findsOneWidget);
     expect(find.text('Atelier · Le laboratoire'), findsOneWidget);
-    expect(find.text('0 / 2'), findsOneWidget);
-    await tester.ensureVisible(find.text('Foulards'));
+    for (final line in ['Foulards', 'Cartes indices', 'Cacher les indices']) {
+      await tester.ensureVisible(find.text(line));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(line));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Prête'), findsOneWidget, reason: 'every line ticked, and saved');
+
+    await tester.tap(find.bySemanticsLabel('Fermer'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Foulards'));
-    await tester.pumpAndSettle();
-    expect(find.text('1 / 2'), findsOneWidget, reason: 'ticked, and saved');
+    expect(find.byIcon(FLucideIcons.clipboardCheck), findsOneWidget, reason: 'the planning shows it ready');
+    expect(find.byIcon(FLucideIcons.clipboardList), findsNothing);
   });
 
   testWidgets('a planned activity starts in the guided mode from its block, which shows it started', (tester) async {
@@ -474,6 +468,9 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text("Reprendre à l'étape 2"), findsOneWidget, reason: "back on the block's page");
+    await tester.tap(find.bySemanticsLabel('Fermer'));
     await tester.pumpAndSettle();
     expect(find.byIcon(FLucideIcons.circlePlay), findsOneWidget, reason: 'its chip shows it started');
     await openBlock();

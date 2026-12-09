@@ -54,7 +54,7 @@ String _days(Translations t, DateTime first, DateTime last) {
 /// The header's title: the month shown — *Décembre* —, or the two a few days span —
 /// *Novembre – décembre* —, with the year when it is not [today]'s.
 String viewTitle(Translations t, CalendarView view, DateTime today) {
-  final period = periodOf(view);
+  final period = view.period;
   final spansTwo = switch (view.mode) {
     CalendarMode.days || CalendarMode.week => period.from.month != period.lastDay.month,
     _ => false,

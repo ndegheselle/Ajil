@@ -354,7 +354,6 @@ export type EventsRecord = {
 export const PlannedBlocksKindOptions = {
 	"ACTIVITY": "ACTIVITY",
 	"TIME": "TIME",
-	"PREPARATION": "PREPARATION",
 } as const
 export type PlannedBlocksKindOptions = typeof PlannedBlocksKindOptions[keyof typeof PlannedBlocksKindOptions]
 export type PlannedBlocksRecord = {
@@ -369,14 +368,18 @@ export type PlannedBlocksRecord = {
 	user: RecordIdString
 }
 
+export const PlannedPreparationItemsKindOptions = {
+	"MATERIAL": "MATERIAL",
+	"SETUP": "SETUP",
+} as const
+export type PlannedPreparationItemsKindOptions = typeof PlannedPreparationItemsKindOptions[keyof typeof PlannedPreparationItemsKindOptions]
 export type PlannedPreparationItemsRecord = {
 	block: RecordIdString
 	created: IsoAutoDateString
-	done?: boolean
 	id: string
+	kind: PlannedPreparationItemsKindOptions
 	label: string
 	material?: RecordIdString
-	preparation: RecordIdString
 	quantity?: string
 	updated: IsoAutoDateString
 	user: RecordIdString

@@ -1,34 +1,31 @@
 # Preparation and inventory
 
-The tasks an event needs before it happens, who does them, and the material they use. Only
-preparation blocks are built, on the planning; the rest is not.
+The tasks an event needs before it happens, who does them, and the material they use. Only the
+preparation of each planned activity is built, on its block; the rest is not.
 
 | Screen | | Status |
 |---|---|---|
-| — | A preparation block of the planning | Built |
+| — | A planned activity's checklist, on its block | Built |
 | B15 | An event's *Préparation* | Not built |
 | B19 | *Attribuer une tâche* | Not built |
 | C02 | *Ma tâche* | Not built |
 | B20 | *Inventaire* of the structure | Not built |
 
-## Preparation blocks
+## Preparing a planned activity
 
-Buying, gathering and printing an activity's material is planned as a block of its own, before
-the activity: [a preparation](planning.md#a-preparation), named as the user likes — *Courses*,
-*Rassembler le matériel au local*. It links the material of the activity blocks of the 30 days
-after it, and ticks it off. It does not need an event, and is not assigned to anyone.
+What an activity needs before it is run is ticked off on its block of the planning:
+[its checklist](planning.md#preparing-an-activity), read from the activity — its own material,
+each workshop's, and its steps preparing the game. It does not need an event, and is not assigned
+to anyone ([ADR 0027](../adr/0027-a-planned-activity-is-prepared-on-its-block.md)).
 
-- **The material comes from the activity**, as the [sheet](activity-sheet.md#préparation-a05)
-  lists it: its own, and each workshop's. The set-up, the resources to print and the advice stay
-  on the sheet, and are not linked.
-- **A line is copied when it is linked**, and kept: changing the activity afterwards changes no
-  preparation.
-- **The same material can be in several preparations**, once in each.
-- **Ticking is saved** on the preparation, and changes no stock.
+- **Everything ticked makes the activity ready**, and the planning shows it.
+- **The same activity planned twice is prepared twice**, once on each block.
+- **Ticking is saved** on the block, and changes no stock.
+- The resources to print and the advice stay on the sheet, and are not ticked.
 
-The sheet's *Préparation* lists the material, and no longer ticks it.
+The sheet's *Préparation* lists the material and the set-up, and does not tick them.
 
-What follows is the design for events, which preparation blocks do not replace yet: tasks given to
+What follows is the design for events, which the planned activities' checklists do not replace yet: tasks given to
 someone, with a due date.
 
 ## Where tasks come from

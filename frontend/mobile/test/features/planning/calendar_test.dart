@@ -1,13 +1,9 @@
 import 'package:ajil/features/planning/models/calendar.dart';
 import 'package:ajil/features/planning/models/event.dart';
-import 'package:ajil/features/planning/models/scheduled_block.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 PlanningEvent event(String id, DateTime start, DateTime end) =>
     PlanningEvent(id: id, owner: 'u1', name: id, start: start, end: end);
-
-ScheduledBlock block(String id, DateTime start, DateTime end) =>
-    ScheduledBlock(id: id, user: 'u1', label: id, start: start, end: end);
 
 CalendarView view(CalendarMode mode, DateTime day, {int dayCount = 3}) =>
     CalendarView(mode: mode, day: day, dayCount: dayCount);
@@ -27,63 +23,40 @@ void main() {
       final grid = periodOf(view(CalendarMode.month, saturday));
 
       expect(grid, Period(DateTime(2026, 10, 26), DateTime(2026, 12, 7)));
-      expect(daysOf(grid), hasLength(6 * DateTime.daysPerWeek));
-    });
-
-    test('count a day as a day across a change of time', () {
-      // Clocks go back on the last Sunday of October in Europe.
-      final days = daysOf(periodOf(view(CalendarMode.week, DateTime(2026, 10, 21))));
-
-      expect(days.last, DateTime(2026, 10, 25));
-      expect(days.every((day) => day.hour == 0), isTrue);
     });
   });
 
-  group('a swipe', () {
+  test('the days on screen run from the first midnight to the one at or after the end', () {
+    final saturday = DateTime(2026, 11, 21);
+
+    expect(periodOfRange(saturday, DateTime(2026, 11, 23)), Period(saturday, DateTime(2026, 11, 23)));
+    expect(periodOfRange(saturday, DateTime(2026, 11, 22, 23, 59)), Period(saturday, DateTime(2026, 11, 23)));
+  });
+
+  group('once the calendar shows other days', () {
     final wednesday = DateTime(2026, 11, 18);
+    final week = Period(DateTime(2026, 11, 16), DateTime(2026, 11, 23));
+    final nextWeek = Period(DateTime(2026, 11, 23), DateTime(2026, 11, 30));
 
-    test('moves by a day, by as many days as shown, or by a week', () {
-      expect(shiftedDay(view(CalendarMode.day, wednesday), -1), DateTime(2026, 11, 17));
-      expect(shiftedDay(view(CalendarMode.days, wednesday, dayCount: 5), 2), DateTime(2026, 11, 28));
-      expect(shiftedDay(view(CalendarMode.week, wednesday), 1), DateTime(2026, 11, 25));
+    test('the day chosen stays while it is on screen, else the first shown is chosen', () {
+      expect(showing(view(CalendarMode.week, wednesday), week).day, wednesday);
+      expect(showing(view(CalendarMode.week, wednesday), nextWeek).day, DateTime(2026, 11, 23));
     });
 
-    test("lands on the next month's first day", () {
-      expect(shiftedDay(view(CalendarMode.month, DateTime(2026, 12, 31)), 2), DateTime(2027, 2));
+    test("a month's grid chooses its month's first day, not the days around it", () {
+      // December 2026's grid starts on Monday 30 November.
+      final december = Period(DateTime(2026, 11, 30), DateTime(2027, 1, 11));
+
+      expect(showing(view(CalendarMode.month, wednesday), december).day, DateTime(2026, 12));
+      expect(showing(view(CalendarMode.month, DateTime(2026, 12, 9)), december).day, DateTime(2026, 12, 9));
     });
 
-    test('leaves the schedule where it is', () {
-      expect(shiftedDay(view(CalendarMode.schedule, wednesday), 3), wednesday);
-    });
-  });
+    test('the view says its title from them, until another mode lays out others', () {
+      final shown = showing(view(CalendarMode.days, wednesday), week);
 
-  test("the schedule starts with the rest of the day's month, then lists whole months", () {
-    final from = DateTime(2026, 12, 5);
-
-    expect(scheduleMonthOf(from, 0), Period(from, DateTime(2027)));
-    expect(scheduleMonthOf(from, 2), Period(DateTime(2027, 2), DateTime(2027, 3)));
-  });
-
-  group("a day's agenda", () {
-    final days = daysOf(Period(DateTime(2026, 11, 20), DateTime(2026, 11, 23)));
-
-    test('holds an event on every day it takes part of, one ending at midnight ending the day before', () {
-      final weekend = event('weekend', DateTime(2026, 11, 20, 18), DateTime(2026, 11, 22));
-
-      final agenda = agendaOf(days, [weekend], const []);
-
-      expect([for (final day in agenda) day.events.length], [1, 1, 0]);
-    });
-
-    test('holds a block on the day it starts only, in the order they start', () {
-      final late = block('late', DateTime(2026, 11, 21, 14), DateTime(2026, 11, 21, 15));
-      final night = block('night', DateTime(2026, 11, 21, 23), DateTime(2026, 11, 22, 1));
-      final early = block('early', DateTime(2026, 11, 21, 9), DateTime(2026, 11, 21, 10));
-
-      final agenda = agendaOf(days, const [], [late, night, early]);
-
-      expect([for (final block in agenda[1].blocks) block.id], ['early', 'late', 'night']);
-      expect(agenda[2].isEmpty, isTrue);
+      expect(shown.period, week);
+      expect(shown.copyWith(day: DateTime(2026, 11, 20)).period, week);
+      expect(shown.copyWith(mode: CalendarMode.day).period, Period(wednesday, DateTime(2026, 11, 19)));
     });
   });
 

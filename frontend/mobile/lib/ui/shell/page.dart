@@ -72,12 +72,14 @@ class TabHeader extends StatelessWidget {
 }
 
 /// A full-screen view's header: back, and its title. [onBack] defaults to popping the route.
+/// [closes] draws the back button as a cross, for a view left without saving what it edits.
 class BackHeader extends StatelessWidget {
-  const BackHeader({super.key, required this.title, this.onBack, this.trailing = const []});
+  const BackHeader({super.key, required this.title, this.onBack, this.trailing = const [], this.closes = false});
 
   final String title;
   final VoidCallback? onBack;
   final List<Widget> trailing;
+  final bool closes;
 
   @override
   Widget build(BuildContext context) {
@@ -88,11 +90,13 @@ class BackHeader extends StatelessWidget {
         children: [
           FButton.icon(
             variant: .ghost,
-            semanticsLabel: context.t.ui.actions.back,
+            semanticsLabel: closes ? context.t.ui.actions.close : context.t.ui.actions.back,
             onPress: onBack ?? () => Navigator.of(context).maybePop(),
-            child: const Icon(FLucideIcons.chevronLeft),
+            child: Icon(closes ? FLucideIcons.x : FLucideIcons.chevronLeft),
           ),
-          Expanded(child: Text(title, style: context.headingText, maxLines: 1, overflow: TextOverflow.ellipsis)),
+          Expanded(
+            child: Text(title, style: context.headingText, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ),
           ...trailing,
         ],
       ),
@@ -115,7 +119,9 @@ class BottomActionBar extends StatelessWidget {
       padding: const .symmetric(horizontal: AppSpaces.page, vertical: AppSpaces.spacing),
       decoration: BoxDecoration(
         color: colors.background,
-        border: Border(top: BorderSide(color: colors.border, width: context.theme.style.borderWidth)),
+        border: Border(
+          top: BorderSide(color: colors.border, width: context.theme.style.borderWidth),
+        ),
       ),
       child: Column(mainAxisSize: MainAxisSize.min, spacing: AppSpaces.sm, children: children),
     );
@@ -135,18 +141,12 @@ class PageScroll extends StatelessWidget {
   Widget build(BuildContext context) {
     final content = Padding(
       padding: const .symmetric(horizontal: AppSpaces.page, vertical: AppSpaces.spacing),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: AppSpaces.spacing,
-        children: children,
-      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: AppSpaces.spacing, children: children),
     );
 
     return SingleChildScrollView(
       controller: controller,
-      child: top == null
-          ? content
-          : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [top!, content]),
+      child: top == null ? content : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [top!, content]),
     );
   }
 }
