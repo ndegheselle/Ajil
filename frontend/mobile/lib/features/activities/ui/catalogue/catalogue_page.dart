@@ -13,6 +13,7 @@ import 'package:ajil/ui/i18n/strings.g.dart';
 import 'package:ajil/ui/inputs/fields.dart';
 import 'package:ajil/ui/inputs/pills.dart';
 import 'package:ajil/ui/shell/page.dart';
+import 'package:ajil/ui/theme/brand.dart';
 import 'package:ajil/ui/theme/tokens.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,6 +40,7 @@ class CataloguePage extends ConsumerWidget {
     };
 
     return AppPage(
+      rubric: Rubric.discover,
       header: TabHeader(title: t.title),
       // The gutter is the tabs': it insets their bar and every segment alike.
       body: Padding(

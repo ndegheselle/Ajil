@@ -5,6 +5,7 @@ import 'package:ajil/features/pedagogy/resources/routes.dart';
 import 'package:ajil/features/pedagogy/threads/routes.dart';
 import 'package:ajil/ui/i18n/strings.g.dart';
 import 'package:ajil/ui/shell/coming_soon_page.dart';
+import 'package:ajil/ui/theme/brand.dart';
 import 'package:ajil/ui/shell/pages.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
@@ -17,6 +18,6 @@ abstract final class PedagogyRoutes {
 GoRoute pedagogyTab(GlobalKey<NavigatorState> root) => GoRoute(
   path: PedagogyRoutes.tab,
   pageBuilder: (context, state) =>
-      tabPage(state, ComingSoonPage(title: context.t.pedagogy.screens.tab, wireframe: 'D01', isTab: true)),
+      tabPage(state, ComingSoonPage(title: context.t.pedagogy.screens.tab, wireframe: 'D01', rubric: Rubric.pedagogy)),
   routes: [threadsRoute, resourcesRoute(root)],
 );

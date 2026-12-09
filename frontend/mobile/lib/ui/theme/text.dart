@@ -1,19 +1,29 @@
-/// The text styles the screens use, from forui's touch typography: `Text(title, style: context.headingText)`.
+/// The text styles the screens use, from the theme's typography: `Text(title, style: context.headingText)`.
+/// Titles are in the display font, the rest in the body font (`brand.dart`).
 library;
 
+import 'package:ajil/ui/theme/brand.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 extension AppText on BuildContext {
+  FTypeface get _display => theme.typography.display;
   FTypeface get _body => theme.typography.body;
   Color get _foreground => theme.colors.foreground;
   Color get _muted => theme.colors.mutedForeground;
 
-  /// A tab page's title, and a full-screen view's subject ("Préparation", "Sortie SG").
-  TextStyle get titleText => _body.xl.copyWith(fontWeight: FontWeight.w700, color: _foreground);
+  /// A tab's name, on its coloured header ("Découvrir").
+  TextStyle get tabTitleText => _display.xl2.copyWith(fontWeight: FontWeight.w800, color: _foreground);
+
+  /// A full-screen view's subject ("Préparation", "Sortie SG").
+  TextStyle get titleText => _display.xl.copyWith(fontWeight: FontWeight.w800, color: _foreground);
 
   /// A header's title, a card's title.
   TextStyle get headingText => _body.sm.copyWith(fontWeight: FontWeight.w700, color: _foreground);
+
+  /// An activity's name on its card.
+  TextStyle get coverText =>
+      _body.sm.copyWith(fontFamily: AppFonts.cover, fontWeight: FontWeight.w600, color: _foreground);
 
   TextStyle get bodyText => _body.xs.copyWith(color: _foreground);
 

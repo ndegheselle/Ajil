@@ -1,6 +1,6 @@
 # 0024. The mobile app uses forui's own theme and icons
 
-Status: Accepted.
+Status: Palette superseded by [0030](0030-the-mobile-look-is-one-brand-file.md); the icons still hold.
 
 ## Context
 

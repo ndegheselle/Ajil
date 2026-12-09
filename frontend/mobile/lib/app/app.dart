@@ -2,6 +2,8 @@ import 'package:ajil/app/router.dart';
 import 'package:ajil/features/user/models/preferences.dart';
 import 'package:ajil/features/user/state/preferences.dart';
 import 'package:ajil/ui/i18n/strings.g.dart';
+import 'package:ajil/ui/theme/brand.dart';
+import 'package:ajil/ui/theme/theme.dart';
 import 'package:ajil/ui/theme/tokens.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,8 +18,8 @@ void applyLanguage(String? language) {
   }
 }
 
-/// The app: a `WidgetsApp`, not a `MaterialApp` — forui draws every control. forui's neutral
-/// theme, its toaster and our router.
+/// The app: a `WidgetsApp`, not a `MaterialApp` — forui draws every control. Our theme
+/// (`ui/theme/brand.dart`), forui's toaster and our router.
 class AjilApp extends ConsumerWidget {
   const AjilApp({super.key});
 
@@ -30,7 +32,7 @@ class AjilApp extends ConsumerWidget {
 
     return WidgetsApp.router(
       title: 'Ajil',
-      color: FColors.neutralLight.primary,
+      color: lightColors.primary,
       routerConfig: ref.watch(routerProvider),
       locale: TranslationProvider.of(context).flutterLocale,
       supportedLocales: AppLocaleUtils.supportedLocales,
@@ -38,7 +40,7 @@ class AjilApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       builder: (context, child) {
         final deviceIsDark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
-        final data = isDark(theme, deviceIsDark: deviceIsDark) ? FTheme.neutral.dark.touch : FTheme.neutral.light.touch;
+        final data = appTheme(isDark(theme, deviceIsDark: deviceIsDark) ? .dark : .light);
 
         return FTheme(
           data: data,

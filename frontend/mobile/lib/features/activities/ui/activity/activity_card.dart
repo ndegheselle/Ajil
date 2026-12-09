@@ -77,7 +77,7 @@ class ActivityCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: AppSpaces.xxs,
                   children: [
-                    Text(activity.name, style: context.headingText),
+                    Text(activity.name, style: context.coverText),
                     Text(factsOf(t, activity), style: context.captionText),
                   ],
                 ),

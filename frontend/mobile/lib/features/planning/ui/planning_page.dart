@@ -5,6 +5,7 @@ import 'package:ajil/features/planning/ui/calendar/planning_calendar.dart';
 import 'package:ajil/features/planning/ui/calendar/planning_header.dart';
 import 'package:ajil/ui/i18n/strings.g.dart';
 import 'package:ajil/ui/shell/page.dart';
+import 'package:ajil/ui/theme/brand.dart';
 import 'package:ajil/ui/theme/tokens.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +20,7 @@ class PlanningPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return AppPage(
+      rubric: Rubric.planning,
       header: const PlanningHeader(),
       body: Stack(
         children: [

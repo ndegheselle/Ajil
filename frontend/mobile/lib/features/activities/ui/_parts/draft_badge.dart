@@ -8,5 +8,5 @@ class DraftBadge extends StatelessWidget {
   const DraftBadge({super.key});
 
   @override
-  Widget build(BuildContext context) => FBadge(child: Text(context.t.activities.draft, style: context.overlineText));
+  Widget build(BuildContext context) => FBadge(variant: .outline, child: Text(context.t.activities.draft, style: context.overlineText));
 }

@@ -70,7 +70,7 @@ class _DateButton extends ConsumerWidget {
               Flexible(
                 child: Text(
                   viewTitle(context.t, view, today),
-                  style: context.titleText,
+                  style: context.tabTitleText,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

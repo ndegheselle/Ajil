@@ -1,5 +1,5 @@
 /// The spacings forui's theme does not hold. Colours, radii, borders and font sizes come from
-/// `context.theme`: forui's neutral theme.
+/// `context.theme`, built from `brand.dart`.
 library;
 
 /// Every padding and gap in the app is one of these: `check_architecture.dart` fails on a number

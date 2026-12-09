@@ -32,12 +32,13 @@ got that shape. When the two disagree, architecture.md is wrong.
 | [0021](0021-the-mobile-app-mirrors-the-web-layers.md) | The mobile app mirrors the web's slices and layers | Accepted |
 | [0022](0022-mobile-specs-live-in-test.md) | Mobile specs live in `test/`, mirroring `lib/` | Accepted |
 | [0023](0023-unbuilt-screens-throw-at-the-api-seam.md) | A screen not built yet has its route, and says *Bientôt disponible* | Accepted |
-| [0024](0024-mobile-app-uses-forui-theme.md) | The mobile app uses forui's own theme and icons | Accepted |
+| [0024](0024-mobile-app-uses-forui-theme.md) | The mobile app uses forui's own theme and icons | Palette superseded by 0030 |
 | [0025](0025-structures-are-managed-in-a-web-app.md) | Structures are managed in a web app of their own | Proposed |
 | [0026](0026-fiches-are-imported-from-a-zip-written-at-the-source.md) | Fiches are imported from a zip, written as JSON at the source | Accepted |
 | [0027](0027-a-planned-activity-is-prepared-on-its-block.md) | A planned activity is prepared on its own block, its checklist read from the activity | Accepted |
 | [0028](0028-a-planned-activity-is-done-when-a-run-from-it-is.md) | A planned activity is done when a run started from its block is finished | Accepted |
 | [0029](0029-the-planning-calendar-is-kalender.md) | The planning's calendar is kalender, and a block opens on a page of its own | Accepted |
+| [0030](0030-the-mobile-look-is-one-brand-file.md) | The mobile app's look is one brand file, and each tab has its colour | Accepted |
 
 ## Writing a new one
 

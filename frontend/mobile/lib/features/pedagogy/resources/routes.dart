@@ -2,6 +2,7 @@
 
 import 'package:ajil/ui/i18n/strings.g.dart';
 import 'package:ajil/ui/shell/coming_soon_page.dart';
+import 'package:ajil/ui/theme/brand.dart';
 import 'package:ajil/ui/shell/pages.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
@@ -15,7 +16,7 @@ abstract final class ResourcesRoutes {
 GoRoute resourcesRoute(GlobalKey<NavigatorState> root) => GoRoute(
   path: 'resources',
   pageBuilder: (context, state) =>
-      tabPage(state, ComingSoonPage(title: context.t.resources.screens.list, wireframe: 'D09 · D11', isTab: true)),
+      tabPage(state, ComingSoonPage(title: context.t.resources.screens.list, wireframe: 'D09 · D11', rubric: Rubric.pedagogy)),
   routes: [
     GoRoute(
       path: ':id',

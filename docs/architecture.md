@@ -50,7 +50,7 @@ sequenceDiagram
 ## The mobile app
 
 `frontend/mobile/` is Flutter, on [forui](https://forui.dev)'s widgets
-([ADR 0020](adr/0020-clients-use-a-flutter-app.md), [0024](adr/0024-mobile-app-uses-forui-theme.md)).
+([ADR 0020](adr/0020-clients-use-a-flutter-app.md), [0024](adr/0024-mobile-app-uses-forui-theme.md), [0030](adr/0030-the-mobile-look-is-one-brand-file.md)).
 It has the web's shape, layer for layer ([ADR 0021](adr/0021-the-mobile-app-mirrors-the-web-layers.md)):
 
 ```mermaid
@@ -78,6 +78,9 @@ flowchart LR
 - `dart run tool/check_architecture.dart` fails when a boundary is crossed.
 - **Every toast goes through `showAppToast`** (`ui/overlays/toast.dart`): at the bottom, over any
   sheet, dismissed by a swipe right. The check fails on a `showFToast` anywhere else.
+- **The look is `ui/theme/brand.dart`**: palette, fonts, radii and each tab's colour
+  ([ADR 0030](adr/0030-the-mobile-look-is-one-brand-file.md)). Widgets read colour roles from
+  `context.theme`, never a value: restyling is editing that one file.
 - **Every padding and gap is an `AppSpaces`** (`ui/theme/tokens.dart`): a scale from `xxs` (2) to
   `xxxl` (48), with `spacing` and `page` naming the usual two. The check fails on a number in an
   `EdgeInsets`, a `spacing:` or a spacer `SizedBox` anywhere else. Sizes stay where they are used.

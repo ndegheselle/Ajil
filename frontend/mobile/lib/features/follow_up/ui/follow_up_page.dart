@@ -6,6 +6,7 @@ import 'package:ajil/ui/async/async_view.dart';
 import 'package:ajil/ui/content/surfaces.dart';
 import 'package:ajil/ui/i18n/strings.g.dart';
 import 'package:ajil/ui/shell/page.dart';
+import 'package:ajil/ui/theme/brand.dart';
 import 'package:ajil/ui/theme/tokens.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -31,6 +32,7 @@ class FollowUpPage extends StatelessWidget {
     };
 
     return AppPage(
+      rubric: Rubric.followUp,
       header: TabHeader(title: t.screens.tab),
       // The gutter is the tabs': it insets their bar and every segment alike.
       body: Padding(

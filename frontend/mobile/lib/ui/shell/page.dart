@@ -2,14 +2,19 @@
 library;
 
 import 'package:ajil/ui/i18n/strings.g.dart';
+import 'package:ajil/ui/theme/brand.dart';
 import 'package:ajil/ui/theme/text.dart';
+import 'package:ajil/ui/theme/theme.dart';
 import 'package:ajil/ui/theme/tokens.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
 /// A screen: the page colour, the safe area, a header, the body and an optional action bar.
+///
+/// A dock tab's page gives its [rubric]: its header is drawn on the tab's colour, in the colours
+/// of `rubricTheme`, and its body on a rounded sheet over it.
 class AppPage extends StatelessWidget {
-  const AppPage({super.key, required this.header, required this.body, this.actions});
+  const AppPage({super.key, required this.header, required this.body, this.actions, this.rubric});
 
   final Widget header;
   final Widget body;
@@ -17,20 +22,64 @@ class AppPage extends StatelessWidget {
   /// Stays at the bottom while the body scrolls. See [BottomActionBar].
   final Widget? actions;
 
+  final Rubric? rubric;
+
   @override
   Widget build(BuildContext context) {
+    final rubric = this.rubric;
+
     return ColoredBox(
-      color: context.theme.colors.background,
+      color: rubric == null ? context.theme.colors.background : rubricColors(rubric).background,
       child: SafeArea(
         bottom: actions != null,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            header,
-            Expanded(child: body),
+            if (rubric == null) header else _RubricHeader(rubric: rubric, child: header),
+            Expanded(child: rubric == null ? body : _Sheet(child: body)),
             ?actions,
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _RubricHeader extends StatelessWidget {
+  const _RubricHeader({required this.rubric, required this.child});
+
+  final Rubric rubric;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final data = rubricTheme(rubric, context.theme.colors.brightness);
+
+    return FTheme(
+      data: data,
+      child: IconTheme.merge(
+        data: IconThemeData(color: data.colors.foreground),
+        child: Padding(padding: const .only(bottom: AppSpaces.xl), child: child),
+      ),
+    );
+  }
+}
+
+/// The page's colour over the rubric's, with round top corners.
+class _Sheet extends StatelessWidget {
+  const _Sheet({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final corner = context.theme.style.borderRadius.xl3.topLeft;
+
+    return ClipRRect(
+      borderRadius: .vertical(top: corner),
+      child: ColoredBox(
+        color: context.theme.colors.background,
+        child: Padding(padding: const .only(top: AppSpaces.sm), child: child),
       ),
     );
   }
@@ -50,7 +99,8 @@ class TabHeaderActions extends InheritedWidget {
   bool updateShouldNotify(TabHeaderActions oldWidget) => actions != oldWidget.actions;
 }
 
-/// A tab page's header: its title, large, and the shell's actions.
+/// A tab page's header: its title, large, and the shell's actions. Goes in an [AppPage] with a
+/// rubric.
 class TabHeader extends StatelessWidget {
   const TabHeader({super.key, required this.title});
 
@@ -63,7 +113,7 @@ class TabHeader extends StatelessWidget {
       child: Row(
         spacing: AppSpaces.spacing,
         children: [
-          Expanded(child: Text(title, style: context.titleText)),
+          Expanded(child: Text(title, style: context.tabTitleText)),
           ...TabHeaderActions.of(context),
         ],
       ),

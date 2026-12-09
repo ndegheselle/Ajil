@@ -3,6 +3,7 @@
 
 import 'package:ajil/ui/i18n/strings.g.dart';
 import 'package:ajil/ui/shell/coming_soon_page.dart';
+import 'package:ajil/ui/theme/brand.dart';
 import 'package:ajil/ui/shell/pages.dart';
 import 'package:go_router/go_router.dart';
 
@@ -16,7 +17,7 @@ abstract final class ThreadsRoutes {
 final threadsRoute = GoRoute(
   path: 'threads',
   pageBuilder: (context, state) =>
-      tabPage(state, ComingSoonPage(title: context.t.threads.screens.list, wireframe: 'D02', isTab: true)),
+      tabPage(state, ComingSoonPage(title: context.t.threads.screens.list, wireframe: 'D02', rubric: Rubric.pedagogy)),
   routes: [
     GoRoute(
       path: ':id',
