@@ -973,14 +973,14 @@ class Translations$planning$block$fr {
 	/// fr: 'Le bloc n'a pas pu être retiré.'
 	String get removeFailed => 'Le bloc n\'a pas pu être retiré.';
 
-	/// fr: 'Lancer le mode guidé'
-	String get run => 'Lancer le mode guidé';
+	/// fr: 'Lancer'
+	String get run => 'Lancer';
 
 	/// fr: 'Reprendre à l'étape {step}'
 	String resume({required Object step}) => 'Reprendre à l\'étape ${step}';
 
-	/// fr: 'Relancer le mode guidé'
-	String get runAgain => 'Relancer le mode guidé';
+	/// fr: 'Relancer'
+	String get runAgain => 'Relancer';
 
 	/// fr: 'Activité terminée'
 	String get finished => 'Activité terminée';
@@ -1224,6 +1224,12 @@ class Translations$ui$actions$fr {
 
 	/// fr: 'Remplacer'
 	String get replace => 'Remplacer';
+
+	/// fr: 'Modifier'
+	String get edit => 'Modifier';
+
+	/// fr: 'Plus d'actions'
+	String get more => 'Plus d\'actions';
 
 	late final Translations$ui$actions$results$fr results = Translations$ui$actions$results$fr.internal(_root);
 }
@@ -1806,9 +1812,9 @@ extension on Translations {
 			'planning.block.saveFailed' => 'Le bloc n\'a pas pu être enregistré.',
 			'planning.block.moveFailed' => 'Le bloc n\'a pas pu être déplacé.',
 			'planning.block.removeFailed' => 'Le bloc n\'a pas pu être retiré.',
-			'planning.block.run' => 'Lancer le mode guidé',
+			'planning.block.run' => 'Lancer',
 			'planning.block.resume' => ({required Object step}) => 'Reprendre à l\'étape ${step}',
-			'planning.block.runAgain' => 'Relancer le mode guidé',
+			'planning.block.runAgain' => 'Relancer',
 			'planning.block.finished' => 'Activité terminée',
 			'planning.preparation.title' => 'À préparer',
 			'planning.preparation.progress' => ({required Object done, required Object total}) => '${done} / ${total}',
@@ -1881,6 +1887,8 @@ extension on Translations {
 			'ui.actions.confirm' => 'Valider',
 			'ui.actions.add' => 'Ajouter',
 			'ui.actions.replace' => 'Remplacer',
+			'ui.actions.edit' => 'Modifier',
+			'ui.actions.more' => 'Plus d\'actions',
 			'ui.actions.results.saved' => 'Enregistré',
 			'ui.comingSoon.title' => 'Bientôt disponible',
 			'ui.comingSoon.body' => 'Cet écran n\'est pas encore construit.',

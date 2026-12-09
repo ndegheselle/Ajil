@@ -10,6 +10,8 @@
         "confirm": "Valider",
         "add": "Ajouter",
         "replace": "Remplacer",
+        "edit": "Modifier",
+        "more": "Plus d'actions",
         "results": {
             "saved": "Enregistré"
         }

@@ -74,13 +74,22 @@ dates; events replace that, and it is not carried over.
 ### A block's page
 
 Opened to add a block, or by tapping one on the planning: **full screen, over the dock, a cross
-(✕) at the top left** to leave it without saving, and ***Enregistrer* at the top right**. **An
-activity's page is titled *Activité*** (*Nouvelle activité* before it is saved), since its name is
-on the page; a named time is titled by its name once saved.
+(✕) at the top left** to leave it without saving. **An activity's page is titled *Activité***
+(*Nouvelle activité* before it is saved), since its name is on the page; a named time is titled by
+its name once saved.
+
+**A saved block opens to read**: the activity's name, then the date, the start and the length as
+text, and what the activity needs [prepared](#preparing-an-activity). At the top right, **a pen**
+to edit it, and **a menu**: *Voir l'activité* for an activity, and *Retirer*, which removes it. At
+the bottom, always in view, **the activity's guided mode**: see
+[below](#a-planned-activitys-state).
+
+**Edited — a new block always is —, its fields change**, with ***Enregistrer* at the top right**
+instead of the pen and the menu, and no guided mode. Coming back from the catalogue, the page is
+still being edited.
 
 - **The activity's name**, with *Changer d'activité*, back to the catalogue to pick another, at
-  the same place, and *Voir l'activité*. Or, for a named time, **its name**, to type:
-  *Enregistrer* waits for it.
+  the same place. Or, for a named time, **its name**, to type: *Enregistrer* waits for it.
 - **The date**, on a calendar; **the start**, behind a clock, and **the length**, behind an
   hourglass, on wheels of hours and five minutes. Neither has a label.
 - **An activity takes its name and lasts its play time** (the steps after the preparation), as
@@ -90,9 +99,6 @@ on the page; a named time is titled by its name once saved.
   instead.
 - *Enregistrer* saves it, closes the page and shows its day; **the calendar goes to a block just
   added**. If saving fails, nothing changes, and the page stays.
-- **A saved activity opens in the guided mode** from a button on the page: see
-  [below](#a-planned-activitys-state). Under it, **what it needs [prepared](#preparing-an-activity)**.
-- **The bin**, *Retirer*, at the bottom, removes a saved activity.
 
 ### A planned activity's state
 
@@ -102,10 +108,10 @@ runs of the guided mode started from it
 then, it is ready once [its checklist](#preparing-an-activity) is all ticked
 ([ADR 0027](../adr/0027-a-planned-activity-is-prepared-on-its-block.md)).
 
-- **Its page opens it in the guided mode**: *Lancer le mode guidé* starts a run linked to the
-  block, at the first step. While the latest run is started, *Reprendre à l'étape 3* resumes that
-  run where it was left. Once one is finished, the page says *Activité terminée* and *Relancer le
-  mode guidé* starts a new run. As from the activity's sheet, failing to record the run says so
+- **Its page opens it in the guided mode**: *Lancer* starts a run linked to the block, at the
+  first step. While the latest run is started, *Reprendre à l'étape 3* resumes that run where it
+  was left. Once one is finished, the page says *Activité terminée* and *Relancer* starts a new
+  run. As from the activity's sheet, failing to record the run says so
   and opens the guided mode anyway.
 - **On the planning**, an activity shows where it stands before its name, in every view but the
   narrowest chips: a list while it is not prepared, a ticked list once ready, a play sign once

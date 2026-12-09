@@ -158,13 +158,26 @@ void main() {
 
       container.read(pickingProvider.notifier).pick(activityId: 'a1', name: 'Relais', playMinutes: 45);
 
-      final open = container.read(openBlockProvider)!;
+      final (:draft, :editing) = container.read(openBlockProvider)!;
       expect(
-        (open.activityId, open.label, open.day, open.start, open.minutes),
+        (draft.activityId, draft.label, draft.day, draft.start, draft.minutes),
         ('a1', 'Relais', DateTime(2026, 12, 5), 10 * 60, 45),
       );
+      expect(editing, isTrue, reason: 'its fields still being changed');
       expect(container.read(pickingProvider), isNull, reason: 'picking done');
       expect(crud.records['planned_blocks'] ?? const [], isEmpty, reason: 'saved from its page only');
+    });
+
+    test('opens to read once saved, and with its fields to change while new', () async {
+      final container = await signedInContainer();
+      final open = container.read(openBlockProvider.notifier);
+      final slot = BlockDraft(day: DateTime(2026, 12, 5), start: 10 * 60);
+
+      open.open(slot);
+      expect(container.read(openBlockProvider)?.editing, isTrue, reason: 'new');
+
+      open.open(BlockDraft(id: 'b1', day: slot.day, start: slot.start));
+      expect(container.read(openBlockProvider)?.editing, isFalse, reason: 'saved');
     });
 
     test('left for the catalogue and not picked opens again as it was left', () async {
@@ -174,7 +187,7 @@ void main() {
 
       container.read(pickingProvider.notifier).cancel();
 
-      expect(container.read(openBlockProvider), same(left));
+      expect(container.read(openBlockProvider)?.draft, same(left));
     });
 
     test('that could not be saved changes nothing', () async {

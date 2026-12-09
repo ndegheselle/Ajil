@@ -10,6 +10,8 @@
         "confirm": "Confirm",
         "add": "Add",
         "replace": "Replace",
+        "edit": "Edit",
+        "more": "More actions",
         "results": {
             "saved": "Saved"
         }

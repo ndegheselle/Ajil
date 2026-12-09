@@ -461,7 +461,7 @@ void main() {
     }
 
     await openBlock();
-    await tester.tap(find.text('Lancer le mode guidé'));
+    await tester.tap(find.text('Lancer'));
     await tester.pumpAndSettle();
     expect(find.text('Cacher les indices'), findsOneWidget, reason: 'the guided mode, at its first step');
     await tester.tap(find.text('Suivant'));

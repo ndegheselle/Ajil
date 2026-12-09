@@ -685,9 +685,9 @@ class _Translations$planning$block$en extends Translations$planning$block$fr {
 	@override String get saveFailed => 'The block could not be saved.';
 	@override String get moveFailed => 'The block could not be moved.';
 	@override String get removeFailed => 'The block could not be removed.';
-	@override String get run => 'Start the guided mode';
+	@override String get run => 'Start';
 	@override String resume({required Object step}) => 'Resume at step ${step}';
-	@override String get runAgain => 'Run the guided mode again';
+	@override String get runAgain => 'Start again';
 	@override String get finished => 'Activity finished';
 }
 
@@ -844,6 +844,8 @@ class _Translations$ui$actions$en extends Translations$ui$actions$fr {
 	@override String get confirm => 'Confirm';
 	@override String get add => 'Add';
 	@override String get replace => 'Replace';
+	@override String get edit => 'Edit';
+	@override String get more => 'More actions';
 	@override late final _Translations$ui$actions$results$en results = _Translations$ui$actions$results$en._(_root);
 }
 
@@ -1276,9 +1278,9 @@ extension on TranslationsEn {
 			'planning.block.saveFailed' => 'The block could not be saved.',
 			'planning.block.moveFailed' => 'The block could not be moved.',
 			'planning.block.removeFailed' => 'The block could not be removed.',
-			'planning.block.run' => 'Start the guided mode',
+			'planning.block.run' => 'Start',
 			'planning.block.resume' => ({required Object step}) => 'Resume at step ${step}',
-			'planning.block.runAgain' => 'Run the guided mode again',
+			'planning.block.runAgain' => 'Start again',
 			'planning.block.finished' => 'Activity finished',
 			'planning.preparation.title' => 'To prepare',
 			'planning.preparation.progress' => ({required Object done, required Object total}) => '${done} / ${total}',
@@ -1351,6 +1353,8 @@ extension on TranslationsEn {
 			'ui.actions.confirm' => 'Confirm',
 			'ui.actions.add' => 'Add',
 			'ui.actions.replace' => 'Replace',
+			'ui.actions.edit' => 'Edit',
+			'ui.actions.more' => 'More actions',
 			'ui.actions.results.saved' => 'Saved',
 			'ui.comingSoon.title' => 'Coming soon',
 			'ui.comingSoon.body' => 'This screen is not built yet.',

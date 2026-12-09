@@ -4,16 +4,21 @@ import 'package:ajil/features/planning/state/planning.dart';
 import 'package:ajil/features/user/state/session.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// A block open on its page, and whether its fields are being changed there.
+typedef OpenBlock = ({BlockDraft draft, bool editing});
+
 /// The block open on its page, as the user left it there, or null when none is open. Kept in
 /// memory only: the page reads it as it opens, and again on coming back from picking an activity.
-class OpenBlockNotifier extends Notifier<BlockDraft?> {
+class OpenBlockNotifier extends Notifier<OpenBlock?> {
   @override
-  BlockDraft? build() => null;
+  OpenBlock? build() => null;
 
-  void open(BlockDraft draft) => state = draft;
+  /// Opens [draft]'s page: to read it when it is saved, unless [editing]; a new block is always
+  /// being edited.
+  void open(BlockDraft draft, {bool editing = false}) => state = (draft: draft, editing: editing || draft.isNew);
 }
 
-final openBlockProvider = NotifierProvider<OpenBlockNotifier, BlockDraft?>(OpenBlockNotifier.new);
+final openBlockProvider = NotifierProvider<OpenBlockNotifier, OpenBlock?>(OpenBlockNotifier.new);
 
 /// The block waiting for its activity while the user picks one in the catalogue — a new one at
 /// the slot chosen, or one being changed —, or null outside picking. Kept in memory only.
@@ -21,9 +26,9 @@ class PickingNotifier extends Notifier<BlockDraft?> {
   @override
   BlockDraft? build() => null;
 
-  /// Leaves [draft]'s page to pick its activity; the page opens again as it was left.
+  /// Leaves [draft]'s page to pick its activity; the page opens again as it was left, editing.
   void start(BlockDraft draft) {
-    ref.read(openBlockProvider.notifier).open(draft);
+    ref.read(openBlockProvider.notifier).open(draft, editing: true);
     state = draft;
   }
 
@@ -34,7 +39,7 @@ class PickingNotifier extends Notifier<BlockDraft?> {
     if (draft == null) return;
     ref
         .read(openBlockProvider.notifier)
-        .open(withActivity(draft, activityId: activityId, name: name, playMinutes: playMinutes));
+        .open(withActivity(draft, activityId: activityId, name: name, playMinutes: playMinutes), editing: true);
     state = null;
   }
 
