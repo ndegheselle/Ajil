@@ -44,9 +44,55 @@ class FavoriteButton extends ConsumerWidget {
       variant: .secondary,
       semanticsLabel: favorite ? t.saved : context.t.ui.actions.save,
       onPress: () => toggleFavorite(context, ref, activity),
-      child: favorite
-          ? Icon(FLucideIcons.heart, color: context.theme.colors.destructive)
-          : const Icon(FLucideIcons.heart),
+      child: favorite ? _FilledHeart(color: context.theme.colors.destructive) : const Icon(FLucideIcons.heart),
     );
   }
+}
+
+/// Lucide's heart, filled: Lucide draws outlines only. Sized like the icons around it.
+class _FilledHeart extends StatelessWidget {
+  const _FilledHeart({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: IconTheme.of(context).size ?? 24,
+    child: CustomPaint(painter: _HeartPainter(color)),
+  );
+}
+
+class _HeartPainter extends CustomPainter {
+  const _HeartPainter(this.color);
+
+  final Color color;
+
+  /// `heart.svg` of Lucide 1.47 — the version `forui_lucide` ships — on its 24 × 24 grid.
+  static final _heart = Path()
+    ..moveTo(2, 9.5)
+    ..arcToPoint(const Offset(11.591, 5.824), radius: const Radius.circular(5.5))
+    ..arcToPoint(const Offset(12.409, 5.824), radius: const Radius.circular(0.56), clockwise: false)
+    ..arcToPoint(const Offset(22, 9.5), radius: const Radius.circular(5.5))
+    ..cubicTo(22, 11.79, 20.5, 13.5, 19, 15)
+    ..lineTo(13.508, 20.313)
+    ..arcToPoint(const Offset(10.508, 20.332), radius: const Radius.circular(2))
+    ..lineTo(5, 15)
+    ..cubicTo(3.5, 13.5, 2, 11.8, 2, 9.5)
+    ..close();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.scale(size.width / 24);
+    // Filled, then stroked as the outline icon is, so both have the same edge.
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 2
+      ..strokeJoin = StrokeJoin.round;
+    canvas
+      ..drawPath(_heart, paint..style = PaintingStyle.fill)
+      ..drawPath(_heart, paint..style = PaintingStyle.stroke);
+  }
+
+  @override
+  bool shouldRepaint(_HeartPainter oldDelegate) => oldDelegate.color != color;
 }
