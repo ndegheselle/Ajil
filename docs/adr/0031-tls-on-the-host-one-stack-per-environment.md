@@ -34,7 +34,7 @@ loop, and SSE and large uploads pass through it without settings.
 ## Consequences
 
 - An environment is added without touching the others: DNS, a checkout, a `.env`, a block in
-  the Caddyfile, a GitHub environment ([first-setup.md, step 12](../deploying/first-setup.md#12-another-environment-on-the-same-server)).
+  the Caddyfile, a GitHub environment ([first-setup.md, step 11](../deploying/first-setup.md#11-another-environment-on-the-same-server)).
 - The Caddyfile lives on the server, not in git; the repository only holds an example. Its
   hostnames repeat those of each `.env`, and nothing checks that they agree.
 - Each environment's stack sits on one port. Two `.env` with the same `COMPOSE_PROJECT_NAME`

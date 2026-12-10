@@ -12,7 +12,16 @@ import {
     pocketBaseId,
 } from '@chapelure/pocketbase';
 
-const apiUrl = import.meta.env.VITE_API_URL;
+declare global {
+    interface Window {
+        /** Set by /config.js, which the image writes when it starts. Empty on the dev server. */
+        runtimeConfig?: { apiUrl?: string };
+    }
+}
+
+// The image's config.js first, so one build runs on every environment; VITE_API_URL is the dev
+// server's and the tests'.
+const apiUrl = window.runtimeConfig?.apiUrl ?? import.meta.env.VITE_API_URL;
 if (!apiUrl)
     throw new Error('VITE_API_URL is not set — copy frontend/admin/.env.example to frontend/admin/.env.');
 

@@ -12,18 +12,16 @@ services:
     # Published on the host, unlike in production where the SPAs are reachable only through
     # the stack's nginx on the internal network.
     app:
-        build:
-            args:
-                # Overrides https://${API_DOMAIN}: the URL is compiled into the bundle, so the
-                # browser has to be given the port published below, not the public domain.
-                API_URL: http://localhost:8090
+        environment:
+            # Overrides https://${API_DOMAIN}: the browser has to be given the port published
+            # below, not the public domain.
+            API_URL: http://localhost:8090
         ports:
             - '8081:80'
 
     admin:
-        build:
-            args:
-                VITE_API_URL: http://localhost:8090
+        environment:
+            API_URL: http://localhost:8090
         ports:
             - '8080:80'
 

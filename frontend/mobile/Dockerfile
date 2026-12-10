@@ -2,7 +2,10 @@
 # frontend/mobile/ (see backend/compose.yml): unlike the admin app, it depends on nothing outside
 # its own folder.
 #
-#   docker build --build-arg API_URL=https://api.lubriciel.ovh -t aventurette-app frontend/mobile
+#   docker build -t aventurette-app frontend/mobile
+#
+# The API URL is not built in: the container writes it to config.js when it starts, from its
+# API_URL (deploy/docker-entrypoint.d/), so one image runs on every environment.
 
 # -----------------------
 # 1. Build stage
@@ -30,11 +33,7 @@ RUN flutter pub get
 # The slang translations (lib/ui/i18n/*.g.dart) are committed, so no generation step.
 COPY . .
 
-# Read by lib/backend/pocketbase/client.dart through String.fromEnvironment, so it is compiled
-# into the bundle: changing it needs a rebuild, not a restart.
-ARG API_URL
-RUN test -n "$API_URL" || (echo "API_URL build arg is required" >&2; exit 1)
-RUN flutter build web --release --dart-define=API_URL="$API_URL"
+RUN flutter build web --release
 
 
 # -----------------------
@@ -47,6 +46,10 @@ FROM nginx:alpine
 RUN rm -rf /usr/share/nginx/html/*
 COPY --from=builder /app/build/web /usr/share/nginx/html
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
+
+# Writes config.js from API_URL. The base image's entrypoint runs everything in here before
+# starting nginx.
+COPY --chmod=755 deploy/docker-entrypoint.d/ /docker-entrypoint.d/
 
 EXPOSE 80
 

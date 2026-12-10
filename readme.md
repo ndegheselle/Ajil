@@ -145,18 +145,16 @@ ADMIN_DOMAIN=admin.lubriciel.ovh
 API_DOMAIN=api.lubriciel.ovh
 ```
 
-`ENVIRONMENT` is the branch the environment deploys from, `COMPOSE_PROJECT_NAME` the name of its
+`ENVIRONMENT` names the GitHub environment and, for staging, the branch it deploys from, `COMPOSE_PROJECT_NAME` the name of its
 stack; both, and `HTTP_PORT`, must be unique on the server. The domains are substituted into
 `backend/nginx/templates/*.template` when the nginx container starts, and are repeated only in
 the host's `/etc/caddy/Caddyfile` ([example](backend/edge/Caddyfile.example)). `API_DOMAIN` also becomes the
-`VITE_API_URL` that Vite inlines into the back office, and the `API_URL` that
-`flutter build web --dart-define` compiles into the clients' app.
-
-Because both are compiled in at *build* time, changing the API domain needs a rebuild of both
-images, not just a restart:
+`API_URL` that the back office and the clients' app read from `/config.js`, which each of their
+containers writes when it starts. The images name no environment, so changing the API domain
+needs a restart of both, not a rebuild:
 
 ```bash
-docker compose up -d --build app admin
+docker compose up -d app admin
 ```
 
 > `frontend/admin/.env` is a different file, for the local dev server only. It is kept out of the
@@ -164,12 +162,18 @@ docker compose up -d --build app admin
 
 ## Deploy an update
 
+Push a version tag for production, the `staging` branch for staging. CI builds the images, pushes
+them to GHCR, and the server pulls them
+([ADR 0032](docs/adr/0032-images-are-built-by-ci-and-pulled-from-ghcr.md),
+[ADR 0033](docs/adr/0033-production-deploys-from-version-tags.md)):
+
 ```bash
-git pull && docker compose up -d --build
+git tag v1.4.0 && git push origin v1.4.0
 ```
 
-Only changed images are rebuilt. The one thing that holds state, `backend/api/pb_data`, is a
-host directory, so no rebuild can lose it.
+Rolling back and deploying by hand are in [docs/deploying/deploying.md](docs/deploying/deploying.md).
+The one thing that holds state, `backend/api/pb_data`, is a host directory, so no new image can
+lose it.
 
 ## HTTPS
 
@@ -202,11 +206,11 @@ Check the nginx config, rendered with your domain substituted in:
 docker compose exec nginx nginx -t
 ```
 
-Rebuild from nothing. Containers and images are disposable; `backend/api/pb_data` is
-untouched:
+Recreate from nothing. Containers are disposable, the images come back from GHCR, and
+`backend/api/pb_data` is untouched:
 
 ```bash
-docker compose down && docker compose build --no-cache && docker compose up -d
+docker compose down && docker compose up -d
 ```
 
 More symptoms and fixes in [docs/deploying/first-setup.md](docs/deploying/first-setup.md#when-something-is-wrong).

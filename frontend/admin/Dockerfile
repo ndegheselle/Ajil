@@ -2,7 +2,10 @@
 # workspace packages under frontend/packages/ which live outside frontend/admin/, and on the alias
 # map in backend/scripts/. The image mirrors that layout under /repo.
 #
-#   docker build -f frontend/admin/Dockerfile --build-arg VITE_API_URL=https://api.lubriciel.ovh -t aventurette-admin .
+#   docker build -f frontend/admin/Dockerfile -t aventurette-admin .
+#
+# The API URL is not built in: the container writes it to config.js when it starts, from its
+# API_URL (docker-entrypoint.d/), so one image runs on every environment.
 
 # -----------------------
 # 1. Build stage
@@ -10,14 +13,6 @@
 FROM node:alpine AS builder
 
 WORKDIR /repo/frontend
-
-# Vite inlines VITE_* variables into the bundle at build time, so the API URL is baked
-# into the image: changing it needs a rebuild, not a restart. Set as an ENV rather than
-# written to frontend/admin/.env because Vite gives real environment variables priority over the
-# .env file, and frontend/admin/.env is kept out of the build context (see
-# Dockerfile.dockerignore).
-ARG VITE_API_URL
-ENV VITE_API_URL=$VITE_API_URL
 
 # Manifests first, so the dependency layer is cached independently of source changes.
 # Every workspace member's package.json is needed for `npm ci` to resolve the workspace.
@@ -55,6 +50,10 @@ COPY --from=builder /repo/frontend/admin/dist /usr/share/nginx/html
 
 # SPA routing: unknown paths must fall back to index.html or deep links 404.
 COPY frontend/admin/nginx.conf /etc/nginx/conf.d/default.conf
+
+# Writes config.js from API_URL. The base image's entrypoint runs everything in here before
+# starting nginx.
+COPY --chmod=755 frontend/admin/docker-entrypoint.d/ /docker-entrypoint.d/
 
 EXPOSE 80
 
