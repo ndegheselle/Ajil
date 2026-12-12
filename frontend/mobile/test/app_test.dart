@@ -2,6 +2,8 @@ import 'package:ajil/app/app.dart';
 import 'package:ajil/backend/backend.dart';
 import 'package:ajil/core/data/mapper.dart';
 import 'package:ajil/features/planning/api/event_mapper.dart';
+import 'package:ajil/features/planning/models/event.dart';
+import 'package:ajil/features/planning/state/planning.dart';
 import 'package:ajil/features/user/api/preferences_api.dart';
 import 'package:ajil/ui/i18n/strings.g.dart';
 import 'package:flutter/widgets.dart';
@@ -15,9 +17,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'support/container.dart';
 import 'support/fake_crud.dart';
 
+/// The day the planning specs take for today: a Wednesday, so that tomorrow is in the same week,
+/// and a block on it is in a column on screen without scrolling the week.
+final _wednesday = DateTime(2026, 12, 9);
+
 /// The app mounted whole on the fake ports, in French: the router, the shell, the theme and the
 /// screens as a user would meet them.
-Future<void> pumpApp(WidgetTester tester, {Payload? user, Map<String, List<Payload>> seeds = const {}}) async {
+Future<void> pumpApp(
+  WidgetTester tester, {
+  Payload? user,
+  Map<String, List<Payload>> seeds = const {},
+  DateTime? today,
+}) async {
   SharedPreferences.setMockInitialValues({});
   await initializeDateFormatting();
   final preferences = await SharedPreferences.getInstance();
@@ -29,6 +40,7 @@ Future<void> pumpApp(WidgetTester tester, {Payload? user, Map<String, List<Paylo
         crudFactoryProvider.overrideWithValue(FakeCrudFactory(seeds)),
         authProviderProvider.overrideWithValue(FakeAuth(user)),
         sharedPreferencesProvider.overrideWithValue(preferences),
+        if (today != null) todayProvider.overrideWithValue(dayOf(today)),
       ],
       child: TranslationProvider(child: const AjilApp()),
     ),
@@ -194,9 +206,10 @@ void main() {
   testWidgets("the Planning tab opens on the week, today's events heading their day, and lists them on demand", (
     tester,
   ) async {
-    final today = DateTime.now();
+    final today = _wednesday;
     await pumpApp(
       tester,
+      today: today,
       user: sessionRecord(),
       seeds: {
         'users': [
@@ -323,10 +336,10 @@ void main() {
   });
 
   testWidgets('a planned activity is prepared on its block, which then shows it ready', (tester) async {
-    final now = DateTime.now();
-    final tomorrow = DateTime(now.year, now.month, now.day + 1, 10);
+    final tomorrow = DateTime(_wednesday.year, _wednesday.month, _wednesday.day + 1, 10);
     await pumpApp(
       tester,
+      today: _wednesday,
       user: sessionRecord(),
       seeds: {
         'users': [
@@ -414,10 +427,10 @@ void main() {
   });
 
   testWidgets('a planned activity starts in the guided mode from its block, which shows it started', (tester) async {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day, 10);
+    final today = DateTime(_wednesday.year, _wednesday.month, _wednesday.day, 10);
     await pumpApp(
       tester,
+      today: _wednesday,
       user: sessionRecord(),
       seeds: {
         'users': [
