@@ -4,6 +4,18 @@ An npm workspace rooted in `frontend/`: the `frontend/admin/` Vue app on three p
 `frontend/packages/`, with a PocketBase backend in `backend/api/`. Read [docs/architecture.md](docs/architecture.md) first — it is short, and the
 boundaries it describes are enforced.
 
+## Standards
+
+Follow these shared standards when you write code, tests or documentation in this repo. They
+live in the `standards/` submodule — if it is empty, run `git submodule update --init` first.
+Where they and this file disagree, this file wins for this repo.
+
+@standards/working/as-a-dev.md
+@standards/writting/code.md
+@standards/writting/database.md
+@standards/writting/documentation.md
+@standards/writting/tests.md
+
 ## Before you finish
 
 ```bash
