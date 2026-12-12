@@ -31,14 +31,14 @@ Get the app. The `chapelure` library used to be a git submodule and is now a wor
 package, so no `--recurse-submodules` is needed:
 
 ```bash
-git clone https://github.com/ndegheselle/Aventurette-web.git
+git clone https://github.com/ndegheselle/Ajil.git
 ```
 
 Install once from `frontend/` — the workspace owns the lockfile, so do not run
 `npm install` inside `frontend/admin/`:
 
 ```bash
-cd Aventurette-web/frontend && npm install
+cd Ajil/frontend && npm install
 ```
 
 Create the dev server's env file. This one points at a local PocketBase; the deployed domain

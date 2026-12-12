@@ -192,7 +192,7 @@ docker run --rm hello-world
 ## 5. Get the code and configure it
 
 ```bash
-git clone https://github.com/ndegheselle/Aventurette-web.git ~/Aventurette-web && cd ~/Aventurette-web/backend
+git clone https://github.com/ndegheselle/Ajil.git ~/Ajil && cd ~/Ajil/backend
 ```
 
 There is no `npm install`, `flutter build` or even `docker build` here. The images are built
@@ -425,7 +425,7 @@ Allow it in `~/.ssh/authorized_keys`, pinned to the deploy script. Whatever the 
 for, this key can only run `deploy.sh`:
 
 ```bash
-echo "command=\"sh $HOME/Aventurette-web/backend/scripts/deploy.sh\",no-port-forwarding,no-agent-forwarding,no-X11-forwarding,no-pty $(cat ~/.ssh/github-deploy.pub)" >> ~/.ssh/authorized_keys
+echo "command=\"sh $HOME/Ajil/backend/scripts/deploy.sh\",no-port-forwarding,no-agent-forwarding,no-X11-forwarding,no-pty $(cat ~/.ssh/github-deploy.pub)" >> ~/.ssh/authorized_keys
 ```
 
 **The secrets.** On GitHub, under *Settings > Environments*, create an environment named
@@ -476,7 +476,7 @@ WAL. The scheduled snapshots from the admin UI (*Settings > Backups*, see
 Both folders live in the checkout on the server, so copy them off from time to time, from your own machine:
 
 ```bash
-scp -r nicolas@<server-ip>:Aventurette-web/backend/backups .
+scp -r nicolas@<server-ip>:Ajil/backend/backups .
 ```
 
 ### Restore a backup
@@ -527,7 +527,7 @@ and its own `pb_data`, deployed from its own branch, behind the same Caddy.
 **The checkout.**
 
 ```bash
-git clone https://github.com/ndegheselle/Aventurette-web.git ~/Aventurette-staging && cd ~/Aventurette-staging/backend
+git clone https://github.com/ndegheselle/Ajil.git ~/Ajil-staging && cd ~/Ajil-staging/backend
 ```
 
 ```bash
@@ -575,7 +575,7 @@ ssh-keygen -t ed25519 -N '' -C github-deploy-staging -f ~/.ssh/github-deploy-sta
 ```
 
 ```bash
-echo "command=\"sh $HOME/Aventurette-staging/backend/scripts/deploy.sh\",no-port-forwarding,no-agent-forwarding,no-X11-forwarding,no-pty $(cat ~/.ssh/github-deploy-staging.pub)" >> ~/.ssh/authorized_keys
+echo "command=\"sh $HOME/Ajil-staging/backend/scripts/deploy.sh\",no-port-forwarding,no-agent-forwarding,no-X11-forwarding,no-pty $(cat ~/.ssh/github-deploy-staging.pub)" >> ~/.ssh/authorized_keys
 ```
 
 On GitHub, create an environment named `staging` with the same four secrets: this new key as

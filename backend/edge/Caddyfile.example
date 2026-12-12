@@ -15,12 +15,12 @@
     email you@example.com
 }
 
-# production — ~/Aventurette-web/backend/.env
+# production — ~/Ajil/backend/.env
 lubriciel.ovh, app.lubriciel.ovh, admin.lubriciel.ovh, api.lubriciel.ovh {
     reverse_proxy 127.0.0.1:8080
 }
 
-# staging — ~/Aventurette-staging/backend/.env
+# staging — ~/Ajil-staging/backend/.env
 staging.lubriciel.ovh, app.staging.lubriciel.ovh, admin.staging.lubriciel.ovh, api.staging.lubriciel.ovh {
     reverse_proxy 127.0.0.1:8081
 }

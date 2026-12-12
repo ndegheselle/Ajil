@@ -7,8 +7,8 @@
 # reaches it as SSH_ORIGINAL_COMMAND. Or by hand on the server, with a tag, a commit or nothing,
 # which means the head of the branch named like the environment (ENVIRONMENT in .env):
 #
-#   sh ~/Aventurette-web/backend/scripts/deploy.sh v1.4.0
-#   sh ~/Aventurette-staging/backend/scripts/deploy.sh
+#   sh ~/Ajil/backend/scripts/deploy.sh v1.4.0
+#   sh ~/Ajil-staging/backend/scripts/deploy.sh
 #
 # The images are built by the deploy workflow, never here: a commit it has not built yet fails
 # the pull. They are pulled while the current version is still serving, so the only downtime is
@@ -62,7 +62,7 @@ main() {
 
     # The images no container uses any more, the previous version's included. Only this
     # repository's: the label is set by the deploy workflow. Rolling back pulls them again.
-    docker image prune -af --filter "label=org.opencontainers.image.source=https://github.com/ndegheselle/Aventurette-web"
+    docker image prune -af --filter "label=org.opencontainers.image.source=https://github.com/ndegheselle/Ajil"
 
     docker compose ps
 }

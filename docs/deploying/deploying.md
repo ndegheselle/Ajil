@@ -20,11 +20,11 @@ same script the workflow runs, so it skips the check, and it only works for a co
 workflow has already built:
 
 ```bash
-sh ~/Aventurette-web/backend/scripts/deploy.sh v1.4.0
+sh ~/Ajil/backend/scripts/deploy.sh v1.4.0
 ```
 
 ```bash
-sh ~/Aventurette-staging/backend/scripts/deploy.sh
+sh ~/Ajil-staging/backend/scripts/deploy.sh
 ```
 
 Every container restarts on its new image. `api/pb_data` is backed up first and the
