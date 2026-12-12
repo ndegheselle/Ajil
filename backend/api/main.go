@@ -25,6 +25,7 @@ func main() {
 	hooks.Register(app)
 	importer.Register(app)
 	registerSeedCommand(app)
+	registerScrubCommand(app)
 
 	if err := app.Start(); err != nil {
 		log.Fatal(err)
