@@ -23,9 +23,9 @@ names an environment.
 `ghcr.io/ndegheselle/ajil-<service>:<commit>`, and skips a commit already there, so
 pushing to production a commit staging runs deploys the very same images.
 
-**The server only pulls.** `deploy.sh` checks out the commit the workflow built, sets `VERSION` to it, and
-`docker compose pull`s the images `compose.yml` names with it. `compose.yml` keeps `build:`, so
-without `VERSION` a dev machine still builds them itself, tagged `local`.
+**The server only pulls.** Kamal deploys the commit the workflow built, pulling the images
+tagged with it ([0031](0031-kamal-deploys-each-service-behind-kamal-proxy.md)). `compose.yml`
+keeps `build:`, so a dev machine still builds them itself, tagged `local`, for a smoke test.
 
 GHCR rather than another registry: it comes with GitHub, the workflow pushes with its own
 token, and a package linked to the repository shares its access.
@@ -34,14 +34,10 @@ token, and a package linked to the repository shares its access.
 
 - A deploy is a pull and a restart: faster, and the server needs no memory for builds.
 - Rolling back is deploying an older commit; its images are still in GHCR.
-- The server needs a GitHub token with `read:packages` to pull. It expires, and when it does
-  deploys fail at the pull ([first-setup.md, step 5](../deploying/first-setup.md#5-get-the-code-and-configure-it)).
+- The images are private, like the repository. Kamal logs the server in to GHCR at each deploy
+  with the deploy job's token, so the server keeps no token of its own.
 - The server never builds, its first start included: a manual run of the workflow builds the
   images of a commit without deploying it.
 - Every deploy restarts every container, since every commit gets new tags.
-- `deploy.sh` keeps `VERSION` in `.env`, so compose commands run by hand use the running
-  images. Edited out by hand, compose would build local images from the checkout instead.
 - GHCR keeps every commit's images. Nothing prunes them yet.
-- The last consequence of [ADR 0031](0031-tls-on-the-host-one-stack-per-environment.md), that
-  deploys run one at a time so that two builds never overlap on the server, no longer holds for
-  that reason: they still run one at a time, so that one commit is never built twice.
+- Deploys run one at a time, so that one commit is never built twice.

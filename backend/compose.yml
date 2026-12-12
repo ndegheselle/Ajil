@@ -1,91 +1,48 @@
-# One environment's stack. A server runs one per environment, each from its own checkout and
-# .env, behind the Caddy on the host that holds ports 80 and 443 and the certificates
-# (edge/Caddyfile.example). See docs/deploying/first-setup.md for the full procedure.
+# A local smoke test of the production images. The server does not use it: there, each image is
+# deployed by Kamal behind kamal-proxy (kamal/, docs/deploying/first-setup.md).
 #
-# Four containers on one internal network. Only nginx publishes a port, on 127.0.0.1 so that
-# only the host's Caddy reaches it; app, admin and api are reachable by service name from
-# inside the network and from nowhere else.
+#   docker compose up -d --build
 #
-# Everything site-specific comes from the .env file next to this one — the domains are set
-# there once and reach nginx and both bundles from that single place.
+# Builds the three images from the same contexts and Dockerfiles as the deploy workflow, tagged
+# `local`, and publishes each on its own port, since there is no proxy to route by hostname:
+# the back office on http://localhost:8080, the clients' app on http://localhost:8081, and
+# PocketBase on http://localhost:8090 (admin UI at /_/).
 #
-# Each image is built by CI, tagged with its commit, and pulled from GHCR by scripts/deploy.sh,
-# which sets VERSION to the commit it checked out and keeps it in .env. Without VERSION, as on a
-# dev machine, compose builds the images itself from `build:` and tags them `local`.
-
-# No `name:` here: the project name is COMPOSE_PROJECT_NAME in .env, unique per environment.
-# Compose does not substitute variables into `name:` in every version.
+# The api writes a real api/pb_data on this machine; delete it to start from an empty base.
 
 services:
-    # Routing by hostname. TLS is done before it, by the host's Caddy.
-    nginx:
-        image: ghcr.io/ndegheselle/ajil-nginx:${VERSION:-local}
-        build:
-            context: . # backend/
-            dockerfile: nginx/Dockerfile
-        ports:
-            - '127.0.0.1:${HTTP_PORT:?set HTTP_PORT in .env, see .env.example}:80'
-        environment:
-            # Substituted into nginx/templates/*.template on start.
-            DOMAIN: ${DOMAIN:?set DOMAIN in .env, see .env.example}
-            APP_DOMAIN: ${APP_DOMAIN:?set APP_DOMAIN in .env, see .env.example}
-            ADMIN_DOMAIN: ${ADMIN_DOMAIN:?set ADMIN_DOMAIN in .env, see .env.example}
-            API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN in .env, see .env.example}
-        # No `command:` override on purpose. The base image's entrypoint only runs the
-        # scripts in /docker-entrypoint.d/ when the command starts with `nginx`, and one of
-        # them renders the vhosts.
-
-        # Started, not healthy: the app and the back office must stay up when the API does not.
-        depends_on:
-            - app
-            - admin
-            - api
-        restart: unless-stopped
-
     # The clients' Flutter app, built for the web and served by its own nginx
     # (frontend/mobile/deploy/nginx.conf owns the SPA fallback).
     app:
-        image: ghcr.io/ndegheselle/ajil-app:${VERSION:-local}
+        image: ghcr.io/ndegheselle/ajil-app:local
         build:
             context: ../frontend/mobile # self-contained: it depends on nothing outside its folder
         environment:
-            # Written to config.js when the container starts, so the image itself names no
-            # environment: changing the domain needs a restart, not a rebuild.
-            API_URL: https://${API_DOMAIN}
-        expose:
-            - '80'
-        restart: unless-stopped
+            # Written to config.js when the container starts. The browser is given the port
+            # published below.
+            API_URL: http://localhost:8090
+        ports:
+            - '8081:80'
 
     # The back office, a Vue SPA served by its own nginx (frontend/admin/nginx.conf owns the
     # history-mode fallback).
     admin:
-        image: ghcr.io/ndegheselle/ajil-admin:${VERSION:-local}
+        image: ghcr.io/ndegheselle/ajil-admin:local
         build:
             context: .. # the repository root: the app depends on frontend/packages/ and on
             # backend/scripts/aliases.mjs
             dockerfile: frontend/admin/Dockerfile
         environment:
-            # Written to config.js when the container starts, as for app.
-            API_URL: https://${API_DOMAIN}
-        expose:
-            - '80'
-        restart: unless-stopped
+            API_URL: http://localhost:8090
+        ports:
+            - '8080:80'
 
-    # PocketBase, compiled from backend/api/. pb_data holds the database, the uploaded files and the
-    # instance settings — it is the only state on the host, so it is the only thing to back up.
+    # PocketBase, compiled from backend/api/.
     api:
-        image: ghcr.io/ndegheselle/ajil-api:${VERSION:-local}
+        image: ghcr.io/ndegheselle/ajil-api:local
         build:
             context: ./api
-        expose:
-            - '8090'
         volumes:
             - ./api/pb_data:/app/pb_data
-        healthcheck:
-            test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:8090/api/health']
-            interval: 10s
-            timeout: 3s
-            retries: 10
-            start_period: 15s
-        restart: unless-stopped
-
+        ports:
+            - '8090:8090'

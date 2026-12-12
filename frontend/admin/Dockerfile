@@ -39,8 +39,8 @@ RUN npm exec --workspace @aventurette/admin -- vite build
 # -----------------------
 FROM nginx:alpine
 
-# Reached only through the edge nginx on the internal compose network, so no TLS and no
-# port published to the host.
+# Reached only through kamal-proxy, which terminates TLS (backend/kamal/admin.yml), so no TLS
+# and no port published to the host.
 
 # Remove default nginx static files
 RUN rm -rf /usr/share/nginx/html/*

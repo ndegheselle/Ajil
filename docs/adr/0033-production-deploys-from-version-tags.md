@@ -18,14 +18,13 @@ owner create them. The version also tags the images: `ajil-api:v1.4.0` beside
 
 **Staging keeps deploying on a push to its branch**, so trying something out stays one push.
 
-**The workflow sends the commit it built** as the SSH command. The deploy key still runs
-nothing but `deploy.sh`, which reads the commit from `SSH_ORIGINAL_COMMAND` and refuses anything
-but a full commit id. By hand, it takes a tag or a commit, or deploys the head of the branch
-named like the environment.
+**The workflow deploys the commit it built**, passing it to `deploy.sh`
+([0031](0031-kamal-deploys-each-service-behind-kamal-proxy.md)). By hand, `deploy.sh` takes a
+tag or a commit.
 
 ## Consequences
 
 - A release has a name, on the commit and on its images.
-- Production has no branch any more; the server's checkout sits on the deployed commit.
+- Production has no branch any more.
 - Rolling back production is deploying the previous tag by hand, or re-running its deploy.
 - A deploy always installs the commit its images were built from, whatever was pushed since.

@@ -1,0 +1,31 @@
+# What the three services have in common: the server, the user Kamal connects as, the registry.
+# Not a Kamal config of its own: api.yml, admin.yml and app.yml render it in with ERB, which reads
+# it relative to backend/, where Kamal is run from (see scripts/deploy.sh).
+
+# The server's address and the user Kamal connects as, from the environment rather than from git:
+# the deploy workflow takes them from the GitHub environment's secrets, and a deploy by hand
+# exports them first (docs/deploying/deploying.md).
+servers:
+    web:
+        hosts:
+            - <%= ENV.fetch("DEPLOY_HOST") { abort "Set DEPLOY_HOST to the server's address, see docs/deploying/deploying.md" } %>
+
+ssh:
+    user: <%= ENV.fetch("DEPLOY_USER") { abort "Set DEPLOY_USER to the user Kamal connects as, see docs/deploying/deploying.md" } %>
+
+# The images are built and pushed by the deploy workflow, never by Kamal: every deploy passes
+# --skip-push. Kamal still logs the server in at each deploy, with KAMAL_REGISTRY_PASSWORD
+# (.kamal/secrets-common), so the server keeps no token of its own.
+registry:
+    server: ghcr.io
+    username: ndegheselle
+    password:
+        - KAMAL_REGISTRY_PASSWORD
+
+# Required by Kamal even though it never builds here. The architecture the workflow builds for.
+builder:
+    arch: amd64
+
+# A deploy names its environment, always: production and staging share the server, and a command
+# without -d would act on neither.
+require_destination: true

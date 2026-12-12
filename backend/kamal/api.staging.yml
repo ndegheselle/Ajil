@@ -1,0 +1,3 @@
+# The api of staging. Its hostname also becomes the API_URL of admin and app (admin.yml, app.yml).
+proxy:
+    host: api.staging.lubriciel.ovh

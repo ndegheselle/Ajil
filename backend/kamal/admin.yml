@@ -1,0 +1,22 @@
+# The back office, on ADMIN_DOMAIN. Its hostname is in admin.<environment>.yml.
+#
+# The image is ghcr.io/ndegheselle/ajil-admin:<commit>, built by the deploy workflow with the
+# label service=ajil-admin. Run from backend/, through scripts/deploy.sh:
+#
+#   kamal deploy -c kamal/admin.yml -d production --version <commit> --skip-push
+<%= ERB.new(File.read("kamal/shared.yml")).result %>
+
+service: ajil-admin
+image: ndegheselle/ajil-admin
+
+env:
+    clear:
+        # Written to config.js when the container starts (frontend/admin/docker-entrypoint.d/).
+        # Read from the api's own config, so the API domain is written in one place.
+        API_URL: https://<%= YAML.load_file("kamal/api.#{ENV.fetch("KAMAL_DESTINATION") { abort "Name the environment: -d production or -d staging" }}.yml").dig("proxy", "host") %>
+
+proxy:
+    ssl: true
+    # Any path answers with the SPA's shell.
+    healthcheck:
+        path: /

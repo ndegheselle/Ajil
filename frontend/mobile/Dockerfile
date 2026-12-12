@@ -1,5 +1,5 @@
 # The clients' app, built for the web and served by its own nginx. The build context is
-# frontend/mobile/ (see backend/compose.yml): unlike the admin app, it depends on nothing outside
+# frontend/mobile/ (see .github/workflows/deploy.yml): unlike the admin app, it depends on nothing outside
 # its own folder.
 #
 #   docker build -t aventurette-app frontend/mobile
@@ -41,14 +41,14 @@ RUN flutter build web --release
 # -----------------------
 FROM nginx:alpine
 
-# Reached only through the edge nginx on the internal compose network, so no TLS and no
-# port published to the host.
+# Reached only through kamal-proxy, which terminates TLS (backend/kamal/app.yml), so no TLS
+# and no port published to the host.
 RUN rm -rf /usr/share/nginx/html/*
 COPY --from=builder /app/build/web /usr/share/nginx/html
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
 
-# Writes config.js from API_URL. The base image's entrypoint runs everything in here before
-# starting nginx.
+# Writes config.js from API_URL, and the bare domain's redirect. The base image's entrypoint
+# runs everything in here before starting nginx.
 COPY --chmod=755 deploy/docker-entrypoint.d/ /docker-entrypoint.d/
 
 EXPOSE 80

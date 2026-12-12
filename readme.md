@@ -31,18 +31,18 @@ Get the app. The `chapelure` library used to be a git submodule and is now a wor
 package, so no `--recurse-submodules` is needed:
 
 ```bash
-git clone https://github.com/ndegheselle/Aventurette-web.git
+git clone https://github.com/ndegheselle/Ajil.git
 ```
 
 Install once from `frontend/` — the workspace owns the lockfile, so do not run
 `npm install` inside `frontend/admin/`:
 
 ```bash
-cd Aventurette-web/frontend && npm install
+cd Ajil/frontend && npm install
 ```
 
-Create the dev server's env file. This one points at a local PocketBase; the deployed domain
-lives in `backend/.env` instead (see below):
+Create the dev server's env file. This one points at a local PocketBase; the deployed domains
+live in `backend/kamal/` instead (see below):
 
 ```bash
 cp frontend/admin/.env.example frontend/admin/.env
@@ -105,57 +105,35 @@ How it is built: [docs/architecture.md](docs/architecture.md#the-mobile-app). Wh
 
 **Setting up a new server: follow [docs/deploying/first-setup.md](docs/deploying/first-setup.md).** It goes from a bare VPS
 to a working HTTPS site, and adds a second environment beside the first. What follows is the
-summary and the day-to-day commands, all run from `backend/`.
+summary; the day-to-day commands are in [docs/deploying/deploying.md](docs/deploying/deploying.md).
 
 ## The stack
 
-A server runs Caddy on the host, which holds ports 80 and 443 and the certificates, and one
-stack per environment behind it ([ADR 0031](docs/adr/0031-tls-on-the-host-one-stack-per-environment.md)).
-Each environment is its own checkout, with its own `backend/.env` and `backend/api/pb_data`.
+[Kamal](https://kamal-deploy.org) deploys each image as a service of its own, behind
+kamal-proxy, which holds ports 80 and 443, gets the certificates and routes by hostname for every
+environment on the server ([ADR 0031](docs/adr/0031-kamal-deploys-each-service-behind-kamal-proxy.md)).
+The server only needs Docker: it holds no copy of the code, only each environment's data, in
+`/var/lib/ajil/<environment>/`.
 
-`backend/compose.yml` runs four containers on one internal network. Only `nginx` publishes a port,
-on `127.0.0.1`, so neither app nor PocketBase is reachable from the internet except through Caddy
-and it:
-
-| Service | Built from | Served on | Role |
+| Service | Built from | Kamal config | Served on |
 |---|---|---|---|
-| `nginx` | `backend/nginx/Dockerfile` | every domain | routing by hostname, on `127.0.0.1:HTTP_PORT` |
-| `app` | `frontend/mobile/Dockerfile` | `APP_DOMAIN` | the Flutter app's web build, on the internal network only |
-| `admin` | `frontend/admin/Dockerfile` | `ADMIN_DOMAIN` | the back office's built SPA, on the internal network only |
-| `api` | `backend/api/Dockerfile` | `API_DOMAIN` | PocketBase, compiled from `backend/api/` |
+| `ajil-app` | `frontend/mobile/Dockerfile` | `backend/kamal/app.yml` | the app domain, and the bare domain, which it redirects there |
+| `ajil-admin` | `frontend/admin/Dockerfile` | `backend/kamal/admin.yml` | the admin domain |
+| `ajil-api` | `backend/api/Dockerfile` | `backend/kamal/api.yml` | the API domain; PocketBase, with `pb_data` mounted from the host |
 
-`DOMAIN` itself redirects to `APP_DOMAIN`. The manager app of
-[ADR 0025](docs/adr/0025-structures-are-managed-in-a-web-app.md) is not part of the stack yet.
+The manager app of [ADR 0025](docs/adr/0025-structures-are-managed-in-a-web-app.md) is not part of
+the stack yet.
 
 ## Configuration
 
-One file per environment, `backend/.env`, holds everything specific to it:
+Each environment is a Kamal destination. Its hostnames are in one file per service,
+`backend/kamal/<service>.<environment>.yml`; what the services share, the server and the
+registry, is in `backend/kamal/shared.yml`. The API's hostname is also the `API_URL` that the back
+office and the clients' app read from `/config.js`, which each of their containers writes when it
+starts. The images name no environment, so the same image runs on every one.
 
-```bash
-cp .env.example .env
-```
-
-```
-ENVIRONMENT=production
-COMPOSE_PROJECT_NAME=aventurette-${ENVIRONMENT}
-HTTP_PORT=8080
-DOMAIN=lubriciel.ovh
-APP_DOMAIN=app.lubriciel.ovh
-ADMIN_DOMAIN=admin.lubriciel.ovh
-API_DOMAIN=api.lubriciel.ovh
-```
-
-`ENVIRONMENT` names the GitHub environment and, for staging, the branch it deploys from, `COMPOSE_PROJECT_NAME` the name of its
-stack; both, and `HTTP_PORT`, must be unique on the server. The domains are substituted into
-`backend/nginx/templates/*.template` when the nginx container starts, and are repeated only in
-the host's `/etc/caddy/Caddyfile` ([example](backend/edge/Caddyfile.example)). `API_DOMAIN` also becomes the
-`API_URL` that the back office and the clients' app read from `/config.js`, which each of their
-containers writes when it starts. The images name no environment, so changing the API domain
-needs a restart of both, not a rebuild:
-
-```bash
-docker compose up -d app admin
-```
+The server's address and the user Kamal connects as are not in git: the deploy reads them from
+`DEPLOY_HOST` and `DEPLOY_USER`, which the workflow takes from the GitHub environment's secrets.
 
 > `frontend/admin/.env` is a different file, for the local dev server only. It is kept out of the
 > Docker build context so a localhost value can never end up in a production bundle.
@@ -163,7 +141,7 @@ docker compose up -d app admin
 ## Deploy an update
 
 Push a version tag for production, the `staging` branch for staging. CI builds the images, pushes
-them to GHCR, and the server pulls them
+them to GHCR, and deploys them with Kamal
 ([ADR 0032](docs/adr/0032-images-are-built-by-ci-and-pulled-from-ghcr.md),
 [ADR 0033](docs/adr/0033-production-deploys-from-version-tags.md)):
 
@@ -172,45 +150,35 @@ git tag v1.4.0 && git push origin v1.4.0
 ```
 
 Rolling back and deploying by hand are in [docs/deploying/deploying.md](docs/deploying/deploying.md).
-The one thing that holds state, `backend/api/pb_data`, is a host directory, so no new image can
-lose it.
+The one thing that holds state, `pb_data`, is a host directory, backed up before every deploy, so
+no new image can lose it.
 
-## HTTPS
+## Try the images locally
 
-Caddy, installed on the host, gets a certificate for every hostname in `/etc/caddy/Caddyfile`,
-renews it, and redirects HTTP to HTTPS. After adding a hostname or an environment there:
+`backend/compose.yml` builds the three images and runs them on this machine, each on its own
+port: the back office on http://localhost:8080, the clients' app on http://localhost:8081 and
+PocketBase on http://localhost:8090. From `backend/`:
 
 ```bash
-sudo systemctl reload caddy
+docker compose up -d --build
 ```
 
 # Debug
 
-Check what is running, and what it said:
+From `backend/`, with Kamal set up as in
+[docs/deploying/deploying.md](docs/deploying/deploying.md#kamal-on-your-own-machine), see what is
+running, and what it said:
 
 ```bash
-docker compose ps
+kamal details -c kamal/api.yml -d production
 ```
 
 ```bash
-docker compose logs -f nginx
+kamal app logs -c kamal/api.yml -d production
 ```
 
 ```bash
-journalctl -u caddy -f
-```
-
-Check the nginx config, rendered with your domain substituted in:
-
-```bash
-docker compose exec nginx nginx -t
-```
-
-Recreate from nothing. Containers are disposable, the images come back from GHCR, and
-`backend/api/pb_data` is untouched:
-
-```bash
-docker compose down && docker compose up -d
+kamal proxy logs -c kamal/api.yml -d production
 ```
 
 More symptoms and fixes in [docs/deploying/first-setup.md](docs/deploying/first-setup.md#when-something-is-wrong).
