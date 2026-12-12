@@ -1,6 +1,6 @@
 #!/bin/sh
-# Deploys one commit to one environment with Kamal: the api, then the back office, then the
-# clients' app. Run by the deploy workflow (.github/workflows/deploy.yml), or by hand on a
+# Deploys one commit to one environment with Kamal: the api, then the back office, the clients'
+# app and the redirects. Run by the deploy workflow (.github/workflows/deploy.yml), or by hand on a
 # machine with Kamal, from a checkout that has the commit (docs/deploying/deploying.md):
 #
 #   sh scripts/deploy.sh production v1.4.0
@@ -13,7 +13,7 @@
 # the pull, and nothing has been touched by then. The api is stopped while pb_data is backed up
 # and while the new one starts, so that two PocketBase never write the same database: those
 # seconds are the only downtime. If its deploy fails, the previous api is started again. The back
-# office and the clients' app switch over without downtime.
+# office, the clients' app and the redirects switch over without downtime.
 set -eu
 
 cd "$(dirname "$0")/.."
@@ -33,7 +33,7 @@ echo "==> Deploying $version to $environment"
 previous="$(kamal_ api app version --quiet 2>/dev/null | sed -n '/./{p;q}')" || previous=""
 
 echo "==> Pulling the images"
-for service in api admin app; do
+for service in api admin app redirect; do
     kamal_ "$service" build pull
 done
 
@@ -52,6 +52,9 @@ if ! kamal_ api app exec 'sh /app/backup.sh' || ! kamal_ api deploy --skip-push;
     exit 1
 fi
 
-echo "==> Deploying the back office and the clients' app"
+echo "==> Deploying the back office, the clients' app and the redirects"
 kamal_ admin deploy --skip-push
 kamal_ app deploy --skip-push
+# After the app: kamal-proxy gives a hostname to one service only, and a version from before
+# redirect.yml has the app holding the bare domain until the app is deployed again.
+kamal_ redirect deploy --skip-push

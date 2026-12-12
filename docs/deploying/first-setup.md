@@ -1,7 +1,7 @@
 # Deploying on a fresh server
 
-From an empty VPS to `https://app.lubriciel.ovh`, `https://admin.lubriciel.ovh` and
-`https://api.lubriciel.ovh`. Written for
+From an empty VPS to `https://app.weareajil.com`, `https://admin.weareajil.com` and
+`https://api.weareajil.com`. Written for
 Debian 12 or Ubuntu 22.04/24.04. Steps 1 to 4 run on the server; from step 5 on, nothing does:
 GitHub deploys with [Kamal](https://kamal-deploy.org) over SSH, and so do you, from your own
 machine, when you need to.
@@ -26,29 +26,30 @@ Budget about 30 minutes, most of it waiting on DNS and the first build.
 ## What you are building
 
 kamal-proxy holds ports 80 and 443 for every environment, and behind it each environment runs
-three containers, each a Kamal service configured in [backend/kamal/](../../backend/kamal)
+four containers, each a Kamal service configured in [backend/kamal/](../../backend/kamal)
 ([ADR 0031](../adr/0031-kamal-deploys-each-service-behind-kamal-proxy.md)):
 
 ```
                             :80  :443
                               |
-                 +------------v------------+
-                 |       kamal-proxy       |   TLS, certificates and routing by hostname,
-                 +---+--------+--------+---+   for every environment on the server
-                     |        |        |
-  app.lubriciel.ovh  |  admin.lubriciel.ovh  |  api.lubriciel.ovh
-  (and lubriciel.ovh)|        |        |
-                +----v---+ +--v-----+ +v-------+
-                |  app   | | admin  | |  api   |   ajil-app-production, ajil-admin-production,
-                |Flutter | |  Vue   | |PocketB.|   ajil-api-production
-                +--------+ +--------+ +---+----+
+                 +------------v-------------------+
+                 |          kamal-proxy           |   TLS, certificates and routing by
+                 +---+--------+--------+--------+-+   hostname, for every environment
+                     |        |        |        |
+                app. |  admin.|    api.| weareajil.com, weareajil.fr,
+                     |        |        |        | lubriciel.ovh
+                +----v---+ +--v-----+ +v-------+ +v--------+
+                |  app   | | admin  | |  api   | | redirect|   ajil-<service>-production
+                |Flutter | |  Vue   | |PocketB.| |  nginx  |
+                +--------+ +--------+ +---+----+ +---------+
                                           |
                      /var/lib/ajil/production/pb_data     the only state on the server
 ```
 
-Only kamal-proxy listens on the internet. `app`, `admin` and `api` publish no port, so
-PocketBase is never exposed directly. The app's nginx redirects the bare domain to
-`app.lubriciel.ovh`.
+Only kamal-proxy listens on the internet. No container publishes a port, so PocketBase is never
+exposed directly. `redirect` serves every hostname that only redirects: the bare domains to
+`app.weareajil.com`, and every `weareajil.fr` and `lubriciel.ovh` name to the same name on
+`weareajil.com`. `lubriciel.ovh` is the domain production used to live on.
 
 Everything about an environment is in git, in `backend/kamal/<service>.<environment>.yml`,
 except two things:
@@ -65,11 +66,12 @@ they are lost, so they need no backup.
 
 - A VPS with a public IPv4 address, root or sudo access, and at least 1 GB of RAM. It
   never builds anything: it pulls the images CI built.
-- The `lubriciel.ovh` domain, with access to its DNS zone.
+- The `weareajil.com` and `weareajil.fr` domains, and `lubriciel.ovh` while its old links
+  should keep working, with access to their DNS zones.
 - An SSH key on your own machine. If you do not have one:
 
   ```bash
-  ssh-keygen -t ed25519 -C "lubriciel"
+  ssh-keygen -t ed25519 -C "ajil"
   ```
 
 - For the steps you run by hand, Kamal on your own machine, set up as in
@@ -78,33 +80,49 @@ they are lost, so they need no backup.
 ## 1. Point the domain at the server
 
 Do this first — DNS takes time to propagate, and Let's Encrypt will refuse to issue a
-certificate until it resolves. In the OVH control panel, under *Domains > lubriciel.ovh >
-DNS zone*, create four A records pointing at the server's IP:
+certificate until it resolves. Each of `weareajil.com`, `weareajil.fr` and `lubriciel.ovh` needs
+two A records pointing at the server's IP, one for the bare domain and a wildcard for every name
+under it:
 
 | Type | Sub-domain | Target |
 |---|---|---|
 | A | *(empty)* | `<server-ip>` |
-| A | `app` | `<server-ip>` |
-| A | `admin` | `<server-ip>` |
-| A | `api` | `<server-ip>` |
+| A | `*` | `<server-ip>` |
 
-Check from your own machine, not from the server, and wait until all four answer with the
-server's IP:
+The wildcard answers for any name that has no record of its own, at any depth: `app`, `admin`,
+`api`, and staging's `app.staging` and the rest ([step 10](#10-another-environment-on-the-same-server)).
+So do not add a record for one of those names, `staging` above all: a name that exists stops the
+wildcard from answering for the names under it. Any other name resolves to the server too, but
+kamal-proxy routes it nowhere and gets no certificate for it.
+
+They are A records, not the registrar's own redirection: the server redirects the `weareajil.fr`
+and `lubriciel.ovh` names itself, and needs them pointed at it to get their certificates.
+
+In the OVH control panel, under *Web Cloud > Domain names > <the domain> > DNS zone*, *Change in
+text format* takes the two records as zone-file lines:
+
+```
+@    3600 IN A <server-ip>
+*    3600 IN A <server-ip>
+```
+
+That editor replaces the whole zone. Keep its `NS`, `MX` and `TXT` lines, or the domain's mail
+stops, and remove OVH's defaults: the bare domain's `A` record to OVH's parking page, and the
+`www` record.
+
+Check from your own machine, not from the server, and wait until each answers with the
+server's IP, then the same for the other two domains:
 
 ```bash
-dig +short lubriciel.ovh
+dig +short weareajil.com
 ```
 
 ```bash
-dig +short app.lubriciel.ovh
+dig +short app.weareajil.com
 ```
 
 ```bash
-dig +short admin.lubriciel.ovh
-```
-
-```bash
-dig +short api.lubriciel.ovh
+dig +short app.staging.weareajil.com
 ```
 
 ## 2. Create a user and lock down SSH
@@ -198,12 +216,12 @@ From here on, pushing a version tag, `v1.4.0` say, deploys production.
 other push. If it passes, it builds the images and pushes them to GHCR, then runs
 [scripts/deploy.sh](../../backend/scripts/deploy.sh), which deploys them with Kamal over SSH:
 
-1. pulls the commit's three images on the server, while the current version keeps serving;
+1. pulls the commit's four images on the server, while the current version keeps serving;
 2. makes sure kamal-proxy is running, and starts it the first time;
 3. stops the api and backs up `pb_data`;
 4. starts the new api, and waits for it to answer. Migrations run as it starts. If it does not
    come up, the previous api is started again and the deploy stops there;
-5. deploys the back office and the clients' app, without downtime.
+5. deploys the back office, the clients' app and the redirects, without downtime.
 
 The api is down from step 3 to step 4, a few seconds: two PocketBase must never share one
 database.
@@ -273,17 +291,17 @@ Create the first superuser, from `backend/` on your own machine, with Kamal set 
 that is running:
 
 ```bash
-kamal app exec -c kamal/api.yml -d production --reuse "./pocketbase superuser create admin@lubriciel.ovh 'a-long-password'"
+kamal app exec -c kamal/api.yml -d production --reuse "./pocketbase superuser create admin@weareajil.com 'a-long-password'"
 ```
 
-Open `https://api.lubriciel.ovh/_/` and log in with it.
+Open `https://api.weareajil.com/_/` and log in with it.
 
 **Configure *Settings > Application*.**
 
 | Field | Value |
 |---|---|
 | Application name | `Aventurette` |
-| Application URL | `https://api.lubriciel.ovh` |
+| Application URL | `https://api.weareajil.com` |
 
 The name is `{APP_NAME}` in the email templates, so it is what users see in the subject and
 signature of their sign-in code. The URL is `{APP_URL}`, and the templates' links point to
@@ -310,7 +328,7 @@ without an SMTP server nobody can log in. Take the server details from your mail
 | Field | Value |
 |---|---|
 | Sender name | `Aventurette` |
-| Sender address | an address on the domain, such as `no-reply@lubriciel.ovh` |
+| Sender address | an address on the domain, such as `no-reply@weareajil.com` |
 | Use SMTP mail server | on |
 | SMTP server host | your provider's SMTP host |
 | Port | `465`, or `587` |
@@ -338,28 +356,34 @@ changes are made in development and deployed as code.
 ## 8. Check it works
 
 ```bash
-curl -I https://app.lubriciel.ovh
+curl -I https://app.weareajil.com
+```
+
+```bash
+curl -I https://admin.weareajil.com
+```
+
+```bash
+curl -I https://weareajil.com
+```
+
+```bash
+curl -s https://api.weareajil.com/api/health
+```
+
+```bash
+curl -I http://admin.weareajil.com
 ```
 
 ```bash
 curl -I https://admin.lubriciel.ovh
 ```
 
-```bash
-curl -I https://lubriciel.ovh
-```
-
-```bash
-curl -s https://api.lubriciel.ovh/api/health
-```
-
-```bash
-curl -I http://admin.lubriciel.ovh
-```
-
-The bare domain should answer with a `301` to `https://app.lubriciel.ovh`, and the last one with
-a `301` from kamal-proxy to `https://`. Then open `https://app.lubriciel.ovh` and `https://admin.lubriciel.ovh` in a
-browser, sign in, and confirm the requests go to `api.lubriciel.ovh` in the network tab.
+The bare domain should answer with a `308` to `https://app.weareajil.com`, the `http://` one
+with a `301` from kamal-proxy to `https://`, and the last one with a `308` to
+`https://admin.weareajil.com`, as every `weareajil.fr` and `lubriciel.ovh` name does. Then open
+`https://app.weareajil.com` and `https://admin.weareajil.com` in a browser, sign in, and confirm
+the requests go to `api.weareajil.com` in the network tab.
 
 ## 9. Back up and restore
 
@@ -431,18 +455,20 @@ is not in the archive, so it is kept as it is.
 
 ## 10. Another environment on the same server
 
-A staging copy, say, on `*.staging.lubriciel.ovh`. It is a Kamal destination: its own
+A staging copy, say, on `*.staging.weareajil.com`. It is a Kamal destination: its own
 containers, its own `/var/lib/ajil/staging/`, deployed from its own branch, behind the same
 kamal-proxy. `staging` is already configured; another one is configured the same way.
 
-**DNS.** Four more A records, as in [step 1](#1-point-the-domain-at-the-server): `staging`,
-`app.staging`, `admin.staging` and `api.staging`.
+**DNS.** Nothing to add: the wildcards of [step 1](#1-point-the-domain-at-the-server) already
+answer for `staging`, `app.staging`, `admin.staging` and `api.staging`, on `weareajil.com` and on
+`weareajil.fr`, whose names the redirect service sends to their `.com` ones. `lubriciel.ovh` has
+no staging names.
 
 **The config.** One file per service in [backend/kamal/](../../backend/kamal), named after the
-environment: `api.staging.yml`, `admin.staging.yml` and `app.staging.yml`. Each holds the
-service's hostnames, and the app's also the bare domain it redirects. Copy production's three
-for another environment. The admin and app configs read the API's hostname from
-`api.<environment>.yml`, so it is written there only.
+environment: `api.staging.yml`, `admin.staging.yml`, `app.staging.yml` and
+`redirect.staging.yml`. Each holds the service's hostnames; the redirect's also holds where each
+of its hostnames goes. Copy production's four for another environment. The admin and app configs
+read the API's hostname from `api.<environment>.yml`, so it is written there only.
 
 **The workflow.** [deploy.yml](../../.github/workflows/deploy.yml) deploys on a push to a
 branch listed under `on.push.branches`, `staging` included; add the environment's name there if
@@ -458,7 +484,7 @@ git push origin main:staging
 ```
 
 **PocketBase.** Its own superuser and settings, as in [step 7](#7-set-up-pocketbase), on
-`https://api.staging.lubriciel.ovh/_/`, with `-d staging` in the commands.
+`https://api.staging.weareajil.com/_/`, with `-d staging` in the commands.
 
 **Memory.** Two environments mean six containers side by side, but nothing is ever built on
 the server, so 1 GB holds both.
@@ -525,7 +551,7 @@ kamal app logs -c kamal/api.yml -d production
 kamal proxy logs -c kamal/api.yml -d production
 ```
 
-Use `admin.yml` or `app.yml` instead of `api.yml` for the other two services. The proxy is the
+Use `admin.yml`, `app.yml` or `redirect.yml` instead of `api.yml` for the other services. The proxy is the
 same for all of them.
 
 **A deploy failed.** The workflow log under *Actions* shows the output of `deploy.sh`, and the

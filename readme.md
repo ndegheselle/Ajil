@@ -18,10 +18,11 @@ in `backend/api/` that both talk to.
 | [frontend/mobile/](frontend/mobile/README.md), [core](frontend/packages/core/README.md), [pocketbase](frontend/packages/pocketbase/README.md), [ui](frontend/packages/ui/README.md) | the mobile app and each shared package |
 | [branding/ajil.svg](branding/ajil.svg) | the app's icon, shared by both apps: change it there, then run `branding/render-icons.sh` (needs ImageMagick 7) to update every copy |
 
-Live at [app.lubriciel.ovh](https://app.lubriciel.ovh) (the clients' app, built for the web) and
-[admin.lubriciel.ovh](https://admin.lubriciel.ovh) (the back office), with the API on
-[api.lubriciel.ovh](https://api.lubriciel.ovh). The bare [lubriciel.ovh](https://lubriciel.ovh)
-redirects to the clients' app.
+Live at [app.weareajil.com](https://app.weareajil.com) (the clients' app, built for the web) and
+[admin.weareajil.com](https://admin.weareajil.com) (the back office), with the API on
+[api.weareajil.com](https://api.weareajil.com). The bare [weareajil.com](https://weareajil.com)
+redirects to the clients' app, and every `weareajil.fr` and `lubriciel.ovh` name, the old domain,
+to the same name on `weareajil.com`.
 
 # First setup
 
@@ -117,9 +118,10 @@ The server only needs Docker: it holds no copy of the code, only each environmen
 
 | Service | Built from | Kamal config | Served on |
 |---|---|---|---|
-| `ajil-app` | `frontend/mobile/Dockerfile` | `backend/kamal/app.yml` | the app domain, and the bare domain, which it redirects there |
+| `ajil-app` | `frontend/mobile/Dockerfile` | `backend/kamal/app.yml` | the app domain |
 | `ajil-admin` | `frontend/admin/Dockerfile` | `backend/kamal/admin.yml` | the admin domain |
 | `ajil-api` | `backend/api/Dockerfile` | `backend/kamal/api.yml` | the API domain; PocketBase, with `pb_data` mounted from the host |
+| `ajil-redirect` | `backend/redirect/Dockerfile` | `backend/kamal/redirect.yml` | every hostname that only redirects: the bare domain to the app domain, another domain to the canonical one |
 
 The manager app of [ADR 0025](docs/adr/0025-structures-are-managed-in-a-web-app.md) is not part of
 the stack yet.
@@ -155,7 +157,7 @@ no new image can lose it.
 
 ## Try the images locally
 
-`backend/compose.yml` builds the three images and runs them on this machine, each on its own
+`backend/compose.yml` builds the three images that serve something and runs them on this machine, each on its own
 port: the back office on http://localhost:8080, the clients' app on http://localhost:8081 and
 PocketBase on http://localhost:8090. From `backend/`:
 

@@ -9,7 +9,7 @@ git tag v1.4.0 && git push origin v1.4.0
 git push origin main:staging
 ```
 
-The workflow builds the three images, pushes them to GHCR tagged with the commit, and deploys
+The workflow builds the four images, pushes them to GHCR tagged with the commit, and deploys
 them with Kamal ([first-setup.md, step 5](first-setup.md#5-let-github-deploy)). A commit is built
 once: tagging a commit `staging` already runs deploys the very images staging tested. A version
 tag also tags the images, `ajil-api:v1.4.0` beside `ajil-api:<commit>`.
@@ -76,9 +76,20 @@ git push --force origin <commit>:staging
 Either way, the database keeps the schema of the newer version. To bring it back too, restore
 the backup taken before it ([first-setup.md, step 9](first-setup.md#restore-a-backup)).
 
+A version from before the redirect service (`backend/kamal/redirect.yml`) gives the bare domain
+to the app, and its `lubriciel.ovh` names to the app, the back office and the api: kamal-proxy
+refuses them while the redirect service holds them. Remove the redirect
+service first, from `backend/`; the next deploy of a newer version brings it back:
+
+```bash
+kamal app remove -c kamal/redirect.yml -d production
+```
+
 ## Change a domain
 
 The hostnames are in `backend/kamal/<service>.<environment>.yml`. The API's is also the
 `API_URL` both apps write to their `config.js` when they start, so changing it changes theirs.
+A hostname that only redirects, a bare domain or another domain, is listed in
+`redirect.<environment>.yml` with its rule, and is served by nothing else.
 Point DNS at the server first, then commit and deploy: kamal-proxy gets the new certificates on
 its own. No rebuild is needed.

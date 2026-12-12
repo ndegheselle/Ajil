@@ -28,7 +28,8 @@ flowchart LR
     api -- "sign-in codes,<br/>password reset links" --> smtp
 ```
 
-Everything below kamal-proxy is one environment, three containers each deployed by Kamal; a
+Everything below kamal-proxy is one environment, three containers each deployed by Kamal, and a
+fourth that only redirects (the bare domain, another domain); a
 server runs one set per environment behind the same kamal-proxy. The deployment itself is in
 [the readme](../readme.md#deploy).
 

@@ -47,8 +47,8 @@ RUN rm -rf /usr/share/nginx/html/*
 COPY --from=builder /app/build/web /usr/share/nginx/html
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
 
-# Writes config.js from API_URL, and the bare domain's redirect. The base image's entrypoint
-# runs everything in here before starting nginx.
+# Writes config.js from API_URL. The base image's entrypoint runs everything in here before
+# starting nginx.
 COPY --chmod=755 deploy/docker-entrypoint.d/ /docker-entrypoint.d/
 
 EXPOSE 80

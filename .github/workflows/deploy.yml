@@ -6,10 +6,10 @@
 # Run by hand (Actions > deploy > Run workflow, on a branch or a tag), it only checks, builds and
 # pushes the images, and deploys nothing.
 #
-# Runs the check of both apps first, then builds the three images and pushes them to GHCR, tagged
+# Runs the check of both apps first, then builds the four images and pushes them to GHCR, tagged
 # with the commit, then runs backend/scripts/deploy.sh here, which deploys them with Kamal over
-# SSH: PocketBase, the back office and the clients' app, each on the hostnames of its
-# backend/kamal/<service>.<environment>.yml.
+# SSH: PocketBase, the back office, the clients' app and the redirects, each on the hostnames of
+# its backend/kamal/<service>.<environment>.yml.
 #
 # The images name no environment (the API URL is read when a container starts), so a commit is
 # built once: tagging a commit staging already runs deploys staging's very images to production.
@@ -55,6 +55,10 @@ jobs:
           - name: api
             context: backend/api
             file: backend/api/Dockerfile
+          # Not in compose.yml: there is no hostname to redirect on this machine.
+          - name: redirect
+            context: backend/redirect
+            file: backend/redirect/Dockerfile
     env:
       IMAGE: ghcr.io/ndegheselle/ajil-${{ matrix.name }}:${{ github.sha }}
     steps:
