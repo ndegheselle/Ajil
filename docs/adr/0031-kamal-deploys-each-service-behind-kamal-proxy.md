@@ -21,28 +21,34 @@ checked that the two agreed.
 
 **Kamal deploys the images, from the machine that runs the deploy.** That is the deploy
 workflow, or anyone's machine with Kamal. Each image is a Kamal service with its own config:
-`backend/kamal/api.yml`, `admin.yml` and `app.yml`. They share the server, the SSH user and the
+`backend/kamal/api.yml`, `admin.yml`, `app.yml` and `redirect.yml`. They share the server, the SSH user and the
 registry through `kamal/shared.yml`. Each environment is a Kamal destination, so every service
 has one file per environment, `<service>.<environment>.yml`, holding its hostnames.
 
 **kamal-proxy replaces Caddy and nginx.** It holds ports 80 and 443 for every service and
 environment on the server, gets the certificates from Let's Encrypt, and routes by hostname to
-the containers. The bare domain is a hostname of the app, whose own nginx redirects it, because
-Kamal does not expose kamal-proxy's canonical-host redirect.
+the containers.
+
+**Redirects are a service of their own.** Kamal does not expose kamal-proxy's canonical-host
+redirect, so `redirect.yml` deploys a bare nginx (`backend/redirect/`) that holds every hostname
+that only redirects: the bare domain to the app, and a second domain, name for name, to the
+canonical one. Its rules come from its environment. The redirect used to live in the app's nginx,
+which then had to know every other domain, and could only send them all to itself.
 
 **The server holds no checkout, only data.** Each environment's state is
 `/var/lib/ajil/<environment>/pb_data`, with its backups beside it in `backups/`. Kamal logs the
 server in to GHCR at each deploy, with the deploy job's own token.
 
-**`scripts/deploy.sh` runs on the deploying machine.** It pulls all three images first, then
+**`scripts/deploy.sh` runs on the deploying machine.** It pulls all the images first, then
 stops the api, backs up `pb_data` in a container of the new api image (`/app/backup.sh`), and
-deploys it. If that fails, it starts the previous api again. Then it deploys the back office
-and the clients' app.
+deploys it. If that fails, it starts the previous api again. Then it deploys the back office,
+the clients' app and the redirects.
 
 The api is stopped before its new container starts, unlike Kamal's default deploy, which starts
 the new container while the old one still serves. Two PocketBase on one database are not
 supported, and the backup needs SQLite to have no write in flight. The back office and the app
-are static files and use Kamal's default, so they switch over without downtime.
+are static files and use Kamal's default, so they switch over without downtime, like the
+redirects.
 
 Kamal rather than Docker Swarm, which would also have let compose deploy from CI. Swarm cannot
 publish a port on `127.0.0.1`, so it would have needed its own edge proxy configured by hand.
@@ -68,4 +74,7 @@ service to run and keep up to date on the server.
   `deploy.sh` used to do.
 - The api's hostname is written once per environment, in `api.<environment>.yml`. The admin and
   app configs read it from there for `API_URL`. The other hostnames are each in their own file.
-- `compose.yml` is now only a local smoke test of the images.
+- `compose.yml` is now only a local smoke test of the images, the redirect's excepted.
+- kamal-proxy gives a hostname to one service only. Rolling back to a version from before
+  `redirect.yml`, whose app claims the bare domain, needs the redirect service removed first
+  ([deploying.md](../deploying/deploying.md#roll-back)).

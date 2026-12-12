@@ -1,15 +1,2 @@
-# The bare domain is served by the app too, whose nginx redirects it to the app's own hostname
-# (frontend/mobile/deploy/docker-entrypoint.d/50-write-redirect.sh). Staging lives on
-# weareajil.com; its weareajil.fr names redirect there too.
 proxy:
-    hosts:
-        - staging.weareajil.com
-        - app.staging.weareajil.com
-        - staging.weareajil.fr
-        - app.staging.weareajil.fr
-
-env:
-    clear:
-        # Space-separated: it becomes the redirect's nginx server_name.
-        REDIRECT_FROM: staging.weareajil.com staging.weareajil.fr app.staging.weareajil.fr
-        REDIRECT_TO: https://app.staging.weareajil.com
+    host: app.staging.weareajil.com

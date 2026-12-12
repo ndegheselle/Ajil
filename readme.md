@@ -117,9 +117,10 @@ The server only needs Docker: it holds no copy of the code, only each environmen
 
 | Service | Built from | Kamal config | Served on |
 |---|---|---|---|
-| `ajil-app` | `frontend/mobile/Dockerfile` | `backend/kamal/app.yml` | the app domain, and the bare domain, which it redirects there |
+| `ajil-app` | `frontend/mobile/Dockerfile` | `backend/kamal/app.yml` | the app domain |
 | `ajil-admin` | `frontend/admin/Dockerfile` | `backend/kamal/admin.yml` | the admin domain |
 | `ajil-api` | `backend/api/Dockerfile` | `backend/kamal/api.yml` | the API domain; PocketBase, with `pb_data` mounted from the host |
+| `ajil-redirect` | `backend/redirect/Dockerfile` | `backend/kamal/redirect.yml` | every hostname that only redirects: the bare domain to the app domain, another domain to the canonical one |
 
 The manager app of [ADR 0025](docs/adr/0025-structures-are-managed-in-a-web-app.md) is not part of
 the stack yet.
@@ -155,7 +156,7 @@ no new image can lose it.
 
 ## Try the images locally
 
-`backend/compose.yml` builds the three images and runs them on this machine, each on its own
+`backend/compose.yml` builds the three images that serve something and runs them on this machine, each on its own
 port: the back office on http://localhost:8080, the clients' app on http://localhost:8081 and
 PocketBase on http://localhost:8090. From `backend/`:
 

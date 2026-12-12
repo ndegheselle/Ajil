@@ -26,29 +26,29 @@ Budget about 30 minutes, most of it waiting on DNS and the first build.
 ## What you are building
 
 kamal-proxy holds ports 80 and 443 for every environment, and behind it each environment runs
-three containers, each a Kamal service configured in [backend/kamal/](../../backend/kamal)
+four containers, each a Kamal service configured in [backend/kamal/](../../backend/kamal)
 ([ADR 0031](../adr/0031-kamal-deploys-each-service-behind-kamal-proxy.md)):
 
 ```
                             :80  :443
                               |
-                 +------------v------------+
-                 |       kamal-proxy       |   TLS, certificates and routing by hostname,
-                 +---+--------+--------+---+   for every environment on the server
-                     |        |        |
-  app.lubriciel.ovh  |  admin.lubriciel.ovh  |  api.lubriciel.ovh
-  (and lubriciel.ovh)|        |        |
-                +----v---+ +--v-----+ +v-------+
-                |  app   | | admin  | |  api   |   ajil-app-production, ajil-admin-production,
-                |Flutter | |  Vue   | |PocketB.|   ajil-api-production
-                +--------+ +--------+ +---+----+
+                 +------------v-------------------+
+                 |          kamal-proxy           |   TLS, certificates and routing by
+                 +---+--------+--------+--------+-+   hostname, for every environment
+                     |        |        |        |
+                app. |  admin.|    api.| lubriciel.ovh
+                     |        |        |        |
+                +----v---+ +--v-----+ +v-------+ +v--------+
+                |  app   | | admin  | |  api   | | redirect|   ajil-<service>-production
+                |Flutter | |  Vue   | |PocketB.| |  nginx  |
+                +--------+ +--------+ +---+----+ +---------+
                                           |
                      /var/lib/ajil/production/pb_data     the only state on the server
 ```
 
-Only kamal-proxy listens on the internet. `app`, `admin` and `api` publish no port, so
-PocketBase is never exposed directly. The app's nginx redirects the bare domain to
-`app.lubriciel.ovh`.
+Only kamal-proxy listens on the internet. No container publishes a port, so PocketBase is never
+exposed directly. `redirect` serves every hostname that only redirects: here the bare domain,
+to `app.lubriciel.ovh`.
 
 Everything about an environment is in git, in `backend/kamal/<service>.<environment>.yml`,
 except two things:
@@ -198,12 +198,12 @@ From here on, pushing a version tag, `v1.4.0` say, deploys production.
 other push. If it passes, it builds the images and pushes them to GHCR, then runs
 [scripts/deploy.sh](../../backend/scripts/deploy.sh), which deploys them with Kamal over SSH:
 
-1. pulls the commit's three images on the server, while the current version keeps serving;
+1. pulls the commit's four images on the server, while the current version keeps serving;
 2. makes sure kamal-proxy is running, and starts it the first time;
 3. stops the api and backs up `pb_data`;
 4. starts the new api, and waits for it to answer. Migrations run as it starts. If it does not
    come up, the previous api is started again and the deploy stops there;
-5. deploys the back office and the clients' app, without downtime.
+5. deploys the back office, the clients' app and the redirects, without downtime.
 
 The api is down from step 3 to step 4, a few seconds: two PocketBase must never share one
 database.
@@ -357,7 +357,7 @@ curl -s https://api.lubriciel.ovh/api/health
 curl -I http://admin.lubriciel.ovh
 ```
 
-The bare domain should answer with a `301` to `https://app.lubriciel.ovh`, and the last one with
+The bare domain should answer with a `308` to `https://app.lubriciel.ovh`, and the last one with
 a `301` from kamal-proxy to `https://`. Then open `https://app.lubriciel.ovh` and `https://admin.lubriciel.ovh` in a
 browser, sign in, and confirm the requests go to `api.lubriciel.ovh` in the network tab.
 
@@ -436,15 +436,14 @@ containers, its own `/var/lib/ajil/staging/`, deployed from its own branch, behi
 kamal-proxy. `staging` is already configured; another one is configured the same way.
 
 **DNS.** Four more A records, as in [step 1](#1-point-the-domain-at-the-server) but in the
-`weareajil.com` zone: `staging`, `app.staging`, `admin.staging` and `api.staging`. Staging also
-answers on `staging.weareajil.fr` and `app.staging.weareajil.fr`, which the app redirects to
-`https://app.staging.weareajil.com`: add those two to the `weareajil.fr` zone, as A records or
-as CNAMEs to their `.com` names.
+`weareajil.com` zone: `staging`, `app.staging`, `admin.staging` and `api.staging`. The same four
+in the `weareajil.fr` zone, as A records or as CNAMEs to their `.com` names: the redirect
+service sends each `.fr` name to its `.com` one.
 
 **The config.** One file per service in [backend/kamal/](../../backend/kamal), named after the
-environment: `api.staging.yml`, `admin.staging.yml` and `app.staging.yml`. Each holds the
-service's hostnames, and the app's also the bare domain it redirects. Copy production's three
-for another environment. The admin and app configs read the API's hostname from
+environment: `api.staging.yml`, `admin.staging.yml`, `app.staging.yml` and
+`redirect.staging.yml`. Each holds the service's hostnames; the redirect's also holds where each
+of its hostnames goes. Copy production's four for another environment. The admin and app configs read the API's hostname from
 `api.<environment>.yml`, so it is written there only.
 
 **The workflow.** [deploy.yml](../../.github/workflows/deploy.yml) deploys on a push to a
@@ -528,7 +527,7 @@ kamal app logs -c kamal/api.yml -d production
 kamal proxy logs -c kamal/api.yml -d production
 ```
 
-Use `admin.yml` or `app.yml` instead of `api.yml` for the other two services. The proxy is the
+Use `admin.yml`, `app.yml` or `redirect.yml` instead of `api.yml` for the other services. The proxy is the
 same for all of them.
 
 **A deploy failed.** The workflow log under *Actions* shows the output of `deploy.sh`, and the

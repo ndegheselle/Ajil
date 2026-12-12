@@ -1,0 +1,15 @@
+# Staging lives on weareajil.com. Its bare domain goes to the clients' app, and every
+# staging.weareajil.fr name to the same name on weareajil.com: kamal-proxy only sends the names
+# listed here, and gets a certificate for each.
+proxy:
+    hosts:
+        - staging.weareajil.com
+        - staging.weareajil.fr
+        - app.staging.weareajil.fr
+        - admin.staging.weareajil.fr
+        - api.staging.weareajil.fr
+
+env:
+    clear:
+        REDIRECT_HOSTS: staging.weareajil.com=app.staging.weareajil.com staging.weareajil.fr=app.staging.weareajil.com
+        REDIRECT_DOMAINS: staging.weareajil.fr=staging.weareajil.com

@@ -1,5 +1,5 @@
-# The clients' app, the Flutter web build, on APP_DOMAIN and on the bare domain, which redirects
-# to it. Both hostnames are in app.<environment>.yml.
+# The clients' app, the Flutter web build, on APP_DOMAIN. Its hostname is in app.<environment>.yml;
+# the bare domain redirects to it (redirect.yml).
 #
 # The image is ghcr.io/ndegheselle/ajil-app:<commit>, built by the deploy workflow with the
 # label service=ajil-app. Run from backend/, through scripts/deploy.sh:

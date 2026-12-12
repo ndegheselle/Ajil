@@ -1,6 +1,6 @@
-# What the three services have in common: the server, the user Kamal connects as, the registry.
-# Not a Kamal config of its own: api.yml, admin.yml and app.yml render it in with ERB, which reads
-# it relative to backend/, where Kamal is run from (see scripts/deploy.sh).
+# What the services have in common: the server, the user Kamal connects as, the registry.
+# Not a Kamal config of its own: api.yml, admin.yml, app.yml and redirect.yml render it in with
+# ERB, which reads it relative to backend/, where Kamal is run from (see scripts/deploy.sh).
 
 # The server's address and the user Kamal connects as, from the environment rather than from git:
 # the deploy workflow takes them from the GitHub environment's secrets, and a deploy by hand

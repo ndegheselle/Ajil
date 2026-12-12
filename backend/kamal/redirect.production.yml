@@ -1,0 +1,8 @@
+# The bare domain, to the clients' app.
+proxy:
+    hosts:
+        - lubriciel.ovh
+
+env:
+    clear:
+        REDIRECT_HOSTS: lubriciel.ovh=app.lubriciel.ovh
