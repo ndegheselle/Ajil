@@ -107,8 +107,9 @@ text format* takes the two records as zone-file lines:
 ```
 
 That editor replaces the whole zone. Keep its `NS`, `MX` and `TXT` lines, or the domain's mail
-stops, and remove OVH's defaults: the bare domain's `A` record to OVH's parking page, and the
-`www` record.
+stops, and remove OVH's defaults: the bare domain's `A` and `AAAA` records to OVH's parking
+page, and the `www` record. An `AAAA` left behind sends IPv6 visitors to the parking page, and
+Let's Encrypt too, which then refuses the bare domain's certificate.
 
 Check from your own machine, not from the server, and wait until each answers with the
 server's IP, then the same for the other two domains:
