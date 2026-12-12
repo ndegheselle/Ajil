@@ -28,12 +28,18 @@ to the same name on `weareajil.com`.
 
 ## Setup
 
-Get the app. The `chapelure` library used to be a git submodule and is now a workspace
-package, so no `--recurse-submodules` is needed:
+Get the app with its submodule: `standards/` holds the shared
+[dev standards](https://github.com/ndegheselle/dev-standards) that `CLAUDE.md` imports.
+(The `chapelure` library used to be a submodule too; it is now a workspace package.)
 
 ```bash
-git clone https://github.com/ndegheselle/Ajil.git
+git clone --recurse-submodules https://github.com/ndegheselle/Ajil.git
+# already cloned without it:
+git submodule update --init
 ```
+
+To move to the latest standards, run `git submodule update --remote standards` and commit
+the new pointer.
 
 Install once from `frontend/` — the workspace owns the lockfile, so do not run
 `npm install` inside `frontend/admin/`:
