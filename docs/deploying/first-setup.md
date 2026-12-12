@@ -431,12 +431,15 @@ is not in the archive, so it is kept as it is.
 
 ## 10. Another environment on the same server
 
-A staging copy, say, on `*.staging.weareajil.fr`. It is a Kamal destination: its own
+A staging copy, say, on `*.staging.weareajil.com`. It is a Kamal destination: its own
 containers, its own `/var/lib/ajil/staging/`, deployed from its own branch, behind the same
 kamal-proxy. `staging` is already configured; another one is configured the same way.
 
 **DNS.** Four more A records, as in [step 1](#1-point-the-domain-at-the-server) but in the
-`weareajil.fr` zone: `staging`, `app.staging`, `admin.staging` and `api.staging`.
+`weareajil.com` zone: `staging`, `app.staging`, `admin.staging` and `api.staging`. Staging also
+answers on `staging.weareajil.fr` and `app.staging.weareajil.fr`, which the app redirects to
+`https://app.staging.weareajil.com`: add those two to the `weareajil.fr` zone, as A records or
+as CNAMEs to their `.com` names.
 
 **The config.** One file per service in [backend/kamal/](../../backend/kamal), named after the
 environment: `api.staging.yml`, `admin.staging.yml` and `app.staging.yml`. Each holds the
@@ -458,7 +461,7 @@ git push origin main:staging
 ```
 
 **PocketBase.** Its own superuser and settings, as in [step 7](#7-set-up-pocketbase), on
-`https://api.staging.weareajil.fr/_/`, with `-d staging` in the commands.
+`https://api.staging.weareajil.com/_/`, with `-d staging` in the commands.
 
 **Memory.** Two environments mean six containers side by side, but nothing is ever built on
 the server, so 1 GB holds both.
