@@ -218,7 +218,7 @@ other push. If it passes, it builds the images and pushes them to GHCR, then run
 
 1. pulls the commit's four images on the server, while the current version keeps serving;
 2. makes sure kamal-proxy is running, and starts it the first time;
-3. stops the api and backs up `pb_data`;
+3. stops the api and backs up `pb_data`, except on the first deploy;
 4. starts the new api, and waits for it to answer. Migrations run as it starts. If it does not
    come up, the previous api is started again and the deploy stops there;
 5. deploys the back office, the clients' app and the redirects, without downtime.
@@ -280,7 +280,7 @@ git tag v1.0.0 && git push origin v1.0.0
 ```
 
 Follow it under the *Actions* tab. The first deploy also starts kamal-proxy, creates
-`/var/lib/ajil/production/`, and backs up its still empty `pb_data`. kamal-proxy gets a
+`/var/lib/ajil/production/`. It takes no backup: there is nothing to back up yet. kamal-proxy gets a
 certificate for each hostname on the first request to it, so the first page load takes a
 second or two longer.
 

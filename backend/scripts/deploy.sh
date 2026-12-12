@@ -42,9 +42,16 @@ done
 echo "==> Making sure kamal-proxy is running"
 kamal_ api proxy boot
 
+# A first deploy has no backup: `app exec` reads the env file that only a deploy writes on the
+# server. A pb_data moved in from elsewhere is backed up by the move (first-setup.md).
+backup() {
+    [ -z "$previous" ] && return 0
+    kamal_ api app exec 'sh /app/backup.sh'
+}
+
 echo "==> Stopping the api and backing up pb_data"
 kamal_ api app stop
-if ! kamal_ api app exec 'sh /app/backup.sh' || ! kamal_ api deploy --skip-push; then
+if ! backup || ! kamal_ api deploy --skip-push; then
     if [ -n "$previous" ]; then
         echo "==> The api did not deploy: starting $previous again"
         kamal rollback "$previous" -c kamal/api.yml -d "$environment"
