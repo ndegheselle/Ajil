@@ -80,20 +80,37 @@ they are lost, so they need no backup.
 ## 1. Point the domain at the server
 
 Do this first — DNS takes time to propagate, and Let's Encrypt will refuse to issue a
-certificate until it resolves. In the DNS zone of each of `weareajil.com`, `weareajil.fr` and
-`lubriciel.ovh`, create four A records pointing at the server's IP:
+certificate until it resolves. Each of `weareajil.com`, `weareajil.fr` and `lubriciel.ovh` needs
+two A records pointing at the server's IP, one for the bare domain and a wildcard for every name
+under it:
 
 | Type | Sub-domain | Target |
 |---|---|---|
 | A | *(empty)* | `<server-ip>` |
-| A | `app` | `<server-ip>` |
-| A | `admin` | `<server-ip>` |
-| A | `api` | `<server-ip>` |
+| A | `*` | `<server-ip>` |
+
+The wildcard answers for any name that has no record of its own, at any depth: `app`, `admin`,
+`api`, and staging's `app.staging` and the rest ([step 10](#10-another-environment-on-the-same-server)).
+So do not add a record for one of those names, `staging` above all: a name that exists stops the
+wildcard from answering for the names under it. Any other name resolves to the server too, but
+kamal-proxy routes it nowhere and gets no certificate for it.
 
 They are A records, not the registrar's own redirection: the server redirects the `weareajil.fr`
 and `lubriciel.ovh` names itself, and needs them pointed at it to get their certificates.
 
-Check from your own machine, not from the server, and wait until all four answer with the
+In the OVH control panel, under *Web Cloud > Domain names > <the domain> > DNS zone*, *Change in
+text format* takes the two records as zone-file lines:
+
+```
+@    3600 IN A <server-ip>
+*    3600 IN A <server-ip>
+```
+
+That editor replaces the whole zone. Keep its `NS`, `MX` and `TXT` lines, or the domain's mail
+stops, and remove OVH's defaults: the bare domain's `A` record to OVH's parking page, and the
+`www` record.
+
+Check from your own machine, not from the server, and wait until each answers with the
 server's IP, then the same for the other two domains:
 
 ```bash
@@ -105,11 +122,7 @@ dig +short app.weareajil.com
 ```
 
 ```bash
-dig +short admin.weareajil.com
-```
-
-```bash
-dig +short api.weareajil.com
+dig +short app.staging.weareajil.com
 ```
 
 ## 2. Create a user and lock down SSH
@@ -446,17 +459,16 @@ A staging copy, say, on `*.staging.weareajil.com`. It is a Kamal destination: it
 containers, its own `/var/lib/ajil/staging/`, deployed from its own branch, behind the same
 kamal-proxy. `staging` is already configured; another one is configured the same way.
 
-**DNS.** Four more A records in the `weareajil.com` zone, as in
-[step 1](#1-point-the-domain-at-the-server): `staging`, `app.staging`, `admin.staging` and
-`api.staging`. The same four in the `weareajil.fr` zone, as A records or as CNAMEs to their
-`.com` names: the redirect service sends each `.fr` name to its `.com` one. `lubriciel.ovh` has
+**DNS.** Nothing to add: the wildcards of [step 1](#1-point-the-domain-at-the-server) already
+answer for `staging`, `app.staging`, `admin.staging` and `api.staging`, on `weareajil.com` and on
+`weareajil.fr`, whose names the redirect service sends to their `.com` ones. `lubriciel.ovh` has
 no staging names.
 
 **The config.** One file per service in [backend/kamal/](../../backend/kamal), named after the
 environment: `api.staging.yml`, `admin.staging.yml`, `app.staging.yml` and
 `redirect.staging.yml`. Each holds the service's hostnames; the redirect's also holds where each
-of its hostnames goes. Copy production's four for another environment. The admin and app configs read the API's hostname from
-`api.<environment>.yml`, so it is written there only.
+of its hostnames goes. Copy production's four for another environment. The admin and app configs
+read the API's hostname from `api.<environment>.yml`, so it is written there only.
 
 **The workflow.** [deploy.yml](../../.github/workflows/deploy.yml) deploys on a push to a
 branch listed under `on.push.branches`, `staging` included; add the environment's name there if
