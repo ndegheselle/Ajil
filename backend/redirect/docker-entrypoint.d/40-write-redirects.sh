@@ -1,7 +1,7 @@
 #!/bin/sh
 # Writes the redirects, from two space-separated lists of from=to pairs:
 #
-#   REDIRECT_HOSTS    one hostname to another:          lubriciel.ovh=app.lubriciel.ovh
+#   REDIRECT_HOSTS    one hostname to another:          weareajil.com=app.weareajil.com
 #   REDIRECT_DOMAINS  a domain and every name under it  staging.weareajil.fr=staging.weareajil.com
 #                     to the same name under another:   (api.staging.weareajil.fr goes to
 #                                                         api.staging.weareajil.com)

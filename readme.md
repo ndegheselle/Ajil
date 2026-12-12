@@ -18,10 +18,11 @@ in `backend/api/` that both talk to.
 | [frontend/mobile/](frontend/mobile/README.md), [core](frontend/packages/core/README.md), [pocketbase](frontend/packages/pocketbase/README.md), [ui](frontend/packages/ui/README.md) | the mobile app and each shared package |
 | [branding/ajil.svg](branding/ajil.svg) | the app's icon, shared by both apps: change it there, then run `branding/render-icons.sh` (needs ImageMagick 7) to update every copy |
 
-Live at [app.lubriciel.ovh](https://app.lubriciel.ovh) (the clients' app, built for the web) and
-[admin.lubriciel.ovh](https://admin.lubriciel.ovh) (the back office), with the API on
-[api.lubriciel.ovh](https://api.lubriciel.ovh). The bare [lubriciel.ovh](https://lubriciel.ovh)
-redirects to the clients' app.
+Live at [app.weareajil.com](https://app.weareajil.com) (the clients' app, built for the web) and
+[admin.weareajil.com](https://admin.weareajil.com) (the back office), with the API on
+[api.weareajil.com](https://api.weareajil.com). The bare [weareajil.com](https://weareajil.com)
+redirects to the clients' app, and every `weareajil.fr` and `lubriciel.ovh` name, the old domain,
+to the same name on `weareajil.com`.
 
 # First setup
 

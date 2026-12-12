@@ -1,8 +1,21 @@
-# The bare domain, to the clients' app.
+# Production lives on weareajil.com. Its bare domain goes to the clients' app, and so do the bare
+# weareajil.fr and the bare lubriciel.ovh, the domain production used to live on. Every other
+# weareajil.fr and lubriciel.ovh name goes to the same name on weareajil.com: kamal-proxy only
+# sends the names listed here, and gets a certificate for each. The staging.weareajil.fr names
+# match the weareajil.fr rule but are staging's (redirect.staging.yml), so they never reach here.
 proxy:
     hosts:
+        - weareajil.com
+        - weareajil.fr
+        - app.weareajil.fr
+        - admin.weareajil.fr
+        - api.weareajil.fr
         - lubriciel.ovh
+        - app.lubriciel.ovh
+        - admin.lubriciel.ovh
+        - api.lubriciel.ovh
 
 env:
     clear:
-        REDIRECT_HOSTS: lubriciel.ovh=app.lubriciel.ovh
+        REDIRECT_HOSTS: weareajil.com=app.weareajil.com weareajil.fr=app.weareajil.com lubriciel.ovh=app.weareajil.com
+        REDIRECT_DOMAINS: weareajil.fr=weareajil.com lubriciel.ovh=weareajil.com

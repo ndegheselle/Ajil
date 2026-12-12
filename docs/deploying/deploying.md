@@ -77,7 +77,8 @@ Either way, the database keeps the schema of the newer version. To bring it back
 the backup taken before it ([first-setup.md, step 9](first-setup.md#restore-a-backup)).
 
 A version from before the redirect service (`backend/kamal/redirect.yml`) gives the bare domain
-to the app, and kamal-proxy refuses it while the redirect service holds it. Remove the redirect
+to the app, and its `lubriciel.ovh` names to the app, the back office and the api: kamal-proxy
+refuses them while the redirect service holds them. Remove the redirect
 service first, from `backend/`; the next deploy of a newer version brings it back:
 
 ```bash
