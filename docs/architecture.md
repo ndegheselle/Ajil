@@ -14,24 +14,23 @@ The end objective is to have the following :
 flowchart LR
     phone["Ajil — clients' app<br/>frontend/mobile"]
     browser["Back office — admins<br/>frontend/admin"]
-    caddy["Caddy, on the host<br/>TLS, one block per environment"]
-    nginx["nginx<br/>routing by host"]
+    proxy["kamal-proxy<br/>TLS, routing by host"]
     api["PocketBase<br/>backend/api"]
     appweb["Clients' app, web build<br/>app domain"]
     spa["Back office files<br/>admin domain"]
     smtp["Mail server"]
 
-    phone -- "HTTPS, api domain<br/>(and app domain in a browser)" --> caddy
-    browser -- "HTTPS, admin and api domains" --> caddy
-    caddy -- "HTTP, 127.0.0.1" --> nginx
-    nginx --> api
-    nginx --> appweb
-    nginx --> spa
+    phone -- "HTTPS, api domain<br/>(and app domain in a browser)" --> proxy
+    browser -- "HTTPS, admin and api domains" --> proxy
+    proxy --> api
+    proxy --> appweb
+    proxy --> spa
     api -- "sign-in codes,<br/>password reset links" --> smtp
 ```
 
-Everything from nginx down is one environment's stack; a server runs one per environment behind
-the same Caddy. The deployment itself is in [the readme](../readme.md#deploy).
+Everything below kamal-proxy is one environment, three containers each deployed by Kamal; a
+server runs one set per environment behind the same kamal-proxy. The deployment itself is in
+[the readme](../readme.md#deploy).
 
 ## Signing in
 

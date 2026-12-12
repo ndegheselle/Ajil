@@ -1,5 +1,5 @@
-# PocketBase, compiled from backend/api/. The build context is backend/api/ (see compose.yml), so every
-# path below is relative to that folder.
+# PocketBase, compiled from backend/api/. The build context is backend/api/ (see compose.yml and
+# .github/workflows/deploy.yml), so every path below is relative to that folder.
 #
 #   docker build -t aventurette-api ./backend/api
 
@@ -31,7 +31,12 @@ RUN apk add --no-cache ca-certificates tzdata
 WORKDIR /app
 COPY --from=builder /out/pocketbase ./pocketbase
 
+# Backing up and restoring pb_data, run in a container of this image by scripts/deploy.sh and by
+# hand (docs/deploying/first-setup.md).
+COPY --chmod=755 deploy/backup.sh deploy/restore.sh ./
+
 # pb_data is bind-mounted from the host — it holds the database, uploaded files and settings.
+# /backups too, for the archives of backup.sh (backend/kamal/api.yml).
 VOLUME /app/pb_data
 
 EXPOSE 8090

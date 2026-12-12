@@ -39,7 +39,7 @@ got that shape. When the two disagree, architecture.md is wrong.
 | [0028](0028-a-planned-activity-is-done-when-a-run-from-it-is.md) | A planned activity is done when a run started from its block is finished | Accepted |
 | [0029](0029-the-planning-calendar-is-kalender.md) | The planning's calendar is kalender, and a block opens on a page of its own | Accepted |
 | [0030](0030-the-mobile-look-is-one-brand-file.md) | The mobile app's look is one brand file, and each tab has its colour | Accepted |
-| [0031](0031-tls-on-the-host-one-stack-per-environment.md) | TLS is Caddy's, on the host, and each environment is a stack of its own | Accepted |
+| [0031](0031-kamal-deploys-each-service-behind-kamal-proxy.md) | Kamal deploys each service, behind kamal-proxy | Accepted |
 | [0032](0032-images-are-built-by-ci-and-pulled-from-ghcr.md) | The images are built by CI and pulled from GHCR | Accepted |
 | [0033](0033-production-deploys-from-version-tags.md) | Production deploys from version tags, staging from its branch | Accepted |
 

@@ -1,4 +1,4 @@
-# The build context is backend/api/ (see compose.yml).
+# The build context is backend/api/ (see compose.yml and .github/workflows/deploy.yml).
 pb_data
 .vscode
 *.log

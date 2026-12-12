@@ -1,0 +1,30 @@
+# PocketBase, on API_DOMAIN. Its hostname is in api.<environment>.yml, one file per environment.
+#
+# The image is ghcr.io/ndegheselle/ajil-api:<commit>, built by the deploy workflow with the
+# label service=ajil-api, which Kamal checks before running it. Run from backend/, through
+# scripts/deploy.sh, which stops the api and backs up pb_data before this deploys:
+#
+#   kamal deploy -c kamal/api.yml -d production --version <commit> --skip-push
+<%= ERB.new(File.read("kamal/shared.yml")).result %>
+
+service: ajil-api
+image: ndegheselle/ajil-api
+
+# pb_data holds the database, the uploaded files and the instance settings: the only state on the
+# server. backups/ receives the archives of /app/backup.sh. Both are host directories, one pair
+# per environment, so no new container can lose them.
+volumes:
+    - /var/lib/ajil/<%= ENV.fetch("KAMAL_DESTINATION") { abort "Name the environment: -d production or -d staging" } %>/pb_data:/app/pb_data
+    - /var/lib/ajil/<%= ENV.fetch("KAMAL_DESTINATION") { abort "Name the environment: -d production or -d staging" } %>/backups:/backups
+
+proxy:
+    ssl: true
+    app_port: 8090
+    healthcheck:
+        path: /api/health
+    # SSE (PocketBase realtime) is never buffered by kamal-proxy, and uploads up to 1 GB pass
+    # by default, so neither needs a setting here. response_timeout bounds the wait for the
+    # response headers only, which a realtime connection sends at once.
+
+# Migrations run as PocketBase starts, before /api/health answers.
+deploy_timeout: 60

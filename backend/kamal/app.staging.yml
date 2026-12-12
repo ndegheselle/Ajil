@@ -1,0 +1,11 @@
+# The bare domain is served by the app too, whose nginx redirects it to the app's own hostname
+# (frontend/mobile/deploy/docker-entrypoint.d/50-write-redirect.sh).
+proxy:
+    hosts:
+        - staging.lubriciel.ovh
+        - app.staging.lubriciel.ovh
+
+env:
+    clear:
+        REDIRECT_FROM: staging.lubriciel.ovh
+        REDIRECT_TO: https://app.staging.lubriciel.ovh

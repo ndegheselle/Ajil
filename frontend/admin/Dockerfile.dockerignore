@@ -6,8 +6,6 @@
 .gitignore
 .vscode
 backend/api
-backend/nginx
-backend/backups
 # The dev server's API URL. The image reads API_URL when it starts instead, so keeping this
 # out of the image also keeps a local value from ever reaching a production bundle.
 frontend/admin/.env

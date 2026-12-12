@@ -4,21 +4,20 @@
 #   git push origin main:staging
 #
 # Run by hand (Actions > deploy > Run workflow, on a branch or a tag), it only checks, builds and
-# pushes the images, and deploys nothing: what a new server pulls on its first start.
+# pushes the images, and deploys nothing.
 #
-# Runs the check of both apps first, then builds the stack's four images and pushes them to GHCR,
-# tagged with the commit, then runs that environment's backend/scripts/deploy.sh on the server
-# over SSH, which pulls them and restarts its stack: the clients' app on APP_DOMAIN, the back
-# office on ADMIN_DOMAIN and PocketBase on API_DOMAIN (see backend/.env.example).
+# Runs the check of both apps first, then builds the three images and pushes them to GHCR, tagged
+# with the commit, then runs backend/scripts/deploy.sh here, which deploys them with Kamal over
+# SSH: PocketBase, the back office and the clients' app, each on the hostnames of its
+# backend/kamal/<service>.<environment>.yml.
 #
 # The images name no environment (the API URL is read when a container starts), so a commit is
 # built once: tagging a commit staging already runs deploys staging's very images to production.
 # A version tag also tags the images, ajil-api:v1.4.0 beside ajil-api:<commit>.
 #
 # The secrets come from the GitHub environment: production for a tag, the one named like the
-# branch otherwise. Production only accepts v* tags (its deployment rule, see first-setup.md). Each environment has its own
-# deploy key, pinned to its own checkout's script in the server's authorized_keys, so it cannot run
-# anything else. Setup is in docs/deploying/first-setup.md, "Automatic deploys".
+# branch otherwise. Production only accepts v* tags (its deployment rule, see first-setup.md).
+# Setup is in docs/deploying/first-setup.md, "Automatic deploys".
 name: deploy
 
 on:
@@ -46,10 +45,7 @@ jobs:
     strategy:
       matrix:
         include:
-          # The same contexts and Dockerfiles as backend/compose.yml, which names the images.
-          - name: nginx
-            context: backend
-            file: backend/nginx/Dockerfile
+          # The same contexts and Dockerfiles as backend/compose.yml, the local smoke test.
           - name: app
             context: frontend/mobile
             file: frontend/mobile/Dockerfile
@@ -90,8 +86,12 @@ jobs:
           file: ${{ matrix.file }}
           push: true
           tags: ${{ env.IMAGE }}
-          # Links the package to this repository, so it inherits its visibility and access.
-          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          # source links the package to this repository, so it inherits its visibility and access.
+          # service is checked by Kamal before it runs the image: the service of
+          # backend/kamal/<name>.yml.
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            service=ajil-${{ matrix.name }}
           # Layers from earlier builds of this image, so a change to one app rebuilds little.
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}
@@ -108,18 +108,35 @@ jobs:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     environment: ${{ github.ref_type == 'tag' && 'production' || github.ref_name }}
+    permissions:
+      contents: read
+      # Kamal logs the server in to GHCR with this job's token, which only lives as long as the job.
+      packages: read
     steps:
-      - name: Run deploy.sh on the server
+      # The Kamal config and the deploy script, at the commit being deployed.
+      - uses: actions/checkout@v5
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+
+      # Pinned, so a deploy runs the Kamal the config was written for.
+      - run: gem install kamal -v 2.12.0 --no-document
+
+      - name: SSH key and known hosts
         env:
           DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
           DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
         run: |
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy
-          chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
           printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          # The server's authorized_keys entry decides what runs: deploy.sh, whatever is asked.
-          # The commit is only its argument, the one these images were built from.
-          ssh -i ~/.ssh/deploy -o BatchMode=yes "$DEPLOY_USER@$DEPLOY_HOST" "$GITHUB_SHA"
+
+      - name: Deploy with Kamal
+        working-directory: backend
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          KAMAL_REGISTRY_PASSWORD: ${{ secrets.GITHUB_TOKEN }}
+        run: sh scripts/deploy.sh "${{ github.ref_type == 'tag' && 'production' || github.ref_name }}" "$GITHUB_SHA"
