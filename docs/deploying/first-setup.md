@@ -490,6 +490,48 @@ git push origin main:staging
 **Memory.** Two environments mean six containers side by side, but nothing is ever built on
 the server, so 1 GB holds both.
 
+### Copy production's data to staging
+
+To test on real data, replace staging's with production's, anonymised. From `backend/` on your
+own machine, set up as in [deploying.md](deploying.md#kamal-on-your-own-machine):
+
+```bash
+sh scripts/production-to-staging.sh
+```
+
+Production is not touched and does not stop. The copy is the newest archive in
+`/var/lib/ajil/production/backups`, the one the last production deploy took, so it holds the data
+as of that deploy. To copy newer data, [take a backup](#back-up) of production first.
+
+[The script](../../backend/scripts/production-to-staging.sh) stops staging's api, backs it up,
+restores production's archive in it, scrubs it, and starts it again on the version it ran. Its
+migrations that production lacks are applied as it starts. The scrub,
+`pocketbase scrub-for-staging` ([scrub.go](../../backend/api/scrub.go)):
+
+- gives every user but the admins the email `<id>@anonymised.invalid` and the name `User <id>`,
+  and deletes their avatar. No mail to `.invalid` is ever delivered, so staging cannot write to
+  a real user;
+- ends every session production issued, and clears the codes in flight, the devices users signed
+  in from and the request logs;
+- sets *Settings > Application* to `https://api.staging.weareajil.com` and adds ` (staging)` to
+  the name, and turns off backups to S3, which would land in production's bucket.
+
+It refuses a copy whose files are stored on S3, which staging would then share; nothing is
+changed. Everything else comes along: production's superusers and mail server replace staging's.
+Admins keep their email, so they sign in to staging as they do to production. Anyone else who
+tests staging keeps theirs with `--keep-email`, once per address:
+
+```bash
+sh scripts/production-to-staging.sh --keep-email someone@weareajil.com
+```
+
+What users wrote themselves, feedback included, is kept as it is, under the anonymised accounts.
+
+If the restore or the scrub fails, staging is left stopped rather than started on production's
+data unscrubbed, and the script prints the two commands that put staging's own data back from the
+backup it took first. That backup is also how to undo a copy that worked: restore it as in
+[Restore a backup](#restore-a-backup), with `-d staging`.
+
 ## Moving a server from Caddy to Kamal
 
 A server set up before Kamal ([ADR 0031](../adr/0031-kamal-deploys-each-service-behind-kamal-proxy.md))
