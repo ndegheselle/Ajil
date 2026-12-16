@@ -12,7 +12,9 @@ describe('setupStepsOf', () => {
             aStep({ id: 'wrap-up', kind: StepKind.CONCLUSION }),
         ];
 
-        expect(setupStepsOf(steps).map(({ id, index }) => [id, index])).toEqual([['lay-out', 0], ['hide', 2]]);
+        const setup = setupStepsOf(steps);
+
+        expect(setup.map(({ id, index }) => [id, index])).toEqual([['lay-out', 0], ['hide', 2]]);
     });
 });
 
@@ -29,19 +31,25 @@ describe('placeStep', () => {
     it('adds a new set-up step after the last one, not after the game', () => {
         const added = aStep({ id: 'added', kind: StepKind.PREPARE });
 
-        expect(placeStep([setup, play], added).map(step => step.id)).toEqual(['setup', 'added', 'play']);
+        const steps = placeStep([setup, play], added);
+
+        expect(steps.map(step => step.id)).toEqual(['setup', 'added', 'play']);
     });
 
     it('puts the first set-up step before every other', () => {
         const added = aStep({ id: 'added', kind: StepKind.PREPARE });
 
-        expect(placeStep([play], added).map(step => step.id)).toEqual(['added', 'play']);
+        const steps = placeStep([play], added);
+
+        expect(steps.map(step => step.id)).toEqual(['added', 'play']);
     });
 
     it('adds any other new step at the end', () => {
         const added = aStep({ id: 'added', kind: StepKind.CONCLUSION });
 
-        expect(placeStep([setup, play], added).map(step => step.id)).toEqual(['setup', 'play', 'added']);
+        const steps = placeStep([setup, play], added);
+
+        expect(steps.map(step => step.id)).toEqual(['setup', 'play', 'added']);
     });
 });
 
