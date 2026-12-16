@@ -6,15 +6,22 @@ import type { ActivityMaterialData, MaterialData } from "@features/activities/mo
 export type MaterialPayload = CatalogMaterialsResponse;
 
 /**
- * Reads no category, the empty string the backend stores, as `null`, and writes it back so. An
- * update carrying no category leaves the stored one alone: renaming does not empty it.
+ * Reads no category or management mode, the empty string the backend stores, as `null`, and
+ * writes it back so. An update carrying neither leaves the stored ones alone: renaming does not
+ * empty them.
  */
 export const materialMapper: EntityMapper<MaterialPayload, MaterialData> = {
     relations: [],
-    toEntity: ({ expand: _, ...material }) => ({ ...material, category: material.category || null }),
-    toPayload: ({ category, ...material }) => category === undefined
-        ? material
-        : { ...material, category: emptyIfNull(category) },
+    toEntity: ({ expand: _, ...material }) => ({
+        ...material,
+        category: material.category || null,
+        management: material.management || null,
+    }),
+    toPayload: ({ category, management, ...material }) => ({
+        ...material,
+        ...(category !== undefined && { category: emptyIfNull(category) }),
+        ...(management !== undefined && { management: emptyIfNull(management) }),
+    }),
 };
 
 /** An activity's link to a catalogue material, with the material an expanded read carries. */

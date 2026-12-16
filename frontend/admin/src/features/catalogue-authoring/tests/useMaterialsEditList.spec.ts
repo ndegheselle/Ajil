@@ -1,10 +1,10 @@
-import { MaterialCategory, type MaterialData } from '@features/activities/models/material';
+import { MaterialCategory, MaterialManagement, type MaterialData } from '@features/activities/models/material';
 import { useMaterialsEditList } from '@features/catalogue-authoring/composables/useMaterialsEditList';
 import { aCatalogueMaterial, fakeCrud, withSetup } from '@tests';
 import { flushPromises } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// A rename is written as its field is left, and a category as it is picked, so a refused write
+// A rename is written as its field is left, and a category or management mode as it is picked, so a refused write
 // has to put the row back: nothing else would, and the list would go on showing what the
 // catalogue does not hold.
 
@@ -73,12 +73,12 @@ describe('renameMaterial', () => {
     });
 });
 
-describe('changeCategory', () => {
+describe('changeChoice', () => {
     it('writes the category picked', async () => {
         const subject = await setup();
         const [rope] = subject.paginated.value.items;
 
-        await subject.changeCategory(rope!.id, MaterialCategory.SPORT);
+        await subject.changeChoice(rope!.id, 'category', MaterialCategory.SPORT);
 
         expect(materials.items[0]!.category).toBe(MaterialCategory.SPORT);
     });
@@ -86,9 +86,9 @@ describe('changeCategory', () => {
     it('writes none when the category is taken off', async () => {
         const subject = await setup();
         const [rope] = subject.paginated.value.items;
-        await subject.changeCategory(rope!.id, MaterialCategory.SPORT);
+        await subject.changeChoice(rope!.id, 'category', MaterialCategory.SPORT);
 
-        await subject.changeCategory(rope!.id, null);
+        await subject.changeChoice(rope!.id, 'category', null);
 
         expect(materials.items[0]!.category).toBeNull();
     });
@@ -96,18 +96,29 @@ describe('changeCategory', () => {
     it('puts the saved category back when the backend refuses the new one', async () => {
         const subject = await setup();
         const [rope] = subject.paginated.value.items;
-        await subject.changeCategory(rope!.id, MaterialCategory.SPORT);
+        await subject.changeChoice(rope!.id, 'category', MaterialCategory.SPORT);
         materials.failNextWith({ category: { code: 'validation_invalid_value' } });
 
-        await subject.changeCategory(rope!.id, MaterialCategory.KITCHEN);
+        await subject.changeChoice(rope!.id, 'category', MaterialCategory.KITCHEN);
 
         expect(rope!.category).toBe(MaterialCategory.SPORT);
+    });
+
+    it('puts back only the management mode when the backend refuses it, keeping the category', async () => {
+        const subject = await setup();
+        const [rope] = subject.paginated.value.items;
+        await subject.changeChoice(rope!.id, 'category', MaterialCategory.SPORT);
+        materials.failNextWith({ management: { code: 'validation_invalid_value' } });
+
+        await subject.changeChoice(rope!.id, 'management', MaterialManagement.REUSABLE);
+
+        expect(rope).toMatchObject({ category: MaterialCategory.SPORT, management: null });
     });
 
     it('keeps the category when the name is renamed', async () => {
         const subject = await setup();
         const [rope] = subject.paginated.value.items;
-        await subject.changeCategory(rope!.id, MaterialCategory.SPORT);
+        await subject.changeChoice(rope!.id, 'category', MaterialCategory.SPORT);
 
         rope!.name = 'Long rope';
         await subject.renameMaterial(rope!.id, rope!.name);

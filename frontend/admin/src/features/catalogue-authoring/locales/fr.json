@@ -11,7 +11,8 @@
             "title": "Matériel",
             "name": "Nom du matériel",
             "fields": {
-                "category": "Catégorie"
+                "category": "Catégorie",
+                "management": "Gestion"
             },
             "new": "Nouveau matériel",
             "renameRefused": "Ce nom est vide ou déjà utilisé : l'ancien est rétabli.",
@@ -28,6 +29,13 @@
                 "NATURE": "Nature et plein air",
                 "MEDIA": "Son et image",
                 "OTHER": "Divers"
+            },
+            "noManagement": "Sans gestion",
+            "management": {
+                "CONSUMABLE": "Consommable",
+                "REUSABLE": "Réutilisable",
+                "RECOVERABLE": "À récupérer (recyclage)",
+                "BORROWED": "À emprunter"
             }
         },
         "tags": {

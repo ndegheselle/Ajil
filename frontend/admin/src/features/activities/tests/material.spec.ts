@@ -1,5 +1,5 @@
 import { activityMaterialMapper, materialMapper } from '@features/activities/api/material.mapper';
-import { MaterialCategory } from '@features/activities/models/material';
+import { MaterialCategory, MaterialManagement } from '@features/activities/models/material';
 import { aCatalogueMaterial, aCatalogueMaterialPayload, aMaterial, aMaterialPayload, fakeFileUrls } from '@tests';
 import { describe, expect, it } from 'vitest';
 
@@ -33,23 +33,23 @@ describe('activityMaterialMapper', () => {
 });
 
 describe('materialMapper', () => {
-    it('reads no category, stored as the empty string, as none', () => {
-        const payload = aCatalogueMaterialPayload({ category: '' as MaterialCategory });
+    it('reads no category and no management mode, stored as the empty string, as none', () => {
+        const payload = aCatalogueMaterialPayload({ category: '' as MaterialCategory, management: '' as MaterialManagement });
 
         const material = materialMapper.toEntity(payload, files);
 
-        expect(material.category).toBeNull();
+        expect(material).toMatchObject({ category: null, management: null });
     });
 
     it('writes none back as the empty string the backend stores', () => {
-        const material = aCatalogueMaterial({ category: null });
+        const material = aCatalogueMaterial({ category: null, management: null });
 
         const payload = materialMapper.toPayload(material);
 
-        expect(payload).toMatchObject({ category: '' });
+        expect(payload).toMatchObject({ category: '', management: '' });
     });
 
-    it('leaves the category out of an update that does not carry one, so a rename keeps it', () => {
+    it('leaves the category and management mode out of an update that does not carry them, so a rename keeps them', () => {
         const payload = materialMapper.toPayload({ name: 'Long rope' });
 
         expect(payload).toEqual({ name: 'Long rope' });

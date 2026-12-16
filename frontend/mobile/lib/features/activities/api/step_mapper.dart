@@ -13,7 +13,8 @@ String urlOfColumn(Payload payload, String column, FileUrlResolver files) {
   return file.isEmpty ? '' : files.urlOf(payload, file);
 }
 
-/// An activity's link to a catalogue material, read with the material's name folded in.
+/// An activity's link to a catalogue material, read with the material's name and management
+/// mode folded in.
 class ActivityMaterialMapper implements EntityMapper<ActivityMaterial> {
   const ActivityMaterialMapper();
 
@@ -28,6 +29,7 @@ class ActivityMaterialMapper implements EntityMapper<ActivityMaterial> {
       name: (material?['name'] as String?) ?? '',
       quantity: (payload['quantity'] as String?) ?? '',
       materialId: (payload['material'] as String?) ?? '',
+      management: enumOf(MaterialManagement.values, material?['management']),
     );
   }
 

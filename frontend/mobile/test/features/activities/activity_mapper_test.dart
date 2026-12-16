@@ -91,7 +91,7 @@ void main() {
                     'id': 'm1',
                     'quantity': 'un par équipe',
                     'expand': {
-                      'material': {'id': 'c1', 'name': 'Foulard'},
+                      'material': {'id': 'c1', 'name': 'Foulard', 'management': 'BORROWED'},
                     },
                   },
                 ],
@@ -105,6 +105,7 @@ void main() {
       expect(step.kind, StepKind.prepare);
       expect(step.resources.single.url, 'files/r1/indices.png');
       expect(step.materials.single.name, 'Foulard');
+      expect(step.materials.single.management, MaterialManagement.borrowed);
       expect(step.materials.single.quantity, 'un par équipe');
       expect(activity.classification.themes, isEmpty, reason: 'theme_tags holds ids but was not expanded');
     });

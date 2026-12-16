@@ -58,14 +58,14 @@ export function categoryFilterOf(value: string): MaterialCategoryFilter {
     return value === ALL_CATEGORIES ? null : value as MaterialCategoryFilter;
 }
 
-/** The category a row's select picked: its empty option is none. */
-export function categoryOf(value: string): MaterialCategory | null {
-    return (value as MaterialCategory) || null;
+/** The category or management mode a row's select picked: its empty option is none. */
+export function choiceOf<T extends string>(value: string): T | null {
+    return (value as T) || null;
 }
 
 /** A material not written yet, in the category the tab shows, if it shows one. */
 export function newMaterial(category: MaterialCategoryFilter): MaterialData {
-    return { name: '', category: category || null } as MaterialData;
+    return { name: '', category: category || null, management: null } as MaterialData;
 }
 
 /**

@@ -111,6 +111,12 @@ class Translations$activities$fr {
 		'spring': 'Printemps',
 		'summer': 'Été',
 	};
+	Map<String, String> get management => {
+		'consumable': 'Consommable',
+		'reusable': 'Réutilisable',
+		'recoverable': 'À récupérer (recyclage)',
+		'borrowed': 'À emprunter',
+	};
 	Map<String, String> get stepKind => {
 		'prepare': 'Préparer le jeu',
 		'custom': 'Étape libre',
@@ -1696,6 +1702,10 @@ extension on Translations {
 			'activities.season.winter' => 'Hiver',
 			'activities.season.spring' => 'Printemps',
 			'activities.season.summer' => 'Été',
+			'activities.management.consumable' => 'Consommable',
+			'activities.management.reusable' => 'Réutilisable',
+			'activities.management.recoverable' => 'À récupérer (recyclage)',
+			'activities.management.borrowed' => 'À emprunter',
 			'activities.stepKind.prepare' => 'Préparer le jeu',
 			'activities.stepKind.custom' => 'Étape libre',
 			'activities.stepKind.conclusion' => 'Conclusion',

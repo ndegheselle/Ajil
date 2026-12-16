@@ -104,6 +104,12 @@ class _Translations$activities$en extends Translations$activities$fr {
 		'spring': 'Spring',
 		'summer': 'Summer',
 	};
+	@override Map<String, String> get management => {
+		'consumable': 'Consumable',
+		'reusable': 'Reusable',
+		'recoverable': 'To recover (recycling)',
+		'borrowed': 'To borrow',
+	};
 	@override Map<String, String> get stepKind => {
 		'prepare': 'Set up the game',
 		'custom': 'Free step',
@@ -1158,6 +1164,10 @@ extension on TranslationsEn {
 			'activities.season.winter' => 'Winter',
 			'activities.season.spring' => 'Spring',
 			'activities.season.summer' => 'Summer',
+			'activities.management.consumable' => 'Consumable',
+			'activities.management.reusable' => 'Reusable',
+			'activities.management.recoverable' => 'To recover (recycling)',
+			'activities.management.borrowed' => 'To borrow',
 			'activities.stepKind.prepare' => 'Set up the game',
 			'activities.stepKind.custom' => 'Free step',
 			'activities.stepKind.conclusion' => 'Conclusion',

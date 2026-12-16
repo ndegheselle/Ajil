@@ -98,6 +98,12 @@
         "spring": "Printemps",
         "summer": "Été"
     },
+    "management(map)": {
+        "consumable": "Consommable",
+        "reusable": "Réutilisable",
+        "recoverable": "À récupérer (recyclage)",
+        "borrowed": "À emprunter"
+    },
     "stepKind(map)": {
         "prepare": "Préparer le jeu",
         "custom": "Étape libre",

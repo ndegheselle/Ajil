@@ -7,7 +7,7 @@ import { useModal, type IEditModal } from '@chapelure/ui/modals/useModal';
 import { Button } from '@chapelure/ui/shadcn/button';
 import { Input } from '@chapelure/ui/shadcn/input';
 import { NativeSelect, NativeSelectOption } from '@chapelure/ui/shadcn/native-select';
-import { MATERIAL_CATEGORIES, type MaterialData } from '@features/activities/models/material';
+import { MATERIAL_CATEGORIES, MATERIAL_MANAGEMENTS, type MaterialData } from '@features/activities/models/material';
 import { materialsApi } from '@features/catalogue-authoring/api/materials.api';
 import { CheckIcon, XIcon } from 'lucide-vue-next';
 
@@ -24,7 +24,7 @@ defineExpose<IEditModal<MaterialData>>({ show });
         <template #title>
             {{ $t('catalogue.materials.new') }}
         </template>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <Field label="catalogue.fields.name" class="md:col-span-2" :error="errors.get('name')">
                 <Input type="text" :aria-invalid="!!errors.get('name') || undefined"
                     v-model="material.name" />
@@ -34,6 +34,14 @@ defineExpose<IEditModal<MaterialData>>({ show });
                     <NativeSelectOption :value="null">{{ $t('catalogue.materials.uncategorised') }}</NativeSelectOption>
                     <NativeSelectOption v-for="category in MATERIAL_CATEGORIES" :key="category" :value="category">
                         {{ $t(`catalogue.materials.category.${category}`) }}
+                    </NativeSelectOption>
+                </NativeSelect>
+            </Field>
+            <Field label="catalogue.materials.fields.management" :error="errors.get('management')">
+                <NativeSelect class="w-full" v-model="material.management">
+                    <NativeSelectOption :value="null">{{ $t('catalogue.materials.noManagement') }}</NativeSelectOption>
+                    <NativeSelectOption v-for="management in MATERIAL_MANAGEMENTS" :key="management" :value="management">
+                        {{ $t(`catalogue.materials.management.${management}`) }}
                     </NativeSelectOption>
                 </NativeSelect>
             </Field>

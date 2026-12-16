@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { Input } from '@chapelure/ui/shadcn/input';
 import { NativeSelect, NativeSelectOption } from '@chapelure/ui/shadcn/native-select';
-import { MATERIAL_CATEGORIES } from '@features/activities/models/material';
+import { MATERIAL_CATEGORIES, MATERIAL_MANAGEMENTS } from '@features/activities/models/material';
 import CatalogueTab from '@features/catalogue-authoring/ui/CatalogueTab.vue';
 import MaterialEditModal from '@features/catalogue-authoring/ui/MaterialEdit.modal.vue';
 import { useMaterialsEditList } from '@features/catalogue-authoring/composables/useMaterialsEditList';
-import { ALL_CATEGORIES, categoryFilterOf, categoryOf, newMaterial, UNCATEGORISED } from '@features/catalogue-authoring/models/catalogue.edit';
+import { ALL_CATEGORIES, categoryFilterOf, choiceOf, newMaterial, UNCATEGORISED } from '@features/catalogue-authoring/models/catalogue.edit';
 import { useTemplateRef } from 'vue';
 
 const {
@@ -15,7 +15,7 @@ const {
     refresh,
     selectCategory,
     renameMaterial,
-    changeCategory,
+    changeChoice,
     remove,
 } = useMaterialsEditList();
 
@@ -59,10 +59,19 @@ async function add() {
             <NativeSelect class="w-48"
                           :aria-label="$t('catalogue.materials.fields.category')"
                           :model-value="item.category ?? UNCATEGORISED"
-                          @change="changeCategory(item.id, categoryOf(($event.target as HTMLSelectElement).value))">
+                          @change="changeChoice(item.id, 'category', choiceOf(($event.target as HTMLSelectElement).value))">
                 <NativeSelectOption :value="UNCATEGORISED">{{ $t('catalogue.materials.uncategorised') }}</NativeSelectOption>
                 <NativeSelectOption v-for="value in MATERIAL_CATEGORIES" :key="value" :value="value">
                     {{ $t(`catalogue.materials.category.${value}`) }}
+                </NativeSelectOption>
+            </NativeSelect>
+            <NativeSelect class="w-52"
+                          :aria-label="$t('catalogue.materials.fields.management')"
+                          :model-value="item.management ?? ''"
+                          @change="changeChoice(item.id, 'management', choiceOf(($event.target as HTMLSelectElement).value))">
+                <NativeSelectOption value="">{{ $t('catalogue.materials.noManagement') }}</NativeSelectOption>
+                <NativeSelectOption v-for="value in MATERIAL_MANAGEMENTS" :key="value" :value="value">
+                    {{ $t(`catalogue.materials.management.${value}`) }}
                 </NativeSelectOption>
             </NativeSelect>
         </template>

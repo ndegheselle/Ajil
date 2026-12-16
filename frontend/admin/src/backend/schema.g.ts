@@ -297,10 +297,18 @@ export const CatalogMaterialsCategoryOptions = {
 	"OTHER": "OTHER",
 } as const
 export type CatalogMaterialsCategoryOptions = typeof CatalogMaterialsCategoryOptions[keyof typeof CatalogMaterialsCategoryOptions]
+export const CatalogMaterialsManagementOptions = {
+	"CONSUMABLE": "CONSUMABLE",
+	"REUSABLE": "REUSABLE",
+	"RECOVERABLE": "RECOVERABLE",
+	"BORROWED": "BORROWED",
+} as const
+export type CatalogMaterialsManagementOptions = typeof CatalogMaterialsManagementOptions[keyof typeof CatalogMaterialsManagementOptions]
 export type CatalogMaterialsRecord = {
 	category?: CatalogMaterialsCategoryOptions
 	created: IsoAutoDateString
 	id: string
+	management?: CatalogMaterialsManagementOptions
 	name: string
 	updated: IsoAutoDateString
 }

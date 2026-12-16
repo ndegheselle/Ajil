@@ -13,10 +13,31 @@ enum StepKind {
   conclusion,
 }
 
+/// What becomes of a material once the activity is over, whatever its category.
+enum MaterialManagement {
+  /// Used up.
+  consumable,
+
+  /// Kept for the next time.
+  reusable,
+
+  /// Gathered for recycling.
+  recoverable,
+
+  /// Borrowed, and given back.
+  borrowed,
+}
+
 /// Something the activity needs, with how much of it: the activity's link to a catalogue
 /// material. [name] is the catalogue material's, carried along so a list of them reads as one.
 class ActivityMaterial implements Identified {
-  const ActivityMaterial({required this.id, required this.name, this.quantity = '', this.materialId = ''});
+  const ActivityMaterial({
+    required this.id,
+    required this.name,
+    this.quantity = '',
+    this.materialId = '',
+    this.management,
+  });
 
   /// The link's own id: a new one each time the activity is imported again.
   @override
@@ -28,6 +49,9 @@ class ActivityMaterial implements Identified {
 
   /// Free text: "one per team" is a quantity too.
   final String quantity;
+
+  /// The catalogue material's, carried along as [name] is. Null when it has none.
+  final MaterialManagement? management;
 }
 
 /// A file uploaded for one step, or for the activity itself: its documents to print.

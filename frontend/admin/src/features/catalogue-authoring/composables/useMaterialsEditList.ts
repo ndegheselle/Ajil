@@ -1,26 +1,29 @@
 import { useAlert } from '@chapelure/ui/alerts/useAlert';
-import type { MaterialCategory, MaterialData } from '@features/activities/models/material';
+import type { MaterialData } from '@features/activities/models/material';
 import { materialsApi as materials } from '@features/catalogue-authoring/api/materials.api';
 import { useCatalogueEditList } from '@features/catalogue-authoring/composables/useCatalogueEditList';
 import { materialsFilter, renamedTo, type MaterialCategoryFilter } from '@features/catalogue-authoring/models/catalogue.edit';
 import { ref } from 'vue';
+
+/** What a row writes from a select, as it is picked. */
+type MaterialChoice = 'category' | 'management';
 import { useI18n } from 'vue-i18n';
 
 /**
  * The materials tab, narrowed to one category, or to the materials with none, unless `category`
- * is `null`. Adding goes through the tab's modal; a row's name and category are written in
- * place, as they change.
+ * is `null`. Adding goes through the tab's modal; a row's name, category and management mode are
+ * written in place, as they change.
  */
 export function useMaterialsEditList() {
     const category = ref<MaterialCategoryFilter>(null);
 
     /** What the catalogue holds, by id — what a refused write goes back to. */
-    let saved = new Map<string, Pick<MaterialData, 'name' | 'category'>>();
+    let saved = new Map<string, Pick<MaterialData, 'name' | MaterialChoice>>();
 
     const list = useCatalogueEditList<MaterialData>(
         materials,
         search => materialsFilter(search, category.value),
-        items => { saved = new Map(items.map(({ id, name, category }) => [id, { name, category }])); },
+        items => { saved = new Map(items.map(({ id, name, category, management }) => [id, { name, category, management }])); },
     );
 
     const alert = useAlert();
@@ -59,7 +62,7 @@ export function useMaterialsEditList() {
         try {
             await materials.update(id, { name: next });
             row.name = next;
-            saved.set(id, { category: row.category, ...saved.get(id), name: next });
+            saved.set(id, { category: row.category, management: row.management, ...saved.get(id), name: next });
         } catch {
             row.name = previous;
             alert.error(t('catalogue.materials.renameRefused'));
@@ -67,23 +70,24 @@ export function useMaterialsEditList() {
     }
 
     /**
-     * Write a material's category, `null` for none. A refused write puts the saved one back. The
-     * row stays on the page even when it leaves the category shown: the next search drops it.
+     * Write one of a material's choices — its category or its management mode — `null` for none.
+     * A refused write puts the saved one back. The row stays on the page even when it leaves the
+     * category shown: the next search drops it.
      */
-    async function changeCategory(id: string, next: MaterialCategory | null) {
+    async function changeChoice<K extends MaterialChoice>(id: string, field: K, next: MaterialData[K]) {
         const row = rowOf(id);
         if (!row) return;
 
-        const previous = saved.get(id)?.category ?? null;
-        row.category = next;
+        const previous = saved.get(id)?.[field] ?? null;
+        row[field] = next;
         try {
-            await materials.update(id, { category: next });
-            saved.set(id, { name: row.name, ...saved.get(id), category: next });
+            await materials.update(id, { [field]: next });
+            saved.set(id, { name: row.name, category: row.category, management: row.management, ...saved.get(id), [field]: next });
         } catch {
-            row.category = previous;
+            row[field] = previous as MaterialData[K];
             alert.error(t('validation.errors.default'));
         }
     }
 
-    return { ...list, category, selectCategory, renameMaterial, changeCategory };
+    return { ...list, category, selectCategory, renameMaterial, changeChoice };
 }
