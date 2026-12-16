@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Badge } from '@chapelure/ui/shadcn/badge';
 import { stepNumber, type ActivityStepData } from '@features/activities/models/step';
 
 const { index, step } = defineProps<{
@@ -15,5 +16,8 @@ const { index, step } = defineProps<{
             {{ $t('activities.minutes', { minutes: step.duration }) }}
         </span>
         <p class="text-xs" v-html="step.description"></p>
+        <div v-if="step.workshops.length" class="mt-1 flex flex-wrap gap-1">
+            <Badge v-for="workshop in step.workshops" :key="workshop.id" variant="outline">{{ workshop.name }}</Badge>
+        </div>
     </div>
 </template>

@@ -644,6 +644,9 @@ class Translations$activities$run$fr {
 	/// fr: 'Matériel de l'étape'
 	String get supplies => 'Matériel de l\'étape';
 
+	/// fr: 'Stations de l'étape'
+	String get stations => 'Stations de l\'étape';
+
 	/// fr: 'Ce passage n'a pas pu être enregistré dans l'historique.'
 	String get historyRefused => 'Ce passage n\'a pas pu être enregistré dans l\'historique.';
 }
@@ -1727,6 +1730,7 @@ extension on Translations {
 			'activities.run.advice' => 'Pour cette activité',
 			'activities.run.actions' => 'Actions',
 			'activities.run.supplies' => 'Matériel de l\'étape',
+			'activities.run.stations' => 'Stations de l\'étape',
 			'activities.run.historyRefused' => 'Ce passage n\'a pas pu être enregistré dans l\'historique.',
 			'activities.feedback.bravo' => 'Bravo !',
 			'activities.feedback.finished' => ({required Object name}) => 'Vous avez terminé « ${name} ».',

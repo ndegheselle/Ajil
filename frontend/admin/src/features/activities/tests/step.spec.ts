@@ -9,6 +9,7 @@ import {
     aStepPayload,
     aTip,
     aTipPayload,
+    aWorkshopPayload,
     fakeFileUrls,
 } from '@tests';
 import { describe, expect, it } from 'vitest';
@@ -31,6 +32,16 @@ describe('stepMapper', () => {
         expect(step.materials.map(material => material.name)).toEqual(['Rope']);
         expect(step.tips.map(tip => tip.id)).toEqual(['tip1']);
         expect(step).not.toHaveProperty('expand');
+    });
+
+    it('reads the stations it names, and writes them back as ids', () => {
+        const payload = aStepPayload({ workshops: ['wks1'], expand: { workshops: [aWorkshopPayload({ id: 'wks1', name: 'Le laboratoire' })] } });
+
+        const step = stepMapper.toEntity(payload, files);
+        const written = stepMapper.toPayload({ workshops: step.workshops });
+
+        expect(step.workshops.map(workshop => workshop.name)).toEqual(['Le laboratoire']);
+        expect(written).toEqual({ workshops: ['wks1'] });
     });
 
     it('reads an unexpanded relation as empty, rather than as the ids it holds', () => {

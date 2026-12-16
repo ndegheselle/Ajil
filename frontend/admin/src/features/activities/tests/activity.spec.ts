@@ -30,6 +30,7 @@ describe('activityMapper', () => {
             'steps.materials.material',
             'steps.resources',
             'steps.tips',
+            'steps.workshops',
             'materials',
             'materials.material',
             'workshops',

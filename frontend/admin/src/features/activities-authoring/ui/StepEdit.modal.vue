@@ -15,6 +15,7 @@ import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from '
 import { NativeSelect, NativeSelectOption } from '@chapelure/ui/shadcn/native-select';
 import { Textarea } from '@chapelure/ui/shadcn/textarea';
 import type { ActivityMaterialData } from '@features/activities/models/material';
+import type { ActivityWorkshopData } from '@features/activities/models/workshop';
 import { StepEndCriterion, StepKind, type ActivityStepData, type ActivityTipData } from '@features/activities/models/step';
 import ResourcesSelection from '@features/activities-authoring/ui/ResourcesSelection.vue';
 import { joinDuration, splitDuration, stepProblems } from '@features/activities-authoring/models/step.edit';
@@ -23,11 +24,12 @@ import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 /**
- * The activity's materials, which a step recalls rather than owns, and the catalogue of tips it
- * may link.
+ * The activity's materials and stations, which a step recalls rather than owns, and the
+ * catalogue of tips it may link.
  */
-const { materials = [], tips = [] } = defineProps<{
+const { materials = [], workshops = [], tips = [] } = defineProps<{
     materials?: ActivityMaterialData[];
+    workshops?: ActivityWorkshopData[];
     tips?: ActivityTipData[];
 }>();
 
@@ -126,6 +128,9 @@ defineExpose<IEditModal<ActivityStepData>>({ show });
             </Field>
             <Field label="activities.steps.fields.advice" :error="errors.get('advice')">
                 <TextEditor v-model="step.advice" class="min-h-24" />
+            </Field>
+            <Field label="activities.steps.fields.workshops">
+                <TagSelect :items="workshops" displayKey="name" keyBy="id" v-model="step.workshops" />
             </Field>
             <Field label="activities.steps.fields.materials.title">
                 <TagSelect :items="materials" displayKey="name" keyBy="id" v-model="step.materials" />

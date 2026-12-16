@@ -1,5 +1,6 @@
 import type { FieldErrors } from "@chapelure/core";
 import type { ActivityMaterialData } from "@features/activities/models/material";
+import type { ActivityWorkshopData } from "@features/activities/models/workshop";
 import {
     StepKind,
     type ActivityResourceData,
@@ -35,6 +36,7 @@ export function createEmptyStep(id: string, activity: string, kind: StepKind = S
         materials: [] as ActivityMaterialData[],
         resources: [] as ActivityResourceData[],
         tips: [] as ActivityTipData[],
+        workshops: [] as ActivityWorkshopData[],
     } as ActivityStepData;
 }
 

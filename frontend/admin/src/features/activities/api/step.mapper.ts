@@ -2,6 +2,7 @@ import type { ActivitiesStepsResponse, FileNameString, StepsResourcesResponse } 
 import { toEntities, toIds, type EntityMapper } from "@chapelure/core";
 import { activityMaterialMapper, type ActivityMaterialPayload } from "@features/activities/api/material.mapper";
 import { tipMapper, type ActivityTipPayload } from "@features/activities/api/tip.mapper";
+import { workshopMapper, type ActivityWorkshopPayload } from "@features/activities/api/workshop.mapper";
 import type { ActivityResourceData, ActivityStepData } from "@features/activities/models/step";
 
 /**
@@ -27,6 +28,7 @@ export type ActivityStepPayload = Omit<ActivitiesStepsResponse<unknown, {
     materials?: ActivityMaterialPayload[];
     resources?: ActivityResourcePayload[];
     tips?: ActivityTipPayload[];
+    workshops?: ActivityWorkshopPayload[];
 }>, 'visual'> & { visual?: string | File };
 
 /**
@@ -49,6 +51,8 @@ export const stepMapper: EntityMapper<ActivityStepPayload, ActivityStepData> = {
         ...activityMaterialMapper.relations.map(relation => `materials.${relation}`),
         "resources",
         "tips",
+        // Shallow: a step only names its stations. Their material is read with the activity's own.
+        "workshops",
     ],
     toEntity: ({ expand, visual, actions, ...step }, files) => ({
         ...step,
@@ -58,14 +62,16 @@ export const stepMapper: EntityMapper<ActivityStepPayload, ActivityStepData> = {
         materials: toEntities(expand?.materials, activityMaterialMapper, files),
         resources: toEntities(expand?.resources, resourceMapper, files),
         tips: toEntities(expand?.tips, tipMapper, files),
+        workshops: toEntities(expand?.workshops, workshopMapper, files),
     }),
     // A stored picture is left as it is: only a new one, or none, is written.
-    toPayload: ({ actions, materials, resources, tips, visual, visualUrl: _url, visualFile, ...step }) => ({
+    toPayload: ({ actions, materials, resources, tips, workshops, visual, visualUrl: _url, visualFile, ...step }) => ({
         ...step,
         ...(actions && { actions: actionsOf(actions) }),
         ...(visualFile ? { visual: visualFile } : visual === '' ? { visual: '' } : {}),
         ...(materials && { materials: toIds(materials) }),
         ...(resources && { resources: toIds(resources) }),
         ...(tips && { tips: toIds(tips) }),
+        ...(workshops && { workshops: toIds(workshops) }),
     }),
 };

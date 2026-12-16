@@ -7,11 +7,13 @@ import {
 } from "@/backend/schema.g";
 import type { Entity } from "@chapelure/core";
 import type { ActivityMaterialData } from "@features/activities/models/material";
+import type { ActivityWorkshopData } from "@features/activities/models/workshop";
 
 // ── The step ────────────────────────────────────────────────────────────────────────────────
 
 /**
- * One step of the activity: what the animator does, and how long it takes. `materials` are the activity's own, recalled here; `tips` are the catalogue's, linked.
+ * One step of the activity: what the animator does, and how long it takes. `materials` and
+ * `workshops` are the activity's own, recalled here; `tips` are the catalogue's, linked.
  *
  * `visual_brief` describes the step's picture, and `visual` is the stored one: `visualUrl` reads
  * it, `visualFile` uploads a new one with the save. `advice` is written for this activity, where
@@ -24,6 +26,8 @@ export type ActivityStepData = Entity<ActivitiesStepsResponse, {
     materials: ActivityMaterialData[];
     resources: ActivityResourceData[];
     tips: ActivityTipData[];
+    /** The stations the step runs at, which the guided mode lets each animator open. */
+    workshops: ActivityWorkshopData[];
     /** Where the stored picture can be read. Empty when there is none. */
     visualUrl: string;
     /** A picture on its way up, which replaces `visual` when the activity is saved. */

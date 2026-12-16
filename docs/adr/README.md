@@ -43,6 +43,7 @@ got that shape. When the two disagree, architecture.md is wrong.
 | [0032](0032-images-are-built-by-ci-and-pulled-from-ghcr.md) | The images are built by CI and pulled from GHCR | Accepted |
 | [0033](0033-production-deploys-from-version-tags.md) | Production deploys from version tags, staging from its branch | Accepted |
 | [0034](0034-materials-have-a-fixed-category.md) | A catalogue material has one category, from a fixed list | Accepted |
+| [0035](0035-a-step-names-the-stations-it-runs.md) | A step names the stations it runs | Accepted |
 
 ## Writing a new one
 

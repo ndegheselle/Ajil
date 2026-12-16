@@ -23,6 +23,7 @@ void main() {
           'steps.materials.material',
           'steps.resources',
           'steps.tips',
+          'steps.workshops',
           'materials.material',
           'workshops.materials.material',
           'theme_tags',

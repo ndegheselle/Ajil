@@ -145,6 +145,7 @@
         "advice": "For this activity",
         "actions": "Actions",
         "supplies": "Materials for this step",
+        "stations": "Stations for this step",
         "historyRefused": "This run could not be saved to the history."
     },
     "feedback": {

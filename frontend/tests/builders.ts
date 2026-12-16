@@ -90,6 +90,7 @@ export function aStep(overrides: Partial<ActivityStepData> = {}): ActivityStepDa
         materials: [],
         resources: [],
         tips: [],
+        workshops: [],
         ...overrides,
     } as ActivityStepData;
 }
@@ -244,6 +245,7 @@ export function aStepPayload(overrides: Partial<ActivityStepPayload> = {}): Acti
         materials: [],
         resources: [],
         tips: [],
+        workshops: [],
         ...overrides,
     } as ActivityStepPayload;
 }

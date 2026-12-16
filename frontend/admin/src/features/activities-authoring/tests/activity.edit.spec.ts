@@ -101,12 +101,21 @@ describe('activityWrites', () => {
             expect(summary(writes)).toEqual([
                 'create activity',
                 'create material',
-                'create step',
                 'create workshop',
+                'create step',
                 'update activity',
             ]);
             expect(writes[0]).toMatchObject({ data: { steps: [], materials: [], workshops: [] } });
             expect(writes[4]).toMatchObject({ data: { steps: [step], materials: [link], workshops: [workshop] } });
+        });
+
+        it('creates a station before a step naming it', () => {
+            const workshop = aWorkshop({ id: 'wks-1' });
+            const step = aStep({ id: 'stp-1', workshops: [workshop] });
+
+            const writes = activityWrites(null, anActivity({ steps: [step], workshops: [workshop] }));
+
+            expect(summary(writes)).toEqual(['create activity', 'create workshop', 'create step', 'update activity']);
         });
 
         it('creates a step without its files, then lists them once they are created', () => {

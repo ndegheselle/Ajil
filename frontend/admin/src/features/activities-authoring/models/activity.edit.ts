@@ -158,6 +158,7 @@ export type ActivityWrite =
  *
  * - A new activity is created bare first: everything else points at it, and it cannot list
  *   records that do not exist yet.
+ * - A station comes before the steps, since a step may name it.
  * - A new step is created without its files, since they point at it, and lists them once they
  *   are created.
  * - The activity's own update comes last but for the deletes: its lists name every record above.
@@ -192,13 +193,13 @@ export function activityWrites(
         ...(original ? [] : [{ record: 'activity', kind: 'create', data: bare } satisfies ActivityWrite]),
         ...added(before.materials, edited.materials).map(creating('material')),
         ...changed(before.materials, edited.materials).map(updating('material')),
+        ...added(before.workshops, edited.workshops).map(creating('workshop')),
+        ...changed(before.workshops, edited.workshops).map(updating('workshop')),
         ...newSteps.map(step => creating('step')({ ...step, resources: [] })),
         ...pickedFiles.map(creating('resource')),
         ...newSteps.filter(step => step.resources.length)
             .map(step => updating('step')({ id: step.id, resources: step.resources })),
         ...changed(before.steps, edited.steps).map(updating('step')),
-        ...added(before.workshops, edited.workshops).map(creating('workshop')),
-        ...changed(before.workshops, edited.workshops).map(updating('workshop')),
         { record: 'activity', kind: 'update', id: edited.id, data: edited, ...(visual ? { visual } : {}) },
         ...dropped(before.steps, edited.steps).map(removing('step')),
         ...dropped(before.workshops, edited.workshops).map(removing('workshop')),

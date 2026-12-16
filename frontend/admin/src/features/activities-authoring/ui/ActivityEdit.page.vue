@@ -695,7 +695,7 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
                 </div>
             </div>
         </Container>
-        <StepEditModal ref="stepModal" :materials="activity.materials" :tips="tips" />
+        <StepEditModal ref="stepModal" :materials="activity.materials" :workshops="activity.workshops" :tips="tips" />
         <WorkshopEditModal ref="workshopModal" :materials="activity.materials" />
         <SectionsMenuModal ref="sectionsModal" :entries="sections" />
     </TooltipProvider>

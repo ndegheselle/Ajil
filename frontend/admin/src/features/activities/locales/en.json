@@ -39,6 +39,7 @@
                     "constraints": "PNG, JPEG, JPG and PDF formats. 10 files max, 2MB max per file.",
                     "empty": "No resources"
                 },
+                "workshops": "Stations",
                 "materials": {
                     "title": "Materials used",
                     "count": "{count} material(s)"

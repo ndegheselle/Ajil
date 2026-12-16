@@ -145,6 +145,7 @@
         "advice": "Pour cette activité",
         "actions": "Actions",
         "supplies": "Matériel de l'étape",
+        "stations": "Stations de l'étape",
         "historyRefused": "Ce passage n'a pas pu être enregistré dans l'historique."
     },
     "feedback": {

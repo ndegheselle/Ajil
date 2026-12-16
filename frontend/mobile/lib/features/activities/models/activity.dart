@@ -207,6 +207,16 @@ List<StepResource> resourcesOf(ActivityData activity) {
   ];
 }
 
+/// The activity's stations a step runs, in the activity's order: the step only names them, the
+/// activity holds them whole, materials included.
+List<ActivityWorkshop> stationsOf(ActivityStep step, ActivityData activity) {
+  final named = {for (final station in step.stations) station.id};
+  return [
+    for (final workshop in activity.workshops)
+      if (named.contains(workshop.id)) workshop,
+  ];
+}
+
 /// The durations the sheet shows, in minutes.
 class ActivityTiming {
   const ActivityTiming({required this.preparation, required this.play});

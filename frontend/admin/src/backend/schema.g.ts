@@ -259,6 +259,7 @@ export type ActivitiesStepsRecord<Tactions = unknown> = {
 	updated: IsoAutoDateString
 	visual?: FileNameString
 	visual_brief?: string
+	workshops?: RecordIdString[]
 }
 
 export type ActivitiesWorkshopsRecord = {

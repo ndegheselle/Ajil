@@ -40,7 +40,7 @@ import {
 } from '@features/activities-authoring/models/material.edit';
 import type { ActivityCommentData } from '@features/activities-authoring/models/comment';
 import { createEmptyStep, placeStep, setupStepsOf } from '@features/activities-authoring/models/step.edit';
-import { createEmptyWorkshop } from '@features/activities-authoring/models/workshop.edit';
+import { createEmptyWorkshop, withoutWorkshop } from '@features/activities-authoring/models/workshop.edit';
 import { routesNames } from '@features/activities-authoring/routes';
 import { useAuth } from '@features/user/composables/useAuth';
 import { computed, onMounted, ref, shallowRef, toRaw, watch, type Ref } from 'vue';
@@ -154,8 +154,9 @@ export function useActivityEdit() {
         activity.value.workshops = putById(activity.value.workshops, workshop);
     }
 
+    /** Take a station off, and off every step naming it. The save deletes it. */
     function removeWorkshop(workshop: ActivityWorkshopData) {
-        activity.value.workshops = activity.value.workshops.filter(current => current.id !== workshop.id);
+        activity.value = withoutWorkshop(activity.value, workshop.id);
     }
 
     /**

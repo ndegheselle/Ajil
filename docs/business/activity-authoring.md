@@ -33,7 +33,7 @@ edited one:
 - the pedagogical objectives;
 - the imaginary world and the theme;
 - the preparation;
-- the steps, with their instructions and resources.
+- the steps, with their instructions, their resources and the stations each runs.
 
 *Annuler* drops the changes, *Enregistrer* keeps them.
 
