@@ -53,6 +53,7 @@ import {
     GraduationCapIcon,
     HammerIcon,
     LibraryIcon,
+    LightbulbIcon,
     ListOrderedIcon,
     MapPinIcon,
     MessageSquareIcon,
@@ -62,7 +63,6 @@ import {
     SaveIcon,
     ScrollTextIcon,
     ShapesIcon,
-    ShieldAlertIcon,
     SparklesIcon,
     TableOfContentsIcon,
     ThumbsUpIcon,
@@ -98,6 +98,7 @@ const {
     locations,
     timing,
     setupSteps,
+    stepTips,
     errors,
     save,
     changeState,
@@ -121,7 +122,7 @@ const workshopModal = useTemplateRef<IEditModal<ActivityWorkshopData>>('workshop
 const sectionsModal = useTemplateRef<InstanceType<typeof SectionsMenuModal>>('sectionsModal');
 
 const familyTab = ref('classification');
-const preparationTab = ref('safety');
+const preparationTab = ref('materials');
 
 // A tabbed panel's entries open their tab, then bring the panel into view.
 function tabEntry(tab: Ref<string>, anchor: string, key: string, label: string, icon: Component): SectionEntry {
@@ -159,9 +160,9 @@ const sections: SectionEntry[] = [
         icon: ClipboardCheckIcon,
         anchor: 'section-preparation',
         children: [
-            preparationEntry('safety', 'activities.families.safety', ShieldAlertIcon),
             preparationEntry('materials', 'activities.materials.title', PackageOpenIcon),
             preparationEntry('setup', 'activities.authoring.setup.title', HammerIcon),
+            preparationEntry('advice', 'activities.tips.title', LightbulbIcon),
         ],
     },
     { key: 'workshops', label: 'activities.workshops.title', icon: BookOpenIcon, anchor: 'section-workshops' },
@@ -517,17 +518,6 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
                     <Panel id="section-preparation" class="scroll-mt-16">
                         <Tabs v-model="preparationTab">
                             <TabsList class="w-full">
-                                <TabsTrigger value="safety">
-                                    <Tooltip>
-                                        <TooltipTrigger as-child>
-                                            <span class="flex items-center gap-1.5">
-                                                <ShieldAlertIcon class="text-muted-foreground" />
-                                                <span class="sr-only sm:not-sr-only">{{ $t('activities.families.safety') }}</span>
-                                            </span>
-                                        </TooltipTrigger>
-                                        <TooltipContent class="sm:hidden">{{ $t('activities.families.safety') }}</TooltipContent>
-                                    </Tooltip>
-                                </TabsTrigger>
                                 <TabsTrigger value="materials">
                                     <Tooltip>
                                         <TooltipTrigger as-child>
@@ -550,13 +540,18 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
                                         <TooltipContent class="sm:hidden">{{ $t('activities.authoring.setup.title') }}</TooltipContent>
                                     </Tooltip>
                                 </TabsTrigger>
+                                <TabsTrigger value="advice">
+                                    <Tooltip>
+                                        <TooltipTrigger as-child>
+                                            <span class="flex items-center gap-1.5">
+                                                <LightbulbIcon class="text-muted-foreground" />
+                                                <span class="sr-only sm:not-sr-only">{{ $t('activities.tips.title') }}</span>
+                                            </span>
+                                        </TooltipTrigger>
+                                        <TooltipContent class="sm:hidden">{{ $t('activities.tips.title') }}</TooltipContent>
+                                    </Tooltip>
+                                </TabsTrigger>
                             </TabsList>
-
-                            <TabsContent value="safety" class="flex flex-col gap-2 p-3">
-                                <TagSelect :items="safetyInstructions" class="w-full" displayKey="name" keyBy="id"
-                                    v-model="activity.safety.instructions" />
-                                <FieldError :error="errors.get('safety_instructions')" />
-                            </TabsContent>
 
                             <TabsContent value="materials" class="flex flex-col gap-2 p-3">
                                 <MaterialsSelection v-model="activity.materials" @add="addMaterial" @create="createMaterial"
@@ -596,6 +591,24 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
                                     </div>
                                 </List>
                                 <p v-else class="text-muted-foreground">{{ $t('activities.authoring.setup.empty') }}</p>
+                            </TabsContent>
+
+                            <!-- The tips belong to the steps and are written there: listed here, they say what the
+                                 app's Conseils tab will show beside the safety instructions. -->
+                            <TabsContent value="advice" class="flex flex-col gap-4 p-3">
+                                <Field label="activities.fields.safetyInstructions" :error="errors.get('safety_instructions')">
+                                    <TagSelect :items="safetyInstructions" class="w-full" displayKey="name" keyBy="id"
+                                        v-model="activity.safety.instructions" />
+                                </Field>
+                                <Field label="activities.authoring.advice.stepTips">
+                                    <List v-if="stepTips.length" :items="stepTips" v-slot="{ item }">
+                                        <div class="flex-1 min-w-0">
+                                            <b>{{ item.name }}</b>
+                                            <div class="text-xs text-muted-foreground line-clamp-2" v-html="item.description"></div>
+                                        </div>
+                                    </List>
+                                    <p v-else class="text-sm text-muted-foreground">{{ $t('activities.authoring.advice.noStepTips') }}</p>
+                                </Field>
                             </TabsContent>
                         </Tabs>
                     </Panel>

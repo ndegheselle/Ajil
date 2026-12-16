@@ -25,6 +25,10 @@
                 "empty": "Aucune étape ne prépare le jeu.",
                 "add": "Ajouter une étape d'installation"
             },
+            "advice": {
+                "stepTips": "Conseils des étapes",
+                "noStepTips": "Aucune étape ne donne de conseil. Ils s'ajoutent dans chaque étape."
+            },
             "states": {
                 "all": "Toutes",
                 "DRAFT": "Brouillons",

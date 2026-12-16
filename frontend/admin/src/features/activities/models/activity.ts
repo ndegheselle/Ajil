@@ -13,7 +13,7 @@ import {
 } from "@/backend/schema.g";
 import { distinctById, type Entity } from "@chapelure/core";
 import type { ActivityMaterialData } from "@features/activities/models/material";
-import { StepKind, type ActivityResourceData, type ActivityStepData } from "@features/activities/models/step";
+import { StepKind, type ActivityResourceData, type ActivityStepData, type ActivityTipData } from "@features/activities/models/step";
 import { ActivityTagType, type ActivityTagData } from "@features/activities/models/tag";
 import type { ActivityWorkshopData } from "@features/activities/models/workshop";
 
@@ -213,6 +213,11 @@ export function emptyDevelopment(): Record<DevelopmentAxis, ActivityTagData[]> {
 /** Every resource attached to an activity's steps, each once, in first-use order. */
 export function resourcesOf(activity: ActivityData | null | undefined): ActivityResourceData[] {
     return distinctById((activity?.steps ?? []).flatMap(step => step.resources ?? []));
+}
+
+/** Every tip the activity's steps give, each once, in first-use order. */
+export function tipsOf(activity: ActivityData | null | undefined): ActivityTipData[] {
+    return distinctById((activity?.steps ?? []).flatMap(step => step.tips ?? []));
 }
 
 /** The durations the sheet shows, in minutes. */

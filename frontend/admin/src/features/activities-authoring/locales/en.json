@@ -25,6 +25,10 @@
                 "empty": "No step sets up the game.",
                 "add": "Add a set-up step"
             },
+            "advice": {
+                "stepTips": "The steps' tips",
+                "noStepTips": "No step gives a tip. Tips are added in each step."
+            },
             "states": {
                 "all": "All",
                 "DRAFT": "Drafts",

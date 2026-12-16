@@ -11,6 +11,7 @@ import {
     columnOf,
     rangeEndOf,
     timingOf,
+    tipsOf,
     type ActivityAudience,
     type ActivityData,
     type RangeEnd,
@@ -210,6 +211,9 @@ export function useActivityEdit() {
     /** The steps preparing the game: the *Installation* tab. */
     const setupSteps = computed(() => setupStepsOf(activity.value.steps));
 
+    /** The tips the steps give, shown under *Conseils* beside the safety instructions. */
+    const stepTips = computed(() => tipsOf(activity.value));
+
     /** Where the state button takes this activity, and what the button reads. */
     const transition = computed(() => stateTransition(activity.value.state));
 
@@ -269,6 +273,7 @@ export function useActivityEdit() {
         locations,
         timing,
         setupSteps,
+        stepTips,
         errors,
         save: submit,
         changeState,
