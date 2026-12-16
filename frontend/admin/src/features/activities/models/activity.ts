@@ -7,6 +7,7 @@ import {
     ActivitiesPracticesOptions,
     ActivitiesSeasonsOptions,
     ActivitiesStateOptions,
+    type ActivitiesDocumentsResponse,
     type ActivitiesResponse,
     type HTMLString,
     type CatalogSafetyInstructionsResponse,
@@ -25,7 +26,7 @@ import type { ActivityWorkshopData } from "@features/activities/models/workshop"
  * sheet template reads. `api/activity.mapper.ts` is what flattens the families back into
  * columns (ADR 0015).
  *
- * `steps`, `materials` and `workshops` are the records themselves, not their ids.
+ * `steps`, `materials`, `workshops` and `documents` are the records themselves, not their ids.
  */
 export type ActivityData = Pick<ActivitiesResponse,
     'id' | 'created' | 'updated' | 'collectionId' | 'collectionName'
@@ -52,7 +53,19 @@ export type ActivityData = Pick<ActivitiesResponse,
     steps: ActivityStepData[];
     materials: ActivityMaterialData[];
     workshops: ActivityWorkshopData[];
+    documents: ActivityDocumentData[];
 };
+
+/**
+ * A file of the activity's own, to print before running it, that belongs to no step. Read and
+ * picked as a step's resource is: see `document.mapper.ts` for the two sides of `file`.
+ */
+export type ActivityDocumentData = Entity<Omit<ActivitiesDocumentsResponse, 'file'>, {
+    /** Where the stored file can be read; a picked file's preview until the save stores it. */
+    url: string;
+    /** The picked file, on its way up. Set on a create and never after. */
+    file?: File;
+}>;
 
 /** The summary stays a pitch; the description holds the rest. The collection refuses longer. */
 export const SUMMARY_MAX_LENGTH = 300;

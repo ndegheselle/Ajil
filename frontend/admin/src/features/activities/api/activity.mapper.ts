@@ -1,5 +1,6 @@
 import type { ActivitiesResponse } from "@/backend/schema.g";
 import { emptyIfNull, toEntities, toIds, type EntityMapper } from "@chapelure/core";
+import { documentMapper, type ActivityDocumentPayload } from "@features/activities/api/document.mapper";
 import { activityMaterialMapper, type ActivityMaterialPayload } from "@features/activities/api/material.mapper";
 import { safetyInstructionMapper, type SafetyInstructionPayload } from "@features/activities/api/safety.mapper";
 import { stepMapper, type ActivityStepPayload } from "@features/activities/api/step.mapper";
@@ -13,6 +14,7 @@ export type ActivityPayload = ActivitiesResponse<{
     steps?: ActivityStepPayload[];
     materials?: ActivityMaterialPayload[];
     workshops?: ActivityWorkshopPayload[];
+    documents?: ActivityDocumentPayload[];
     theme_tags?: ActivityTagPayload[];
     imaginary_tags?: ActivityTagPayload[];
     goal_tags?: ActivityTagPayload[];
@@ -39,6 +41,7 @@ export const activityMapper: EntityMapper<ActivityPayload, ActivityData> = {
         ...activityMaterialMapper.relations.map(relation => `materials.${relation}`),
         "workshops",
         ...workshopMapper.relations.map(relation => `workshops.${relation}`),
+        "documents",
         ...TAG_RELATIONS,
         "safety_instructions",
     ],
@@ -109,13 +112,14 @@ export const activityMapper: EntityMapper<ActivityPayload, ActivityData> = {
             steps: toEntities(expand?.steps, stepMapper, files),
             materials: toEntities(expand?.materials, activityMaterialMapper, files),
             workshops: toEntities(expand?.workshops, workshopMapper, files),
+            documents: toEntities(expand?.documents, documentMapper, files),
         };
     },
     toPayload: (activity) => {
         const {
             visualUrl: _url, visualBrief, sourceId, gatherDuration,
             classification, imaginary, audience, supervision, place, safety, pedagogy,
-            steps, materials, workshops,
+            steps, materials, workshops, documents,
             ...columns
         } = activity;
 
@@ -163,6 +167,7 @@ export const activityMapper: EntityMapper<ActivityPayload, ActivityData> = {
             ...(steps && { steps: toIds(steps) }),
             ...(materials && { materials: toIds(materials) }),
             ...(workshops && { workshops: toIds(workshops) }),
+            ...(documents && { documents: toIds(documents) }),
         };
     },
 };

@@ -36,6 +36,7 @@ import {
 } from '@features/activities/models/activity';
 import { StepKind, type ActivityStepData } from '@features/activities/models/step';
 import { type ActivityWorkshopData } from '@features/activities/models/workshop';
+import ResourcesSelection from '@features/activities-authoring/ui/ResourcesSelection.vue';
 import MaterialsSelection from '@features/activities-authoring/ui/MaterialsSelection.vue';
 import SectionsMenuModal from '@features/activities-authoring/ui/SectionsMenu.modal.vue';
 import SectionsMenu, { type SectionEntry } from '@features/activities-authoring/ui/SectionsMenu.vue';
@@ -59,6 +60,7 @@ import {
     MessageSquareIcon,
     PackageOpenIcon,
     PenIcon,
+    PrinterIcon,
     PlusIcon,
     SaveIcon,
     ScrollTextIcon,
@@ -163,6 +165,7 @@ const sections: SectionEntry[] = [
             preparationEntry('materials', 'activities.materials.title', PackageOpenIcon),
             preparationEntry('setup', 'activities.authoring.setup.title', HammerIcon),
             preparationEntry('advice', 'activities.tips.title', LightbulbIcon),
+            preparationEntry('documents', 'activities.authoring.documents.title', PrinterIcon),
         ],
     },
     { key: 'workshops', label: 'activities.workshops.title', icon: BookOpenIcon, anchor: 'section-workshops' },
@@ -551,6 +554,17 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
                                         <TooltipContent class="sm:hidden">{{ $t('activities.tips.title') }}</TooltipContent>
                                     </Tooltip>
                                 </TabsTrigger>
+                                <TabsTrigger value="documents">
+                                    <Tooltip>
+                                        <TooltipTrigger as-child>
+                                            <span class="flex items-center gap-1.5">
+                                                <PrinterIcon class="text-muted-foreground" />
+                                                <span class="sr-only sm:not-sr-only">{{ $t('activities.authoring.documents.title') }}</span>
+                                            </span>
+                                        </TooltipTrigger>
+                                        <TooltipContent class="sm:hidden">{{ $t('activities.authoring.documents.title') }}</TooltipContent>
+                                    </Tooltip>
+                                </TabsTrigger>
                             </TabsList>
 
                             <TabsContent value="materials" class="flex flex-col gap-2 p-3">
@@ -609,6 +623,12 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
                                     </List>
                                     <p v-else class="text-sm text-muted-foreground">{{ $t('activities.authoring.advice.noStepTips') }}</p>
                                 </Field>
+                            </TabsContent>
+
+                            <TabsContent value="documents" class="flex flex-col gap-2 p-3">
+                                <p class="text-sm text-muted-foreground">{{ $t('activities.authoring.documents.hint') }}</p>
+                                <ResourcesSelection v-model="activity.documents" :owner="{ activity: activity.id }" />
+                                <FieldError :error="errors.get('documents')" />
                             </TabsContent>
                         </Tabs>
                     </Panel>

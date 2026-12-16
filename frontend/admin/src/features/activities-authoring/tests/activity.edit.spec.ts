@@ -8,7 +8,7 @@ import {
     stateTransition,
     type ActivityWrite,
 } from '@features/activities-authoring/models/activity.edit';
-import { aCatalogueMaterial, aMaterial, anActivity, aPickedFile, aResource, aStep, aWorkshop } from '@tests';
+import { aCatalogueMaterial, aDocument, aMaterial, anActivity, aPickedFile, aResource, aStep, aWorkshop } from '@tests';
 import { describe, expect, it } from 'vitest';
 
 /** The filters of the group, which is all this query ever builds — no nesting. */
@@ -136,6 +136,15 @@ describe('activityWrites', () => {
             expect(writes[3]).toEqual({ record: 'step', kind: 'update', id: 'stp-1', data: { id: 'stp-1', resources: [resource] } });
         });
 
+        it('creates a document with its file once the activity exists, before the update listing it', () => {
+            const document = aDocument({ id: 'doc-1', activity: 'act-1', file: aPickedFile('map.pdf', 'application/pdf') });
+
+            const writes = activityWrites(null, anActivity({ id: 'act-1', documents: [document] }));
+
+            expect(summary(writes)).toEqual(['create activity', 'create document', 'update activity']);
+            expect(writes[2]).toMatchObject({ data: { documents: [document] } });
+        });
+
         it('carries a cover on its update', () => {
             const cover = aPickedFile();
 
@@ -208,6 +217,16 @@ describe('activityWrites', () => {
                 position(writes, write => write.kind === 'update' && write.record === 'activity'),
             );
             expect(position(writes, removing('material', 'amt-1'))).toBeGreaterThan(unlinked);
+        });
+
+        it('deletes a removed document once the activity no longer lists it', () => {
+            // Nothing reclaims a document the list let go of: the save deletes it itself.
+            const document = aDocument({ id: 'doc-1' });
+            const original = anActivity({ documents: [document] });
+
+            const writes = activityWrites(original, { ...original, documents: [] });
+
+            expect(summary(writes)).toEqual(['update activity', 'remove document']);
         });
 
         it('deletes a removed workshop', () => {

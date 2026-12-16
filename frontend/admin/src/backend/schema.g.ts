@@ -12,6 +12,7 @@ export const Collections = {
 	Otps: "_otps",
 	Superusers: "_superusers",
 	Activities: "activities",
+	ActivitiesDocuments: "activities_documents",
 	ActivitiesMaterials: "activities_materials",
 	ActivitiesSteps: "activities_steps",
 	ActivitiesWorkshops: "activities_workshops",
@@ -184,6 +185,7 @@ export type ActivitiesRecord = {
 	created: IsoAutoDateString
 	cross_supervision?: boolean
 	description?: HTMLString
+	documents?: RecordIdString[]
 	development_tags?: RecordIdString[]
 	duration?: number
 	format?: ActivitiesFormatOptions
@@ -260,6 +262,15 @@ export type ActivitiesStepsRecord<Tactions = unknown> = {
 	visual?: FileNameString
 	visual_brief?: string
 	workshops?: RecordIdString[]
+}
+
+export type ActivitiesDocumentsRecord = {
+	activity: RecordIdString
+	created: IsoAutoDateString
+	file: FileNameString
+	id: string
+	name?: string
+	updated: IsoAutoDateString
 }
 
 export type ActivitiesWorkshopsRecord = {
@@ -493,6 +504,7 @@ export type MfasResponse<Texpand = unknown> = Required<MfasRecord> & BaseSystemF
 export type OtpsResponse<Texpand = unknown> = Required<OtpsRecord> & BaseSystemFields<Texpand>
 export type SuperusersResponse<Texpand = unknown> = Required<SuperusersRecord> & AuthSystemFields<Texpand>
 export type ActivitiesResponse<Texpand = unknown> = Required<ActivitiesRecord> & BaseSystemFields<Texpand>
+export type ActivitiesDocumentsResponse<Texpand = unknown> = Required<ActivitiesDocumentsRecord> & BaseSystemFields<Texpand>
 export type ActivitiesMaterialsResponse<Texpand = unknown> = Required<ActivitiesMaterialsRecord> & BaseSystemFields<Texpand>
 export type ActivitiesStepsResponse<Tactions = unknown, Texpand = unknown> = Required<ActivitiesStepsRecord<Tactions>> & BaseSystemFields<Texpand>
 export type ActivitiesWorkshopsResponse<Texpand = unknown> = Required<ActivitiesWorkshopsRecord> & BaseSystemFields<Texpand>
@@ -518,6 +530,7 @@ export type CollectionRecords = {
 	_otps: OtpsRecord
 	_superusers: SuperusersRecord
 	activities: ActivitiesRecord
+	activities_documents: ActivitiesDocumentsRecord
 	activities_materials: ActivitiesMaterialsRecord
 	activities_steps: ActivitiesStepsRecord
 	activities_workshops: ActivitiesWorkshopsRecord
@@ -542,6 +555,7 @@ export type CollectionResponses = {
 	_otps: OtpsResponse
 	_superusers: SuperusersResponse
 	activities: ActivitiesResponse
+	activities_documents: ActivitiesDocumentsResponse
 	activities_materials: ActivitiesMaterialsResponse
 	activities_steps: ActivitiesStepsResponse
 	activities_workshops: ActivitiesWorkshopsResponse

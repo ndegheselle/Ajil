@@ -114,18 +114,25 @@ export function joinDuration(hours: number | string, minutes: number | string): 
 
 // ── Its files ───────────────────────────────────────────────────────────────────────────────
 
-/** How many files one step may carry. The constraints line in the locales repeats it. */
+/** How many files one step, or the activity's documents, may carry. The constraints line in the locales repeats it. */
 export const MAX_STEP_RESOURCES = 10;
 
+/** A stored or picked file, as the picker shows it: a step's resource or the activity's document. */
+export type PickedFile = Pick<ActivityResourceData, 'id' | 'name' | 'url' | 'file'>;
+
+/** What a picked file is stored against: the step it is a resource of, or the activity it is a document of. */
+export type FileOwner = { step: string } | { activity: string };
+
 /**
- * A picked file, as the resource the activity's save will create for it. `url` previews it until
+ * A picked file, as the record the activity's save will create for it. `url` previews it until
  * then; the stored file's own url replaces it on the next read.
  */
-export function createResource(id: string, step: string, file: File, url: string): ActivityResourceData {
-    return { id, step, name: file.name, file, url } as ActivityResourceData;
+export function createPickedFile<T extends PickedFile>(id: string, owner: FileOwner, file: File, url: string): T {
+    const picked = { id, ...owner, name: file.name, file, url };
+    return picked as unknown as T;
 }
 
-/** File types accepted for a step resource, in `<input accept>` syntax. */
+/** File types accepted for a step resource or a document, in `<input accept>` syntax. */
 export const ACCEPTED_RESOURCE_TYPES = '.png,.jpeg,.jpg,.pdf';
 
 /** How a resource's tile shows it: as a thumbnail, as a document icon, or as any file. */
@@ -133,7 +140,7 @@ export type ResourcePreview = 'image' | 'pdf' | 'file';
 
 const IMAGE_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'bmp']);
 
-export function resourcePreviewOf(resource: Pick<ActivityResourceData, 'url' | 'file'>): ResourcePreview {
+export function resourcePreviewOf(resource: Pick<PickedFile, 'url' | 'file'>): ResourcePreview {
     const extension = extensionOf(resource);
     if (IMAGE_EXTENSIONS.has(extension)) return 'image';
     if (extension === 'pdf') return 'pdf';
@@ -141,13 +148,13 @@ export function resourcePreviewOf(resource: Pick<ActivityResourceData, 'url' | '
 }
 
 // A picked file's preview url is a `blob:` with no extension, so its own name is read instead.
-function extensionOf(resource: Pick<ActivityResourceData, 'url' | 'file'>): string {
+function extensionOf(resource: Pick<PickedFile, 'url' | 'file'>): string {
     const [path = ''] = (resource.file?.name ?? resource.url).split('?');
     return path.split('.').pop()?.toLowerCase() ?? '';
 }
 
 export interface AcceptedFiles {
-    /** As many of the picked files as the step had room for. */
+    /** As many of the picked files as there was room for. */
     accepted: File[];
     /** How many did not fit. Zero when everything was taken. */
     rejected: number;

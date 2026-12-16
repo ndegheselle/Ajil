@@ -9,6 +9,7 @@ import {
     ActivityState,
     emptyDevelopment,
     type ActivityData,
+    type ActivityDocumentData,
     type SafetyInstructionData,
 } from '@features/activities/models/activity';
 import type { ActivityPayload } from '@features/activities/api/activity.mapper';
@@ -69,6 +70,17 @@ export function aResource(overrides: Partial<ActivityResourceData> = {}): Activi
         step: nextId('stp'),
         ...overrides,
     } as ActivityResourceData;
+}
+
+export function aDocument(overrides: Partial<ActivityDocumentData> = {}): ActivityDocumentData {
+    return {
+        ...SYSTEM,
+        id: nextId('doc'),
+        name: 'Map to print',
+        url: 'https://files.test/map.pdf',
+        activity: nextId('act'),
+        ...overrides,
+    } as ActivityDocumentData;
 }
 
 export function aStep(overrides: Partial<ActivityStepData> = {}): ActivityStepData {
@@ -170,6 +182,7 @@ export function anActivity(overrides: Partial<ActivityData> = {}): ActivityData 
         steps: [],
         materials: [],
         workshops: [],
+        documents: [],
         ...overrides,
     } as ActivityData;
 }
@@ -327,6 +340,7 @@ export function anActivityPayload(overrides: Partial<ActivityPayload> = {}): Act
         steps: [],
         materials: [],
         workshops: [],
+        documents: [],
         theme_tags: [],
         imaginary_tags: [],
         goal_tags: [],

@@ -38,6 +38,25 @@ void main() {
     expect(preparation.tips.map((tip) => tip.id), ['t1', 't2']);
   });
 
+  test("lists the activity's documents to print before the files its steps use", () {
+    final withDocuments = preparationOf(
+      const ActivityData(
+        id: 'c',
+        name: 'C',
+        documents: [StepResource(id: 'd1', name: 'Carte', url: 'carte.pdf')],
+        steps: [
+          ActivityStep(
+            id: 's1',
+            kind: StepKind.custom,
+            resources: [StepResource(id: 'r1', name: 'Indices', url: 'indices.png')],
+          ),
+        ],
+      ),
+    );
+
+    expect(withDocuments.resources.map((resource) => resource.id), ['d1', 'r1']);
+  });
+
   test('an activity with nothing to prepare has nothing in any tab', () {
     final empty = preparationOf(const ActivityData(id: 'b', name: 'B'));
 

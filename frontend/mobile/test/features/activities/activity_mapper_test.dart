@@ -26,6 +26,7 @@ void main() {
           'steps.workshops',
           'materials.material',
           'workshops.materials.material',
+          'documents',
           'theme_tags',
           'safety_instructions',
         ]),

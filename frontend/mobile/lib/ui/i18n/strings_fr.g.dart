@@ -548,6 +548,9 @@ class Translations$activities$sheet$fr {
 	/// fr: 'Stations'
 	String get workshops => 'Stations';
 
+	/// fr: 'Documents à imprimer'
+	String get documents => 'Documents à imprimer';
+
 	/// fr: '{count} adulte(s)'
 	String adults({required Object count}) => '${count} adulte(s)';
 
@@ -1707,6 +1710,7 @@ extension on Translations {
 			'activities.sheet.steps' => 'Déroulé',
 			'activities.sheet.supplies' => 'Matériel et ressources',
 			'activities.sheet.workshops' => 'Stations',
+			'activities.sheet.documents' => 'Documents à imprimer',
 			'activities.sheet.adults' => ({required Object count}) => '${count} adulte(s)',
 			'activities.sheet.workshopIndex' => ({required Object current, required Object total}) => 'Station ${current} / ${total}',
 			'activities.sheet.workshopMaterials' => 'Matériel de la station',

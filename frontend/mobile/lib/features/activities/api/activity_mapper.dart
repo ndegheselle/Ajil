@@ -80,6 +80,7 @@ class ActivityMapper implements EntityMapper<ActivityData> {
   static const _steps = StepMapper();
   static const _materials = ActivityMaterialMapper();
   static const _workshops = ActivityWorkshopMapper();
+  static const _documents = StepResourceMapper();
   static const _tags = ActivityTagMapper();
   static const _safety = SafetyInstructionMapper();
 
@@ -91,6 +92,7 @@ class ActivityMapper implements EntityMapper<ActivityData> {
     for (final relation in _materials.relations) 'materials.$relation',
     'workshops',
     for (final relation in _workshops.relations) 'workshops.$relation',
+    'documents',
     'theme_tags',
     'imaginary_tags',
     'goal_tags',
@@ -143,6 +145,7 @@ class ActivityMapper implements EntityMapper<ActivityData> {
       steps: toEntities(payload, 'steps', _steps, files),
       materials: toEntities(payload, 'materials', _materials, files),
       workshops: toEntities(payload, 'workshops', _workshops, files),
+      documents: toEntities(payload, 'documents', _documents, files),
     );
   }
 

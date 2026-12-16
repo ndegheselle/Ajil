@@ -23,6 +23,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// An activity's sheet (A03): what it is, what it takes, how it runs. Full screen, its actions
 /// at the bottom; *Mode guidé* is the only way into a run. While an activity is picked for the
@@ -105,6 +106,22 @@ class _ActivitySheet extends ConsumerWidget {
             _Section(
               title: t.activities.sheet.supplies,
               child: Supplies(materials: activity.materials, resources: resources),
+            ),
+          if (activity.documents.isNotEmpty)
+            FTileGroup(
+              label: Text(t.activities.sheet.documents),
+              // The page scrolls, not the group.
+              physics: const NeverScrollableScrollPhysics(),
+              divider: .full,
+              children: [
+                for (final document in activity.documents)
+                  FTile(
+                    prefix: const Icon(FLucideIcons.printer),
+                    title: Text(document.name),
+                    suffix: const Icon(FLucideIcons.externalLink),
+                    onPress: () => runAction(context, () => launchUrl(Uri.parse(document.url))),
+                  ),
+              ],
             ),
           if (activity.workshops.isNotEmpty)
             FTileGroup(

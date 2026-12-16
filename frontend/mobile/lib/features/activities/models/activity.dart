@@ -136,6 +136,7 @@ class ActivityData implements Identified {
     this.steps = const [],
     this.materials = const [],
     this.workshops = const [],
+    this.documents = const [],
   });
 
   @override
@@ -171,6 +172,9 @@ class ActivityData implements Identified {
   final List<ActivityStep> steps;
   final List<ActivityMaterial> materials;
   final List<ActivityWorkshop> workshops;
+
+  /// The files of the activity's own, to print before running it: they belong to no step.
+  final List<StepResource> documents;
 }
 
 /// One of the stations an activity runs in parallel, and how many adults it takes to hold it.

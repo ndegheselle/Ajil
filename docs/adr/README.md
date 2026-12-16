@@ -44,6 +44,7 @@ got that shape. When the two disagree, architecture.md is wrong.
 | [0033](0033-production-deploys-from-version-tags.md) | Production deploys from version tags, staging from its branch | Accepted |
 | [0034](0034-materials-have-a-fixed-category.md) | A catalogue material has one category, from a fixed list | Accepted |
 | [0035](0035-a-step-names-the-stations-it-runs.md) | A step names the stations it runs | Accepted |
+| [0036](0036-an-activity-has-documents-of-its-own.md) | An activity has documents of its own, apart from its steps' resources | Accepted |
 
 ## Writing a new one
 

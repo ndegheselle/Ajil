@@ -36,6 +36,7 @@ describe('activityMapper', () => {
             'workshops',
             'workshops.materials',
             'workshops.materials.material',
+            'documents',
             'theme_tags',
             'imaginary_tags',
             'goal_tags',

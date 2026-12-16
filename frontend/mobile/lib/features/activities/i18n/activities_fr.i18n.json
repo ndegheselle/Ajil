@@ -115,6 +115,7 @@
         "steps": "Déroulé",
         "supplies": "Matériel et ressources",
         "workshops": "Stations",
+        "documents": "Documents à imprimer",
         "adults": "{count} adulte(s)",
         "workshopIndex": "Station {current} / {total}",
         "workshopMaterials": "Matériel de la station",

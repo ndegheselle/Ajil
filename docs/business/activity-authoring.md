@@ -32,7 +32,7 @@ edited one:
 - the duration and the number of players;
 - the pedagogical objectives;
 - the imaginary world and the theme;
-- the preparation;
+- the preparation: its material, its set-up, its advice, and its documents to print;
 - the steps, with their instructions, their resources and the stations each runs.
 
 *Annuler* drops the changes, *Enregistrer* keeps them.

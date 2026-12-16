@@ -30,7 +30,7 @@ class ActivityMaterial implements Identified {
   final String quantity;
 }
 
-/// A file uploaded for one step.
+/// A file uploaded for one step, or for the activity itself: its documents to print.
 class StepResource implements Identified {
   const StepResource({required this.id, required this.name, required this.url});
 
