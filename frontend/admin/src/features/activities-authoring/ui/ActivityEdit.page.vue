@@ -34,7 +34,7 @@ import {
     ImaginaryRule,
     SUMMARY_MAX_LENGTH,
 } from '@features/activities/models/activity';
-import { type ActivityStepData } from '@features/activities/models/step';
+import { StepKind, type ActivityStepData } from '@features/activities/models/step';
 import { type ActivityWorkshopData } from '@features/activities/models/workshop';
 import MaterialsSelection from '@features/activities-authoring/ui/MaterialsSelection.vue';
 import SectionsMenuModal from '@features/activities-authoring/ui/SectionsMenu.modal.vue';
@@ -51,6 +51,7 @@ import {
     ClipboardCheckIcon,
     ClipboardListIcon,
     GraduationCapIcon,
+    HammerIcon,
     LibraryIcon,
     ListOrderedIcon,
     MapPinIcon,
@@ -96,6 +97,7 @@ const {
     locationOptions,
     locations,
     timing,
+    setupSteps,
     errors,
     save,
     changeState,
@@ -159,6 +161,7 @@ const sections: SectionEntry[] = [
         children: [
             preparationEntry('safety', 'activities.families.safety', ShieldAlertIcon),
             preparationEntry('materials', 'activities.materials.title', PackageOpenIcon),
+            preparationEntry('setup', 'activities.authoring.setup.title', HammerIcon),
         ],
     },
     { key: 'workshops', label: 'activities.workshops.title', icon: BookOpenIcon, anchor: 'section-workshops' },
@@ -536,6 +539,17 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
                                         <TooltipContent class="sm:hidden">{{ $t('activities.materials.title') }}</TooltipContent>
                                     </Tooltip>
                                 </TabsTrigger>
+                                <TabsTrigger value="setup">
+                                    <Tooltip>
+                                        <TooltipTrigger as-child>
+                                            <span class="flex items-center gap-1.5">
+                                                <HammerIcon class="text-muted-foreground" />
+                                                <span class="sr-only sm:not-sr-only">{{ $t('activities.authoring.setup.title') }}</span>
+                                            </span>
+                                        </TooltipTrigger>
+                                        <TooltipContent class="sm:hidden">{{ $t('activities.authoring.setup.title') }}</TooltipContent>
+                                    </Tooltip>
+                                </TabsTrigger>
                             </TabsList>
 
                             <TabsContent value="safety" class="flex flex-col gap-2 p-3">
@@ -548,6 +562,40 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
                                 <MaterialsSelection v-model="activity.materials" @add="addMaterial" @create="createMaterial"
                                     @remove="removeMaterial" />
                                 <FieldError :error="errors.get('materials')" />
+                            </TabsContent>
+
+                            <!-- The steps preparing the game, edited here as in the steps' panel: they stay
+                                 steps, numbered by their place among all of them. -->
+                            <TabsContent value="setup" class="flex flex-col gap-4 p-3">
+                                <p class="text-sm text-muted-foreground">{{ $t('activities.authoring.setup.hint') }}</p>
+                                <div class="flex flex-wrap items-end gap-4">
+                                    <Field label="activities.fields.gatherDuration" :error="errors.get('gather_duration')" class="md:w-64">
+                                        <InputGroup>
+                                            <InputGroupInput type="number" min="0" v-model.number="activity.gatherDuration" />
+                                            <InputGroupAddon align="inline-end">{{ $t('activities.authoring.steps.minutes') }}</InputGroupAddon>
+                                        </InputGroup>
+                                    </Field>
+                                    <span class="ms-auto text-sm text-muted-foreground">
+                                        {{ $t('activities.fields.preparationTime') }} {{ $t('activities.minutes', { minutes: timing.preparation }) }}
+                                    </span>
+                                </div>
+                                <Button variant="outline" @click="() => editStep(newStep(StepKind.PREPARE))">
+                                    <PlusIcon />
+                                    {{ $t('activities.authoring.setup.add') }}
+                                </Button>
+                                <List v-if="setupSteps.length" :items="setupSteps" v-slot="{ item }">
+                                    <StepSummary :index="item.index" :step="item.step" />
+
+                                    <div class="flex gap-2">
+                                        <Button variant="destructive" size="icon" @click="() => confirmRemoveStep(item.step)">
+                                            <TrashIcon />
+                                        </Button>
+                                        <Button variant="secondary" size="icon" @click="() => editStep(item.step)">
+                                            <PenIcon />
+                                        </Button>
+                                    </div>
+                                </List>
+                                <p v-else class="text-muted-foreground">{{ $t('activities.authoring.setup.empty') }}</p>
                             </TabsContent>
                         </Tabs>
                     </Panel>
@@ -593,12 +641,6 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
                                 · {{ $t('activities.fields.playTime') }} {{ $t('activities.minutes', { minutes: timing.play }) }}
                             </span>
                         </h2>
-                        <Field label="activities.fields.gatherDuration" :error="errors.get('gather_duration')" class="md:w-64">
-                            <InputGroup>
-                                <InputGroupInput type="number" min="0" v-model.number="activity.gatherDuration" />
-                                <InputGroupAddon align="inline-end">{{ $t('activities.authoring.steps.minutes') }}</InputGroupAddon>
-                            </InputGroup>
-                        </Field>
                         <Button @click="() => editStep(newStep())">
                             <PlusIcon />
                             {{ $t('actions.add') }}

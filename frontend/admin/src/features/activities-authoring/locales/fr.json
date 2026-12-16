@@ -19,6 +19,12 @@
                 "addAction": "Ajouter une action",
                 "removeAction": "Retirer l'action"
             },
+            "setup": {
+                "title": "Installation",
+                "hint": "Les étapes « Préparer le jeu » : ce qu'il faut installer avant l'arrivée des enfants. Elles restent dans les étapes, à leur place.",
+                "empty": "Aucune étape ne prépare le jeu.",
+                "add": "Ajouter une étape d'installation"
+            },
             "states": {
                 "all": "Toutes",
                 "DRAFT": "Brouillons",

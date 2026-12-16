@@ -1,6 +1,49 @@
-import { filesWithinLimit, joinDuration, resourcePreviewOf, splitDuration, stepProblems } from '@features/activities-authoring/models/step.edit';
-import { aPickedFile, aResource } from '@tests';
+import { StepKind } from '@features/activities/models/step';
+import { filesWithinLimit, joinDuration, placeStep, resourcePreviewOf, setupStepsOf, splitDuration, stepProblems } from '@features/activities-authoring/models/step.edit';
+import { aPickedFile, aResource, aStep } from '@tests';
 import { describe, expect, it } from 'vitest';
+
+describe('setupStepsOf', () => {
+    it('keeps the steps preparing the game, in order, each with its place among all the steps', () => {
+        const steps = [
+            aStep({ id: 'lay-out', kind: StepKind.PREPARE }),
+            aStep({ id: 'play', kind: StepKind.CUSTOM }),
+            aStep({ id: 'hide', kind: StepKind.PREPARE }),
+            aStep({ id: 'wrap-up', kind: StepKind.CONCLUSION }),
+        ];
+
+        expect(setupStepsOf(steps).map(({ id, index }) => [id, index])).toEqual([['lay-out', 0], ['hide', 2]]);
+    });
+});
+
+describe('placeStep', () => {
+    const setup = aStep({ id: 'setup', kind: StepKind.PREPARE });
+    const play = aStep({ id: 'play', kind: StepKind.CUSTOM });
+
+    it('puts an edited step back in its place, even when its kind changed', () => {
+        const edited = { ...play, kind: StepKind.PREPARE };
+
+        expect(placeStep([setup, play], edited)).toEqual([setup, edited]);
+    });
+
+    it('adds a new set-up step after the last one, not after the game', () => {
+        const added = aStep({ id: 'added', kind: StepKind.PREPARE });
+
+        expect(placeStep([setup, play], added).map(step => step.id)).toEqual(['setup', 'added', 'play']);
+    });
+
+    it('puts the first set-up step before every other', () => {
+        const added = aStep({ id: 'added', kind: StepKind.PREPARE });
+
+        expect(placeStep([play], added).map(step => step.id)).toEqual(['added', 'play']);
+    });
+
+    it('adds any other new step at the end', () => {
+        const added = aStep({ id: 'added', kind: StepKind.CONCLUSION });
+
+        expect(placeStep([setup, play], added).map(step => step.id)).toEqual(['setup', 'play', 'added']);
+    });
+});
 
 describe('splitDuration', () => {
     it('splits minutes into hours and minutes', () => {

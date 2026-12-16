@@ -19,6 +19,12 @@
                 "addAction": "Add an action",
                 "removeAction": "Remove the action"
             },
+            "setup": {
+                "title": "Set-up",
+                "hint": "The \"Set up the game\" steps: what to set up before the children arrive. They stay among the steps, in their place.",
+                "empty": "No step sets up the game.",
+                "add": "Add a set-up step"
+            },
             "states": {
                 "all": "All",
                 "DRAFT": "Drafts",
