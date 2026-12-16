@@ -58,7 +58,7 @@ export function aMaterial(overrides: Partial<ActivityMaterialData> = {}): Activi
 
 /** A material of the catalogue, before any activity links it. */
 export function aCatalogueMaterial(overrides: Partial<MaterialData> = {}): MaterialData {
-    return { ...SYSTEM, id: nextId('mat'), name: 'Rope', category: null, management: null, ...overrides } as MaterialData;
+    return { ...SYSTEM, id: nextId('mat'), name: 'Rope', category: null, management: null, activity: '', ...overrides } as MaterialData;
 }
 
 export function aResource(overrides: Partial<ActivityResourceData> = {}): ActivityResourceData {
@@ -228,7 +228,7 @@ export function aMaterialPayload(
 }
 
 export function aCatalogueMaterialPayload(overrides: Partial<MaterialPayload> = {}): MaterialPayload {
-    return { ...SYSTEM, id: nextId('mat'), name: 'Rope', category: '', management: '', ...overrides } as MaterialPayload;
+    return { ...SYSTEM, id: nextId('mat'), name: 'Rope', category: '', management: '', activity: '', ...overrides } as MaterialPayload;
 }
 
 export function aResourcePayload(overrides: Partial<ActivityResourcePayload> = {}): ActivityResourcePayload {

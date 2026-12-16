@@ -21,9 +21,29 @@ export function createMaterialLink(
     return { id, activity, material: material.id, name: material.name, quantity } as ActivityMaterialData;
 }
 
-/** A name the catalogue does not have yet, created with the activity that first links it. */
-export function createCatalogueMaterial(id: string, name: string): MaterialData {
-    return { id, name: name.trim(), category: null, management: null } as MaterialData;
+/**
+ * A name the catalogue does not have yet, created with the activity that first links it, and
+ * offered to that activity only: a name typed for one activity is often of no use to the others.
+ */
+export function createCatalogueMaterial(id: string, name: string, activity: string): MaterialData {
+    return { id, name: name.trim(), category: null, management: null, activity } as MaterialData;
+}
+
+/**
+ * What an edit changes in the catalogue, for the save to write: the names it added, and the
+ * other activities' own materials it picked, which two activities now use and so become common.
+ */
+export interface CatalogueEdits {
+    created: MaterialData[];
+    shared: MaterialData[];
+}
+
+export const NO_CATALOGUE_EDITS: CatalogueEdits = { created: [], shared: [] };
+
+/** The catalogue edits once `material` is picked for the activity: shared, if it was another activity's own. */
+export function editsAfterPicking(edits: CatalogueEdits, material: MaterialData, activity: string): CatalogueEdits {
+    if (!isOtherActivitys(material, activity)) return edits;
+    return { ...edits, shared: [...edits.shared, material] };
 }
 
 // ── Picking one ─────────────────────────────────────────────────────────────────────────────
@@ -32,19 +52,31 @@ export function createCatalogueMaterial(id: string, name: string): MaterialData 
  * The catalogue materials to offer for the activity: the ones it does not list yet, narrowed by
  * what the user typed, by name.
  *
- * Matched case-insensitively, anywhere in the name.
+ * Matched case-insensitively, anywhere in the name. Another activity's own material is offered
+ * only once its whole name is typed: the catalogue refuses the name a second time, so it is the
+ * only way to use it.
+ *
+ * @param activity the activity being edited
  */
 export function materialSuggestions(
     catalogue: MaterialData[],
     selected: ActivityMaterialData[],
     search: string = "",
+    activity: string = "",
 ): MaterialData[] {
     const taken = new Set(selected.map(link => link.material));
     const term = nameKey(search);
+    const offered = (material: MaterialData) =>
+        !isOtherActivitys(material, activity) || nameKey(material.name) === term;
 
     return catalogue
-        .filter(material => !taken.has(material.id) && nameKey(material.name).includes(term))
+        .filter(material => !taken.has(material.id) && nameKey(material.name).includes(term) && offered(material))
         .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Whether the material is another activity's own, rather than common or this activity's. */
+export function isOtherActivitys(material: MaterialData, activity: string): boolean {
+    return !!material.activity && material.activity !== activity;
 }
 
 /**

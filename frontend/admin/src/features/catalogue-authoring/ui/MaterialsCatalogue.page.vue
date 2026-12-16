@@ -12,6 +12,7 @@ const {
     paginated,
     search,
     category,
+    activities,
     refresh,
     selectCategory,
     renameMaterial,
@@ -72,6 +73,16 @@ async function add() {
                 <NativeSelectOption value="">{{ $t('catalogue.materials.noManagement') }}</NativeSelectOption>
                 <NativeSelectOption v-for="value in MATERIAL_MANAGEMENTS" :key="value" :value="value">
                     {{ $t(`catalogue.materials.management.${value}`) }}
+                </NativeSelectOption>
+            </NativeSelect>
+            <!-- A material given to one activity is offered to that activity only. -->
+            <NativeSelect class="w-56"
+                          :aria-label="$t('catalogue.materials.fields.activity')"
+                          :model-value="item.activity"
+                          @change="changeChoice(item.id, 'activity', ($event.target as HTMLSelectElement).value)">
+                <NativeSelectOption value="">{{ $t('catalogue.materials.common') }}</NativeSelectOption>
+                <NativeSelectOption v-for="activity in activities" :key="activity.id" :value="activity.id">
+                    {{ activity.name }}
                 </NativeSelectOption>
             </NativeSelect>
         </template>

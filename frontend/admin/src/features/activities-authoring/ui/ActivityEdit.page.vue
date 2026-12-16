@@ -568,7 +568,7 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
                             </TabsList>
 
                             <TabsContent value="materials" class="flex flex-col gap-2 p-3">
-                                <MaterialsSelection v-model="activity.materials" @add="addMaterial" @create="createMaterial"
+                                <MaterialsSelection v-model="activity.materials" :activity-id="activity.id" @add="addMaterial" @create="createMaterial"
                                     @remove="removeMaterial" />
                                 <FieldError :error="errors.get('materials')" />
                             </TabsContent>

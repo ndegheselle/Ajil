@@ -1,7 +1,9 @@
 import {
     canCreateMaterial,
+    editsAfterPicking,
     materialNamed,
     materialSuggestions,
+    NO_CATALOGUE_EDITS,
     withoutMaterial,
 } from '@features/activities-authoring/models/material.edit';
 import { aCatalogueMaterial, aMaterial, aStep, aWorkshop, anActivity } from '@tests';
@@ -24,6 +26,35 @@ describe('materialSuggestions', () => {
 
     it('narrows by what was typed, whatever its case, anywhere in the name', () => {
         expect(materialSuggestions([rope, chalk, ball], [], 'AL')).toEqual([ball, chalk]);
+    });
+
+    it('offers common materials and the activity\'s own, not another activity\'s', () => {
+        const own = aCatalogueMaterial({ name: 'Lantern', activity: 'act-1' });
+        const others = aCatalogueMaterial({ name: 'Compass', activity: 'act-2' });
+
+        expect(materialSuggestions([rope, own, others], [], '', 'act-1')).toEqual([own, rope]);
+    });
+
+    it('offers another activity\'s material once its whole name is typed, whatever its case', () => {
+        const others = aCatalogueMaterial({ name: 'Compass', activity: 'act-2' });
+
+        expect(materialSuggestions([others], [], 'comp', 'act-1')).toEqual([]);
+        expect(materialSuggestions([others], [], ' COMPASS ', 'act-1')).toEqual([others]);
+    });
+});
+
+describe('editsAfterPicking', () => {
+    it('shares another activity\'s material picked here, so the save makes it common', () => {
+        const others = aCatalogueMaterial({ name: 'Compass', activity: 'act-2' });
+
+        expect(editsAfterPicking(NO_CATALOGUE_EDITS, others, 'act-1').shared).toEqual([others]);
+    });
+
+    it('changes nothing for a common material or the activity\'s own', () => {
+        const own = aCatalogueMaterial({ name: 'Lantern', activity: 'act-1' });
+
+        expect(editsAfterPicking(NO_CATALOGUE_EDITS, rope, 'act-1')).toBe(NO_CATALOGUE_EDITS);
+        expect(editsAfterPicking(NO_CATALOGUE_EDITS, own, 'act-1')).toBe(NO_CATALOGUE_EDITS);
     });
 });
 

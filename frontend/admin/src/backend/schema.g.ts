@@ -305,6 +305,7 @@ export const CatalogMaterialsManagementOptions = {
 } as const
 export type CatalogMaterialsManagementOptions = typeof CatalogMaterialsManagementOptions[keyof typeof CatalogMaterialsManagementOptions]
 export type CatalogMaterialsRecord = {
+	activity?: RecordIdString
 	category?: CatalogMaterialsCategoryOptions
 	created: IsoAutoDateString
 	id: string

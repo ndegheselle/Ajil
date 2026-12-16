@@ -9,6 +9,7 @@ import {
 } from "@chapelure/core";
 import { ActivityState, emptyDevelopment, type ActivityData, type ActivityDocumentData } from "@features/activities/models/activity";
 import type { ActivityMaterialData, MaterialData } from "@features/activities/models/material";
+import { NO_CATALOGUE_EDITS, type CatalogueEdits } from "@features/activities-authoring/models/material.edit";
 import type { ActivityResourceData, ActivityStepData } from "@features/activities/models/step";
 import type { ActivityWorkshopData } from "@features/activities/models/workshop";
 
@@ -176,14 +177,15 @@ export type ActivityWrite =
  *
  * @param original the activity as it was read, or null for one never saved
  * @param edited the activity as the form holds it, each new record under the id to create it with
- * @param newMaterials names added to the catalogue while editing: the ones a link still uses are
- *                     created, the rest were picked and then taken off again
+ * @param catalogue the catalogue's changes while editing: the names added, and the other activities'
+ *                  materials picked, made common. Only the ones a link still uses are written: the
+ *                  rest were picked and then taken off again
  * @param visual a cover to store with the activity
  */
 export function activityWrites(
     original: ActivityData | null,
     edited: ActivityData,
-    newMaterials: MaterialData[] = [],
+    catalogue: CatalogueEdits = NO_CATALOGUE_EDITS,
     visual?: File,
 ): ActivityWrite[] {
     const bare = { ...edited, steps: [], materials: [], workshops: [], documents: [] };
@@ -194,7 +196,9 @@ export function activityWrites(
     const pickedFiles = edited.steps.flatMap(step => step.resources.filter(resource => resource.file));
 
     return [
-        ...newMaterials.filter(material => linked.has(material.id)).map(creating('catalogue')),
+        ...catalogue.created.filter(material => linked.has(material.id)).map(creating('catalogue')),
+        ...catalogue.shared.filter(material => linked.has(material.id))
+            .map(material => updating('catalogue')({ id: material.id, activity: '' })),
         ...(original ? [] : [{ record: 'activity', kind: 'create', data: bare } satisfies ActivityWrite]),
         ...added(before.materials, edited.materials).map(creating('material')),
         ...changed(before.materials, edited.materials).map(updating('material')),

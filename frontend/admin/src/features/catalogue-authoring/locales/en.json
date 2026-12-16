@@ -12,7 +12,8 @@
             "name": "Material name",
             "fields": {
                 "category": "Category",
-                "management": "Management"
+                "management": "Management",
+                "activity": "Activity"
             },
             "new": "New material",
             "renameRefused": "That name is empty or already taken: the previous one is back.",
@@ -36,7 +37,8 @@
                 "REUSABLE": "Reusable",
                 "RECOVERABLE": "To recover (recycling)",
                 "BORROWED": "To borrow"
-            }
+            },
+            "common": "Every activity"
         },
         "tags": {
             "title": "Tags",

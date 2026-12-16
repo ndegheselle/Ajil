@@ -46,6 +46,7 @@ got that shape. When the two disagree, architecture.md is wrong.
 | [0035](0035-a-step-names-the-stations-it-runs.md) | A step names the stations it runs | Accepted |
 | [0036](0036-an-activity-has-documents-of-its-own.md) | An activity has documents of its own, apart from its steps' resources | Accepted |
 | [0037](0037-materials-have-a-management-mode.md) | A catalogue material has one management mode, from a fixed list | Accepted |
+| [0038](0038-a-material-may-belong-to-one-activity.md) | A catalogue material may belong to one activity | Accepted |
 
 ## Writing a new one
 

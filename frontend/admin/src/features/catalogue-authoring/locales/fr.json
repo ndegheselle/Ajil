@@ -12,7 +12,8 @@
             "name": "Nom du matériel",
             "fields": {
                 "category": "Catégorie",
-                "management": "Gestion"
+                "management": "Gestion",
+                "activity": "Activité"
             },
             "new": "Nouveau matériel",
             "renameRefused": "Ce nom est vide ou déjà utilisé : l'ancien est rétabli.",
@@ -36,7 +37,8 @@
                 "REUSABLE": "Réutilisable",
                 "RECOVERABLE": "À récupérer (recyclage)",
                 "BORROWED": "À emprunter"
-            }
+            },
+            "common": "Toutes les activités"
         },
         "tags": {
             "title": "Tags",

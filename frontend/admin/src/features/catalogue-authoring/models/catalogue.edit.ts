@@ -124,3 +124,9 @@ export function newSafetyInstruction(): SafetyInstructionData {
 export function newTip(): ActivityTipData {
     return { name: '', description: '' } as ActivityTipData;
 }
+
+/** An activity a material can be given to, by its name. */
+export interface ActivityChoice {
+    id: string;
+    name: string;
+}

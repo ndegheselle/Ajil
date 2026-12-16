@@ -8,6 +8,7 @@ import {
     stateTransition,
     type ActivityWrite,
 } from '@features/activities-authoring/models/activity.edit';
+import { NO_CATALOGUE_EDITS } from '@features/activities-authoring/models/material.edit';
 import { aCatalogueMaterial, aDocument, aMaterial, anActivity, aPickedFile, aResource, aStep, aWorkshop } from '@tests';
 import { describe, expect, it } from 'vitest';
 
@@ -148,7 +149,7 @@ describe('activityWrites', () => {
         it('carries a cover on its update', () => {
             const cover = aPickedFile();
 
-            const writes = activityWrites(null, anActivity(), [], cover);
+            const writes = activityWrites(null, anActivity(), NO_CATALOGUE_EDITS, cover);
 
             expect(writes.at(-1)).toMatchObject({ record: 'activity', kind: 'update', visual: cover });
         });
@@ -239,13 +240,32 @@ describe('activityWrites', () => {
         });
     });
 
+    describe('another activity\'s material picked', () => {
+        it('is made common, as two activities now use it', () => {
+            const compass = aCatalogueMaterial({ id: 'mat-1', name: 'Compass', activity: 'act-2' });
+            const link = aMaterial({ id: 'amt-1', material: 'mat-1' });
+            const original = anActivity({ id: 'act-1' });
+
+            const writes = activityWrites(original, { ...original, materials: [link] }, { created: [], shared: [compass] });
+
+            expect(writes[0]).toEqual({ record: 'catalogue', kind: 'update', id: 'mat-1', data: { id: 'mat-1', activity: '' } });
+        });
+
+        it('is left as it is once nothing links it any more', () => {
+            const compass = aCatalogueMaterial({ id: 'mat-1', name: 'Compass', activity: 'act-2' });
+            const original = anActivity({ id: 'act-1' });
+
+            expect(summary(activityWrites(original, original, { created: [], shared: [compass] }))).toEqual(['update activity']);
+        });
+    });
+
     describe('a name added to the catalogue', () => {
         it('is created before the link pointing at it', () => {
             const rope = aCatalogueMaterial({ id: 'mat-1', name: 'Rope' });
             const link = aMaterial({ id: 'amt-1', material: 'mat-1' });
             const original = anActivity();
 
-            const writes = activityWrites(original, { ...original, materials: [link] }, [rope]);
+            const writes = activityWrites(original, { ...original, materials: [link] }, { created: [rope], shared: [] });
 
             expect(summary(writes)).toEqual(['create catalogue', 'create material', 'update activity']);
         });
@@ -255,7 +275,7 @@ describe('activityWrites', () => {
             const rope = aCatalogueMaterial({ id: 'mat-1', name: 'Rope' });
             const original = anActivity();
 
-            expect(summary(activityWrites(original, original, [rope]))).toEqual(['update activity']);
+            expect(summary(activityWrites(original, original, { created: [rope], shared: [] }))).toEqual(['update activity']);
         });
     });
 });

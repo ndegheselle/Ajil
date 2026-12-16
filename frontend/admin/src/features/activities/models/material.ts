@@ -21,7 +21,7 @@ export const MATERIAL_MANAGEMENTS = Object.values(MaterialManagement);
 /**
  * A material of the catalogue every activity picks from. A name, a category and a management
  * mode, and nothing an activity decides: how much of it one needs is on the activity's own link
- * to it.
+ * to it. `activity` is the one activity it is offered to, or empty when it is common to all.
  */
 export type MaterialData = Entity<CatalogMaterialsResponse, {
     /** `null` when it has none. */

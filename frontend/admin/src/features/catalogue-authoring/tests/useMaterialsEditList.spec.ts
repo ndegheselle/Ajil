@@ -1,5 +1,6 @@
 import { MaterialCategory, MaterialManagement, type MaterialData } from '@features/activities/models/material';
 import { useMaterialsEditList } from '@features/catalogue-authoring/composables/useMaterialsEditList';
+import type { ActivityChoice } from '@features/catalogue-authoring/models/catalogue.edit';
 import { aCatalogueMaterial, fakeCrud, withSetup } from '@tests';
 import { flushPromises } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,8 +10,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 // catalogue does not hold.
 
 const materials = fakeCrud<MaterialData>();
+const activities = fakeCrud<ActivityChoice>();
 vi.mock('@features/catalogue-authoring/api/materials.api', () => ({
     get materialsApi() { return materials; },
+    get activityChoicesApi() { return activities; },
 }));
 
 async function setup() {
@@ -113,6 +116,17 @@ describe('changeChoice', () => {
         await subject.changeChoice(rope!.id, 'management', MaterialManagement.REUSABLE);
 
         expect(rope).toMatchObject({ category: MaterialCategory.SPORT, management: null });
+    });
+
+    it('gives a material to an activity, and makes it common again', async () => {
+        const subject = await setup();
+        const [rope] = subject.paginated.value.items;
+
+        await subject.changeChoice(rope!.id, 'activity', 'act-1');
+        expect(materials.items[0]!.activity).toBe('act-1');
+
+        await subject.changeChoice(rope!.id, 'activity', '');
+        expect(materials.items[0]!.activity).toBe('');
     });
 
     it('keeps the category when the name is renamed', async () => {

@@ -35,8 +35,11 @@ import {
     canCreateMaterial,
     createCatalogueMaterial,
     createMaterialLink,
+    editsAfterPicking,
     materialSuggestions,
+    NO_CATALOGUE_EDITS,
     withoutMaterial,
+    type CatalogueEdits,
 } from '@features/activities-authoring/models/material.edit';
 import type { ActivityCommentData } from '@features/activities-authoring/models/comment';
 import { createEmptyStep, placeStep, setupStepsOf } from '@features/activities-authoring/models/step.edit';
@@ -68,8 +71,8 @@ export function useActivityEdit() {
     const original = shallowRef<ActivityData | null>(null);
     const isNew = computed(() => original.value === null);
 
-    /** Names added to the catalogue here. The save creates the ones a link still uses. */
-    const newMaterials = shallowRef<MaterialData[]>([]);
+    /** What this edit changes in the catalogue. The save writes what a link still uses. */
+    const catalogueEdits = shallowRef<CatalogueEdits>(NO_CATALOGUE_EDITS);
 
     /** A cover picked for the activity. The save uploads it in place of the stored one. */
     const { files: coverFiles, update: pickCover } = useOneFile();
@@ -82,7 +85,7 @@ export function useActivityEdit() {
     watch(
         () => route.params.id,
         async (id) => {
-            newMaterials.value = [];
+            catalogueEdits.value = NO_CATALOGUE_EDITS;
             coverFiles.value = [];
             comments.value = [];
 
@@ -124,16 +127,17 @@ export function useActivityEdit() {
         activity.value.steps = activity.value.steps.filter(current => current.id !== step.id);
     }
 
-    /** List a catalogue material, with no quantity yet. */
+    /** List a catalogue material, with no quantity yet. Another activity's own becomes common on save. */
     function addMaterial(material: MaterialData) {
         const link = createMaterialLink(saveApi.newId(), activity.value.id, material);
         activity.value.materials = [...activity.value.materials, link];
+        catalogueEdits.value = editsAfterPicking(catalogueEdits.value, material, activity.value.id);
     }
 
-    /** Add a name the catalogue does not have, and list it. The save creates both. */
+    /** Add a name the catalogue does not have, as this activity's own, and list it. The save creates both. */
     function createMaterial(name: string) {
-        const material = createCatalogueMaterial(saveApi.newId(), name);
-        newMaterials.value = [...newMaterials.value, material];
+        const material = createCatalogueMaterial(saveApi.newId(), name, activity.value.id);
+        catalogueEdits.value = { ...catalogueEdits.value, created: [...catalogueEdits.value.created, material] };
         addMaterial(material);
     }
 
@@ -244,7 +248,7 @@ export function useActivityEdit() {
 
     const { isLoading, errors, submit } = useSubmit(async () => {
         const [cover] = coverFiles.value;
-        const writes = activityWrites(original.value, toRaw(activity.value), newMaterials.value, cover);
+        const writes = activityWrites(original.value, toRaw(activity.value), catalogueEdits.value, cover);
         await saveApi.send(writes);
 
         alert.success(t(isNew.value ? 'data.created' : 'data.updated'));
@@ -314,12 +318,13 @@ export function useReferenceOptions() {
  * The catalogue materials to offer while typing one, and whether what is typed is a new name.
  *
  * @param selected the activity's materials
+ * @param activity the activity's id: another activity's own materials are not offered to it
  */
-export function useMaterialCatalogue(selected: Ref<ActivityMaterialData[]>) {
+export function useMaterialCatalogue(selected: Ref<ActivityMaterialData[]>, activity: () => string) {
     const known = ref<MaterialData[]>([]);
     const search = ref('');
 
-    const suggestions = computed(() => materialSuggestions(known.value, selected.value, search.value));
+    const suggestions = computed(() => materialSuggestions(known.value, selected.value, search.value, activity()));
     const isNewName = computed(() => canCreateMaterial(search.value, known.value, selected.value));
 
     onMounted(async () => {
