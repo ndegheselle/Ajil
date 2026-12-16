@@ -44,11 +44,12 @@ useNavbar(t('user.settings.title'));
 </script>
 
 <template>
-    <Container class="p-2">
-        <div class="max-w-80">
-            <h1 class="font-title text-2xl md:text-3xl lg:text-4xl font-bold mb-2">{{ t('user.settings.title') }}</h1>
+    <!-- Laid out as the other pages: the navbar carries the title, and the content starts where
+         theirs does, a gap below it. -->
+    <Container class="py-2">
+        <div class="flex max-w-sm flex-col gap-4">
             <nav class="flex flex-col gap-1 rounded-xl border bg-card p-3 text-card-foreground shadow-sm">
-                <h2 class="px-3 py-1.5 text-xs font-medium text-muted-foreground">{{ t('user.settings.preferences') }}</h2>
+                <h2 class="px-3 pb-1 text-xs font-medium text-muted-foreground">{{ t('user.settings.preferences') }}</h2>
                 <Button variant="ghost" class="w-full justify-start" @click="() => themeSheet.show()">
                     <PaletteIcon />
                     <span class="flex-1 text-start">{{ t('user.settings.theme') }}</span>
@@ -63,8 +64,8 @@ useNavbar(t('user.settings.title'));
                     <ChevronRightIcon class="text-muted-foreground" />
                 </Button>
             </nav>
-            <nav class="flex flex-col gap-1 rounded-xl border bg-card p-3 text-card-foreground shadow-sm mt-2">
-                <h2 class="px-3 py-1.5 text-xs font-medium text-muted-foreground">{{ t('user.settings.account') }}</h2>
+            <nav class="flex flex-col gap-1 rounded-xl border bg-card p-3 text-card-foreground shadow-sm">
+                <h2 class="px-3 pb-1 text-xs font-medium text-muted-foreground">{{ t('user.settings.account') }}</h2>
                 <Button variant="ghost" class="w-full justify-start" disabled>
                     <UsersIcon />
                     <span class="flex-1 text-start">{{ t('user.settings.children') }}</span>
@@ -77,7 +78,6 @@ useNavbar(t('user.settings.title'));
                 </Button>
             </nav>
         </div>
-
 
         <ResponsiveModal :controller="themeSheet">
             <template #title>{{ t('user.settings.theme') }}</template>
