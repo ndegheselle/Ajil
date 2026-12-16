@@ -461,8 +461,8 @@ class Translations$activities$fields$fr {
 	/// fr: 'Nombre d'animateurs requis'
 	String get hosts => 'Nombre d\'animateurs requis';
 
-	/// fr: 'Surveillance transversale des ateliers'
-	String get crossSupervision => 'Surveillance transversale des ateliers';
+	/// fr: 'Surveillance transversale des stations'
+	String get crossSupervision => 'Surveillance transversale des stations';
 
 	/// fr: 'Lieu'
 	String get place => 'Lieu';
@@ -545,17 +545,17 @@ class Translations$activities$sheet$fr {
 	/// fr: 'Matériel et ressources'
 	String get supplies => 'Matériel et ressources';
 
-	/// fr: 'Ateliers'
-	String get workshops => 'Ateliers';
+	/// fr: 'Stations'
+	String get workshops => 'Stations';
 
 	/// fr: '{count} adulte(s)'
 	String adults({required Object count}) => '${count} adulte(s)';
 
-	/// fr: 'Atelier {current} / {total}'
-	String workshopIndex({required Object current, required Object total}) => 'Atelier ${current} / ${total}';
+	/// fr: 'Station {current} / {total}'
+	String workshopIndex({required Object current, required Object total}) => 'Station ${current} / ${total}';
 
-	/// fr: 'Matériel de l'atelier'
-	String get workshopMaterials => 'Matériel de l\'atelier';
+	/// fr: 'Matériel de la station'
+	String get workshopMaterials => 'Matériel de la station';
 
 	/// fr: 'Quantité'
 	String get quantity => 'Quantité';
@@ -695,8 +695,8 @@ class Translations$activities$preparation$fr {
 		'advice': 'Conseils',
 	};
 
-	/// fr: 'Atelier · {name}'
-	String workshop({required Object name}) => 'Atelier · ${name}';
+	/// fr: 'Station · {name}'
+	String workshop({required Object name}) => 'Station · ${name}';
 
 	/// fr: 'Ressources'
 	String get resources => 'Ressources';
@@ -1009,8 +1009,8 @@ class Translations$planning$preparation$fr {
 	/// fr: 'Matériel'
 	String get material => 'Matériel';
 
-	/// fr: 'Atelier · {name}'
-	String workshop({required Object name}) => 'Atelier · ${name}';
+	/// fr: 'Station · {name}'
+	String workshop({required Object name}) => 'Station · ${name}';
 
 	/// fr: 'Mise en place'
 	String get setup => 'Mise en place';
@@ -1654,7 +1654,7 @@ extension on Translations {
 			'activities.fields.childrenPace' => 'Rythme des enfants',
 			'activities.fields.hostEffort' => 'Mobilisation de l\'animateur',
 			'activities.fields.hosts' => 'Nombre d\'animateurs requis',
-			'activities.fields.crossSupervision' => 'Surveillance transversale des ateliers',
+			'activities.fields.crossSupervision' => 'Surveillance transversale des stations',
 			'activities.fields.place' => 'Lieu',
 			'activities.fields.indoor' => 'Intérieur',
 			'activities.fields.outdoor' => 'Extérieur',
@@ -1703,10 +1703,10 @@ extension on Translations {
 			'activities.sheet.less' => 'Voir moins',
 			'activities.sheet.steps' => 'Déroulé',
 			'activities.sheet.supplies' => 'Matériel et ressources',
-			'activities.sheet.workshops' => 'Ateliers',
+			'activities.sheet.workshops' => 'Stations',
 			'activities.sheet.adults' => ({required Object count}) => '${count} adulte(s)',
-			'activities.sheet.workshopIndex' => ({required Object current, required Object total}) => 'Atelier ${current} / ${total}',
-			'activities.sheet.workshopMaterials' => 'Matériel de l\'atelier',
+			'activities.sheet.workshopIndex' => ({required Object current, required Object total}) => 'Station ${current} / ${total}',
+			'activities.sheet.workshopMaterials' => 'Matériel de la station',
 			'activities.sheet.quantity' => 'Quantité',
 			'activities.sheet.openResource' => 'Ouvrir la ressource',
 			'activities.actions.share' => 'Partager',
@@ -1739,7 +1739,7 @@ extension on Translations {
 			'activities.preparation.tabs.materials' => 'Matériel',
 			'activities.preparation.tabs.setup' => 'Installation',
 			'activities.preparation.tabs.advice' => 'Conseils',
-			'activities.preparation.workshop' => ({required Object name}) => 'Atelier · ${name}',
+			'activities.preparation.workshop' => ({required Object name}) => 'Station · ${name}',
 			'activities.preparation.resources' => 'Ressources',
 			'activities.preparation.setupTotal' => ({required Object minutes}) => 'Installation · ${minutes} min',
 			'activities.preparation.safety' => 'Sécurité',
@@ -1821,7 +1821,7 @@ extension on Translations {
 			'planning.preparation.ready' => 'Prête',
 			'planning.preparation.empty' => 'Rien à préparer pour cette activité.',
 			'planning.preparation.material' => 'Matériel',
-			'planning.preparation.workshop' => ({required Object name}) => 'Atelier · ${name}',
+			'planning.preparation.workshop' => ({required Object name}) => 'Station · ${name}',
 			'planning.preparation.setup' => 'Mise en place',
 			'planning.preparation.toggleFailed' => 'L\'élément n\'a pas pu être enregistré.',
 			'planning.status.draft' => 'Brouillon',

@@ -61,7 +61,7 @@
         "ready": "Prête",
         "empty": "Rien à préparer pour cette activité.",
         "material": "Matériel",
-        "workshop": "Atelier · {name}",
+        "workshop": "Station · {name}",
         "setup": "Mise en place",
         "toggleFailed": "L'élément n'a pas pu être enregistré."
     },

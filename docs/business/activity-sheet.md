@@ -59,7 +59,7 @@ The content follows the activity sheet template that Ajil writes in the back off
 | Pedagogy | Goals, what it is ideal for, the development axes it works on. |
 | Steps | In order. Each has a kind (preparing the game, a free step, or the conclusion), a title, an estimated duration, a description, the actions the leader carries out in it, in order, the material and resources it uses, its tips, and advice written for this activity alone. A step can also say when it ends — the usual reasons (*le temps est écoulé*, *l'attention baisse*…), then any other in words — and have a picture, with the brief it is drawn from. |
 | Material | Picked from a shared list, each with a quantity in words: *un par équipe* is a quantity too. |
-| Workshops | Stations run at the same time: a name, a theme, challenges, the material each uses, the adults each needs. |
+| Stations | Posts run at the same time: a name, a theme, challenges, the material each uses, the adults each needs. |
 | Resources | Files, pictures and documents, attached to the steps. |
 
 What the sheet derives from them:
@@ -89,7 +89,7 @@ preparation become the event's [tasks](preparation.md).
 
 ## Differs from the design
 
-- **The steps, the material, the resources and the workshops are listed on the sheet itself**,
+- **The steps, the material, the resources and the stations are listed on the sheet itself**,
   rather than behind *Déroulé* and *Préparation et matériel*.
 - **Rich text shows as plain paragraphs and bullets**, without bold or links.
 - **The sheet shows no cover picture**: only the catalogue's cards show it.
@@ -100,7 +100,7 @@ preparation become the event's [tasks](preparation.md).
 - **In *Préparation*:**
   - a material shows its name, and its quantity as the line under it: an activity's material has
     no note of its own;
-  - a workshop's material is listed apart, under the workshop's name, and the files the steps use
+  - a station's material is listed apart, under the station's name, and the files the steps use
     under *Ressources*;
   - *Installation* is the steps that prepare the game, each with its duration;
   - *Conseils* is the safety instructions and the tips of every step. The other variant's advice

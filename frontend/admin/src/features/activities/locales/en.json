@@ -52,10 +52,10 @@
             "quantity": "Quantity"
         },
         "workshops": {
-            "title": "Workshops",
+            "title": "Stations",
             "adults": "{count} adult(s)",
             "fields": {
-                "name": "Workshop",
+                "name": "Station",
                 "theme": "Theme",
                 "challenges": "Challenge(s)",
                 "materials": "Materials",
@@ -79,7 +79,7 @@
             "ageVariants": "Durations by age / variants",
             "hostEffort": "Leader effort",
             "hosts": "Leaders needed",
-            "crossSupervision": "Someone watches over every workshop",
+            "crossSupervision": "Someone watches over every station",
             "supervisionNotes": "Supervision constraints",
             "indoor": "Indoors",
             "outdoor": "Outdoors",

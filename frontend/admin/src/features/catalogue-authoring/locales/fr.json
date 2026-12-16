@@ -15,7 +15,7 @@
             },
             "new": "Nouveau matériel",
             "renameRefused": "Ce nom est vide ou déjà utilisé : l'ancien est rétabli.",
-            "removeWarning": "Supprimer {name} du catalogue le retire de toutes les activités qui l'utilisent, de leurs étapes et de leurs ateliers.",
+            "removeWarning": "Supprimer {name} du catalogue le retire de toutes les activités qui l'utilisent, de leurs étapes et de leurs stations.",
             "allCategories": "Toutes les catégories",
             "uncategorised": "Sans catégorie",
             "category": {

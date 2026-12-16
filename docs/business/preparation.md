@@ -15,7 +15,7 @@ preparation of each planned activity is built, on its block; the rest is not.
 
 What an activity needs before it is run is ticked off on its block of the planning:
 [its checklist](planning.md#preparing-an-activity), read from the activity — its own material,
-each workshop's, and its steps preparing the game. It does not need an event, and is not assigned
+each station's, and its steps preparing the game. It does not need an event, and is not assigned
 to anyone ([ADR 0027](../adr/0027-a-planned-activity-is-prepared-on-its-block.md)).
 
 - **Everything ticked makes the activity ready**, and the planning shows it.

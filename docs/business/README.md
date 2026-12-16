@@ -46,6 +46,7 @@ the app. Today only two roles exist: a user, and an Ajil admin who writes the ca
 | Word | Meaning |
 |---|---|
 | Activité, fiche | A game, a workshop or an outing, described in one sheet. |
+| Station | One of the posts an activity runs at the same time, each with its challenge, material and adults. Called *atelier* until December 2026, renamed so it is not taken for the *Atelier* format. |
 | Structure | The organisation a user belongs to (a scout group, a centre). It owns groups, templates, resources and an inventory. |
 | Groupe, unité | The children a block or an event is for (*Scouts-Guides · 11–14 ans*). |
 | Événement | A dated programme for one or more groups: two hours, a day, a camp. |

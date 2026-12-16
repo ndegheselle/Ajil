@@ -401,7 +401,7 @@ class _Translations$activities$fields$en extends Translations$activities$fields$
 	@override String get childrenPace => 'Children\'s pace';
 	@override String get hostEffort => 'Leader involvement';
 	@override String get hosts => 'Leaders required';
-	@override String get crossSupervision => 'Supervision across workshops';
+	@override String get crossSupervision => 'Supervision across stations';
 	@override String get place => 'Place';
 	@override String get indoor => 'Indoor';
 	@override String get outdoor => 'Outdoor';
@@ -435,10 +435,10 @@ class _Translations$activities$sheet$en extends Translations$activities$sheet$fr
 	@override String get less => 'Show less';
 	@override String get steps => 'Steps';
 	@override String get supplies => 'Materials and resources';
-	@override String get workshops => 'Workshops';
+	@override String get workshops => 'Stations';
 	@override String adults({required Object count}) => '${count} adult(s)';
-	@override String workshopIndex({required Object current, required Object total}) => 'Workshop ${current} / ${total}';
-	@override String get workshopMaterials => 'Workshop materials';
+	@override String workshopIndex({required Object current, required Object total}) => 'Station ${current} / ${total}';
+	@override String get workshopMaterials => 'Station materials';
 	@override String get quantity => 'Quantity';
 	@override String get openResource => 'Open the resource';
 }
@@ -518,7 +518,7 @@ class _Translations$activities$preparation$en extends Translations$activities$pr
 		'setup': 'Set-up',
 		'advice': 'Advice',
 	};
-	@override String workshop({required Object name}) => 'Workshop · ${name}';
+	@override String workshop({required Object name}) => 'Station · ${name}';
 	@override String get resources => 'Resources';
 	@override String setupTotal({required Object minutes}) => 'Set-up · ${minutes} min';
 	@override String get safety => 'Safety';
@@ -703,7 +703,7 @@ class _Translations$planning$preparation$en extends Translations$planning$prepar
 	@override String get ready => 'Ready';
 	@override String get empty => 'Nothing to prepare for this activity.';
 	@override String get material => 'Material';
-	@override String workshop({required Object name}) => 'Workshop · ${name}';
+	@override String workshop({required Object name}) => 'Station · ${name}';
 	@override String get setup => 'Set-up';
 	@override String get toggleFailed => 'The item could not be saved.';
 }
@@ -1120,7 +1120,7 @@ extension on TranslationsEn {
 			'activities.fields.childrenPace' => 'Children\'s pace',
 			'activities.fields.hostEffort' => 'Leader involvement',
 			'activities.fields.hosts' => 'Leaders required',
-			'activities.fields.crossSupervision' => 'Supervision across workshops',
+			'activities.fields.crossSupervision' => 'Supervision across stations',
 			'activities.fields.place' => 'Place',
 			'activities.fields.indoor' => 'Indoor',
 			'activities.fields.outdoor' => 'Outdoor',
@@ -1169,10 +1169,10 @@ extension on TranslationsEn {
 			'activities.sheet.less' => 'Show less',
 			'activities.sheet.steps' => 'Steps',
 			'activities.sheet.supplies' => 'Materials and resources',
-			'activities.sheet.workshops' => 'Workshops',
+			'activities.sheet.workshops' => 'Stations',
 			'activities.sheet.adults' => ({required Object count}) => '${count} adult(s)',
-			'activities.sheet.workshopIndex' => ({required Object current, required Object total}) => 'Workshop ${current} / ${total}',
-			'activities.sheet.workshopMaterials' => 'Workshop materials',
+			'activities.sheet.workshopIndex' => ({required Object current, required Object total}) => 'Station ${current} / ${total}',
+			'activities.sheet.workshopMaterials' => 'Station materials',
 			'activities.sheet.quantity' => 'Quantity',
 			'activities.sheet.openResource' => 'Open the resource',
 			'activities.actions.share' => 'Share',
@@ -1205,7 +1205,7 @@ extension on TranslationsEn {
 			'activities.preparation.tabs.materials' => 'Materials',
 			'activities.preparation.tabs.setup' => 'Set-up',
 			'activities.preparation.tabs.advice' => 'Advice',
-			'activities.preparation.workshop' => ({required Object name}) => 'Workshop · ${name}',
+			'activities.preparation.workshop' => ({required Object name}) => 'Station · ${name}',
 			'activities.preparation.resources' => 'Resources',
 			'activities.preparation.setupTotal' => ({required Object minutes}) => 'Set-up · ${minutes} min',
 			'activities.preparation.safety' => 'Safety',
@@ -1287,7 +1287,7 @@ extension on TranslationsEn {
 			'planning.preparation.ready' => 'Ready',
 			'planning.preparation.empty' => 'Nothing to prepare for this activity.',
 			'planning.preparation.material' => 'Material',
-			'planning.preparation.workshop' => ({required Object name}) => 'Workshop · ${name}',
+			'planning.preparation.workshop' => ({required Object name}) => 'Station · ${name}',
 			'planning.preparation.setup' => 'Set-up',
 			'planning.preparation.toggleFailed' => 'The item could not be saved.',
 			'planning.status.draft' => 'Draft',

@@ -52,10 +52,10 @@
             "quantity": "Quantité"
         },
         "workshops": {
-            "title": "Ateliers",
+            "title": "Stations",
             "adults": "{count} adulte(s)",
             "fields": {
-                "name": "Atelier",
+                "name": "Station",
                 "theme": "Thématique",
                 "challenges": "Défi(s) proposé(s)",
                 "materials": "Matériel",
@@ -79,7 +79,7 @@
             "ageVariants": "Durées selon âge / variantes",
             "hostEffort": "Mobilisation de l'animateur",
             "hosts": "Nombre d'animateurs requis",
-            "crossSupervision": "Surveillance transversale des ateliers",
+            "crossSupervision": "Surveillance transversale des stations",
             "supervisionNotes": "Contraintes d'encadrement",
             "indoor": "Intérieur",
             "outdoor": "Extérieur",

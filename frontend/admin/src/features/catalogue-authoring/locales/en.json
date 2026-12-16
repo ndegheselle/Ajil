@@ -15,7 +15,7 @@
             },
             "new": "New material",
             "renameRefused": "That name is empty or already taken: the previous one is back.",
-            "removeWarning": "Deleting {name} from the catalogue takes it off every activity using it, and off their steps and workshops.",
+            "removeWarning": "Deleting {name} from the catalogue takes it off every activity using it, and off their steps and stations.",
             "allCategories": "All categories",
             "uncategorised": "No category",
             "category": {
