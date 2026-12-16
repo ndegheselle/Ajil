@@ -42,6 +42,7 @@ got that shape. When the two disagree, architecture.md is wrong.
 | [0031](0031-kamal-deploys-each-service-behind-kamal-proxy.md) | Kamal deploys each service, behind kamal-proxy | Accepted |
 | [0032](0032-images-are-built-by-ci-and-pulled-from-ghcr.md) | The images are built by CI and pulled from GHCR | Accepted |
 | [0033](0033-production-deploys-from-version-tags.md) | Production deploys from version tags, staging from its branch | Accepted |
+| [0034](0034-materials-have-a-fixed-category.md) | A catalogue material has one category, from a fixed list | Accepted |
 
 ## Writing a new one
 

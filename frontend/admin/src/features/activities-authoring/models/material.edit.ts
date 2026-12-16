@@ -23,7 +23,7 @@ export function createMaterialLink(
 
 /** A name the catalogue does not have yet, created with the activity that first links it. */
 export function createCatalogueMaterial(id: string, name: string): MaterialData {
-    return { id, name: name.trim() } as MaterialData;
+    return { id, name: name.trim(), category: null } as MaterialData;
 }
 
 // ── Picking one ─────────────────────────────────────────────────────────────────────────────

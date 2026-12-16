@@ -273,7 +273,20 @@ export type ActivitiesWorkshopsRecord = {
 	updated: IsoAutoDateString
 }
 
+export const CatalogMaterialsCategoryOptions = {
+	"SPORT": "SPORT",
+	"GAMES": "GAMES",
+	"STATIONERY": "STATIONERY",
+	"CRAFT": "CRAFT",
+	"KITCHEN": "KITCHEN",
+	"COSTUME": "COSTUME",
+	"NATURE": "NATURE",
+	"MEDIA": "MEDIA",
+	"OTHER": "OTHER",
+} as const
+export type CatalogMaterialsCategoryOptions = typeof CatalogMaterialsCategoryOptions[keyof typeof CatalogMaterialsCategoryOptions]
 export type CatalogMaterialsRecord = {
+	category?: CatalogMaterialsCategoryOptions
 	created: IsoAutoDateString
 	id: string
 	name: string

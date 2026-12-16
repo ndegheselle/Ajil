@@ -10,11 +10,25 @@
         "materials": {
             "title": "Materials",
             "name": "Material name",
-            "add": "Add to the catalogue",
-            "created": "Material added.",
-            "createRefused": "This name is already in the catalogue.",
+            "fields": {
+                "category": "Category"
+            },
+            "new": "New material",
             "renameRefused": "That name is empty or already taken: the previous one is back.",
-            "removeWarning": "Deleting {name} from the catalogue takes it off every activity using it, and off their steps and workshops."
+            "removeWarning": "Deleting {name} from the catalogue takes it off every activity using it, and off their steps and workshops.",
+            "allCategories": "All categories",
+            "uncategorised": "No category",
+            "category": {
+                "SPORT": "Sport",
+                "GAMES": "Games",
+                "STATIONERY": "Stationery",
+                "CRAFT": "Arts and crafts",
+                "KITCHEN": "Kitchen",
+                "COSTUME": "Costumes and props",
+                "NATURE": "Nature and outdoors",
+                "MEDIA": "Sound and image",
+                "OTHER": "Other"
+            }
         },
         "tags": {
             "title": "Tags",

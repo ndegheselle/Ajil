@@ -1,41 +1,40 @@
-import { createSearchFilter } from '@chapelure/core';
 import { useAlert } from '@chapelure/ui/alerts/useAlert';
-import type { MaterialData } from '@features/activities/models/material';
+import type { MaterialCategory, MaterialData } from '@features/activities/models/material';
 import { materialsApi as materials } from '@features/catalogue-authoring/api/materials.api';
 import { useCatalogueEditList } from '@features/catalogue-authoring/composables/useCatalogueEditList';
-import { renamedTo } from '@features/catalogue-authoring/models/catalogue.edit';
+import { materialsFilter, renamedTo, type MaterialCategoryFilter } from '@features/catalogue-authoring/models/catalogue.edit';
+import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 /**
- * The materials tab: a catalogue tab with no modal, since a material is only a name. Adding
- * takes the searched name, and renaming is written as a row's field is left.
+ * The materials tab, narrowed to one category, or to the materials with none, unless `category`
+ * is `null`. Adding goes through the tab's modal; a row's name and category are written in
+ * place, as they change.
  */
 export function useMaterialsEditList() {
-    /** The names the catalogue holds, by id — what a refused rename goes back to. */
-    let saved = new Map<string, string>();
+    const category = ref<MaterialCategoryFilter>(null);
+
+    /** What the catalogue holds, by id — what a refused write goes back to. */
+    let saved = new Map<string, Pick<MaterialData, 'name' | 'category'>>();
 
     const list = useCatalogueEditList<MaterialData>(
         materials,
-        search => createSearchFilter(search, ['name']),
-        items => { saved = new Map(items.map(material => [material.id, material.name])); },
+        search => materialsFilter(search, category.value),
+        items => { saved = new Map(items.map(({ id, name, category }) => [id, { name, category }])); },
     );
-    const { search, refresh } = list;
 
     const alert = useAlert();
     const { t } = useI18n();
 
-    /** Add the searched name to the catalogue. A name it already has is refused, and stays typed. */
-    async function createMaterial() {
-        try {
-            await materials.create({ name: search.value.trim() } as MaterialData);
-        } catch {
-            alert.error(t('catalogue.materials.createRefused'));
-            return;
-        }
+    function rowOf(id: string): MaterialData | undefined {
+        return list.paginated.value.items.find(material => material.id === id);
+    }
 
-        search.value = '';
-        alert.success(t('catalogue.materials.created'));
-        await refresh();
+    /** Switch category, back to the first page. */
+    async function selectCategory(next: MaterialCategoryFilter) {
+        category.value = next;
+        list.paginated.value.options.page = 1;
+        await list.refresh();
     }
 
     /**
@@ -47,10 +46,10 @@ export function useMaterialsEditList() {
      * @param typed what the row's field holds
      */
     async function renameMaterial(id: string, typed: string) {
-        const row = list.paginated.value.items.find(material => material.id === id);
+        const row = rowOf(id);
         if (!row) return;
 
-        const previous = saved.get(id) ?? typed;
+        const previous = saved.get(id)?.name ?? typed;
         const next = renamedTo(previous, typed);
         if (!next) {
             row.name = previous;
@@ -60,12 +59,31 @@ export function useMaterialsEditList() {
         try {
             await materials.update(id, { name: next });
             row.name = next;
-            saved.set(id, next);
+            saved.set(id, { category: row.category, ...saved.get(id), name: next });
         } catch {
             row.name = previous;
             alert.error(t('catalogue.materials.renameRefused'));
         }
     }
 
-    return { ...list, createMaterial, renameMaterial };
+    /**
+     * Write a material's category, `null` for none. A refused write puts the saved one back. The
+     * row stays on the page even when it leaves the category shown: the next search drops it.
+     */
+    async function changeCategory(id: string, next: MaterialCategory | null) {
+        const row = rowOf(id);
+        if (!row) return;
+
+        const previous = saved.get(id)?.category ?? null;
+        row.category = next;
+        try {
+            await materials.update(id, { category: next });
+            saved.set(id, { name: row.name, ...saved.get(id), category: next });
+        } catch {
+            row.category = previous;
+            alert.error(t('validation.errors.default'));
+        }
+    }
+
+    return { ...list, category, selectCategory, renameMaterial, changeCategory };
 }
