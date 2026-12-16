@@ -11,7 +11,8 @@ import { MATERIAL_CATEGORIES, type MaterialData } from '@features/activities/mod
 import { materialsApi } from '@features/catalogue-authoring/api/materials.api';
 import { CheckIcon, XIcon } from 'lucide-vue-next';
 
-// Adding a material: a name, which the catalogue refuses when it already has it, and a category.
+// Writes as it confirms, as the other catalogue modals do: the catalogue's refusal of a name it
+// already has then shows under the field, where the author can change it.
 const controller = useModal<MaterialData>();
 const { show, confirm, cancel, isLoading, data: material, errors } = useEditModal(controller, materialsApi);
 

@@ -1,7 +1,7 @@
 import { FilterOperator, isFilterGroup } from '@chapelure/core';
 import { ActivityTagType } from '@features/activities/models/tag';
 import { MaterialCategory } from '@features/activities/models/material';
-import { materialsFilter, renamedTo, slugFollowing, slugify, tagsFilter, UNCATEGORISED } from '@features/catalogue-authoring/models/catalogue.edit';
+import { ALL_CATEGORIES, categoryFilterOf, materialsFilter, renamedTo, slugFollowing, slugify, tagsFilter, UNCATEGORISED } from '@features/catalogue-authoring/models/catalogue.edit';
 import { describe, expect, it } from 'vitest';
 
 describe('renamedTo', () => {
@@ -89,8 +89,19 @@ describe('materialsFilter', () => {
 
     it('searches the name, trimmed, within the category', () => {
         const [search, category] = materialsFilter(' rope ', MaterialCategory.SPORT).filters;
+        const searched = isFilterGroup(search!) ? search.filters : [];
 
-        expect(isFilterGroup(search!) && search.filters).toEqual([expect.objectContaining({ key: 'name', value: 'rope' })]);
+        expect(searched).toEqual([expect.objectContaining({ key: 'name', value: 'rope' })]);
         expect(category).toMatchObject({ key: 'category', value: MaterialCategory.SPORT });
+    });
+});
+
+describe('categoryFilterOf', () => {
+    it('reads "every category" as no filter', () => {
+        expect(categoryFilterOf(ALL_CATEGORIES)).toBeNull();
+    });
+
+    it('reads the empty option as the materials with no category, not as every one', () => {
+        expect(categoryFilterOf('')).toBe(UNCATEGORISED);
     });
 });

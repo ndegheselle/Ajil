@@ -9,6 +9,7 @@ import (
 // fixed list, or none. A material written before it has none, until an admin gives it one.
 //
 // The list is changed by a migration. Removing a value empties it on the materials holding it.
+// Forward only, as the standards ask: undoing it is a new migration.
 func init() {
 	m.Register(func(app core.App) error {
 		materials, err := app.FindCollectionByNameOrId("catalog_materials")
@@ -31,12 +32,5 @@ func init() {
 			},
 		})
 		return app.Save(materials)
-	}, func(app core.App) error {
-		materials, err := app.FindCollectionByNameOrId("catalog_materials")
-		if err != nil {
-			return err
-		}
-		materials.Fields.RemoveByName("category")
-		return app.Save(materials)
-	})
+	}, nil)
 }

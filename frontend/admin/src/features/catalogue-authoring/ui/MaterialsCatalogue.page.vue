@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { Input } from '@chapelure/ui/shadcn/input';
 import { NativeSelect, NativeSelectOption } from '@chapelure/ui/shadcn/native-select';
-import { MATERIAL_CATEGORIES, type MaterialCategory } from '@features/activities/models/material';
+import { MATERIAL_CATEGORIES } from '@features/activities/models/material';
 import CatalogueTab from '@features/catalogue-authoring/ui/CatalogueTab.vue';
 import MaterialEditModal from '@features/catalogue-authoring/ui/MaterialEdit.modal.vue';
 import { useMaterialsEditList } from '@features/catalogue-authoring/composables/useMaterialsEditList';
-import { newMaterial, UNCATEGORISED, type MaterialCategoryFilter } from '@features/catalogue-authoring/models/catalogue.edit';
+import { ALL_CATEGORIES, categoryFilterOf, categoryOf, newMaterial, UNCATEGORISED } from '@features/catalogue-authoring/models/catalogue.edit';
 import { useTemplateRef } from 'vue';
 
 const {
@@ -25,10 +25,6 @@ async function add() {
     if (await modal.value?.show(newMaterial(category.value)))
         await refresh();
 }
-
-// A native select's value is a string: "all" is its own value, so it cannot be mistaken for the
-// empty string a material with no category has.
-const ALL = 'ALL';
 </script>
 
 <template>
@@ -41,11 +37,9 @@ const ALL = 'ALL';
                   @remove="remove">
         <template #toolbar>
             <NativeSelect :aria-label="$t('catalogue.materials.fields.category')"
-                          :model-value="category ?? ALL"
-                          @change="selectCategory(($event.target as HTMLSelectElement).value === ALL
-                              ? null
-                              : ($event.target as HTMLSelectElement).value as MaterialCategoryFilter)">
-                <NativeSelectOption :value="ALL">{{ $t('catalogue.materials.allCategories') }}</NativeSelectOption>
+                          :model-value="category ?? ALL_CATEGORIES"
+                          @change="selectCategory(categoryFilterOf(($event.target as HTMLSelectElement).value))">
+                <NativeSelectOption :value="ALL_CATEGORIES">{{ $t('catalogue.materials.allCategories') }}</NativeSelectOption>
                 <NativeSelectOption v-for="value in MATERIAL_CATEGORIES" :key="value" :value="value">
                     {{ $t(`catalogue.materials.category.${value}`) }}
                 </NativeSelectOption>
@@ -65,7 +59,7 @@ const ALL = 'ALL';
             <NativeSelect class="w-48"
                           :aria-label="$t('catalogue.materials.fields.category')"
                           :model-value="item.category ?? UNCATEGORISED"
-                          @change="changeCategory(item.id, (($event.target as HTMLSelectElement).value as MaterialCategory) || null)">
+                          @change="changeCategory(item.id, categoryOf(($event.target as HTMLSelectElement).value))">
                 <NativeSelectOption :value="UNCATEGORISED">{{ $t('catalogue.materials.uncategorised') }}</NativeSelectOption>
                 <NativeSelectOption v-for="value in MATERIAL_CATEGORIES" :key="value" :value="value">
                     {{ $t(`catalogue.materials.category.${value}`) }}

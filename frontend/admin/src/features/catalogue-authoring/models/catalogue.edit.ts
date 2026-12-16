@@ -47,6 +47,22 @@ export function materialsFilter(search: string, category: MaterialCategoryFilter
     return createGroup<MaterialData>({ filters });
 }
 
+/**
+ * What the materials tab's select holds for "every category". A select's value is a string, so
+ * "every one" needs its own: the empty string already means "none".
+ */
+export const ALL_CATEGORIES = 'ALL';
+
+/** The filter the materials tab's select picked. */
+export function categoryFilterOf(value: string): MaterialCategoryFilter {
+    return value === ALL_CATEGORIES ? null : value as MaterialCategoryFilter;
+}
+
+/** The category a row's select picked: its empty option is none. */
+export function categoryOf(value: string): MaterialCategory | null {
+    return (value as MaterialCategory) || null;
+}
+
 /** A material not written yet, in the category the tab shows, if it shows one. */
 export function newMaterial(category: MaterialCategoryFilter): MaterialData {
     return { name: '', category: category || null } as MaterialData;

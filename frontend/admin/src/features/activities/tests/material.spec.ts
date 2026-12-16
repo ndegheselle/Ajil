@@ -34,14 +34,24 @@ describe('activityMaterialMapper', () => {
 
 describe('materialMapper', () => {
     it('reads no category, stored as the empty string, as none', () => {
-        expect(materialMapper.toEntity(aCatalogueMaterialPayload({ category: '' as MaterialCategory }), files).category).toBeNull();
+        const payload = aCatalogueMaterialPayload({ category: '' as MaterialCategory });
+
+        const material = materialMapper.toEntity(payload, files);
+
+        expect(material.category).toBeNull();
     });
 
     it('writes none back as the empty string the backend stores', () => {
-        expect(materialMapper.toPayload(aCatalogueMaterial({ category: null }))).toMatchObject({ category: '' });
+        const material = aCatalogueMaterial({ category: null });
+
+        const payload = materialMapper.toPayload(material);
+
+        expect(payload).toMatchObject({ category: '' });
     });
 
     it('leaves the category out of an update that does not carry one, so a rename keeps it', () => {
-        expect(materialMapper.toPayload({ name: 'Long rope' })).toEqual({ name: 'Long rope' });
+        const payload = materialMapper.toPayload({ name: 'Long rope' });
+
+        expect(payload).toEqual({ name: 'Long rope' });
     });
 });

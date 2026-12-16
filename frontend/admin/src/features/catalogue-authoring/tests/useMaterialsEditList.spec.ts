@@ -74,14 +74,22 @@ describe('renameMaterial', () => {
 });
 
 describe('changeCategory', () => {
-    it('writes the category, and none as none', async () => {
+    it('writes the category picked', async () => {
         const subject = await setup();
         const [rope] = subject.paginated.value.items;
 
         await subject.changeCategory(rope!.id, MaterialCategory.SPORT);
+
         expect(materials.items[0]!.category).toBe(MaterialCategory.SPORT);
+    });
+
+    it('writes none when the category is taken off', async () => {
+        const subject = await setup();
+        const [rope] = subject.paginated.value.items;
+        await subject.changeCategory(rope!.id, MaterialCategory.SPORT);
 
         await subject.changeCategory(rope!.id, null);
+
         expect(materials.items[0]!.category).toBeNull();
     });
 
