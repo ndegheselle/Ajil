@@ -49,7 +49,7 @@
         "childrenPace": "Children's pace",
         "hostEffort": "Leader involvement",
         "hosts": "Leaders required",
-        "crossSupervision": "Supervision across workshops",
+        "crossSupervision": "Supervision across stations",
         "place": "Place",
         "indoor": "Indoor",
         "outdoor": "Outdoor",
@@ -98,6 +98,12 @@
         "spring": "Spring",
         "summer": "Summer"
     },
+    "management(map)": {
+        "consumable": "Consumable",
+        "reusable": "Reusable",
+        "recoverable": "To recover (recycling)",
+        "borrowed": "To borrow"
+    },
     "stepKind(map)": {
         "prepare": "Set up the game",
         "custom": "Free step",
@@ -114,11 +120,12 @@
         "less": "Show less",
         "steps": "Steps",
         "supplies": "Materials and resources",
-        "workshops": "Workshops",
+        "workshops": "Stations",
+        "documents": "Documents to print",
         "adults": "{count} adult(s)",
-        "workshopIndex": "Workshop {current} / {total}",
-        "workshopMaterials": "Workshop materials",
-        "workshopMaterials": "Workshop materials",
+        "workshopIndex": "Station {current} / {total}",
+        "workshopMaterials": "Station materials",
+        "workshopMaterials": "Station materials",
         "quantity": "Quantity",
         "openResource": "Open the resource"
     },
@@ -145,6 +152,7 @@
         "advice": "For this activity",
         "actions": "Actions",
         "supplies": "Materials for this step",
+        "stations": "Stations for this step",
         "historyRefused": "This run could not be saved to the history."
     },
     "feedback": {
@@ -163,7 +171,7 @@
             "setup": "Set-up",
             "advice": "Advice"
         },
-        "workshop": "Workshop · {name}",
+        "workshop": "Station · {name}",
         "resources": "Resources",
         "setupTotal": "Set-up · {minutes} min",
         "safety": "Safety",

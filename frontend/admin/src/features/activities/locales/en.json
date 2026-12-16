@@ -8,7 +8,6 @@
             "audience": "Audience",
             "supervision": "Supervision",
             "place": "Place and conditions",
-            "safety": "Safety",
             "pedagogy": "Pedagogy",
             "development": "Development"
         },
@@ -40,6 +39,7 @@
                     "constraints": "PNG, JPEG, JPG and PDF formats. 10 files max, 2MB max per file.",
                     "empty": "No resources"
                 },
+                "workshops": "Stations",
                 "materials": {
                     "title": "Materials used",
                     "count": "{count} material(s)"
@@ -53,10 +53,10 @@
             "quantity": "Quantity"
         },
         "workshops": {
-            "title": "Workshops",
+            "title": "Stations",
             "adults": "{count} adult(s)",
             "fields": {
-                "name": "Workshop",
+                "name": "Station",
                 "theme": "Theme",
                 "challenges": "Challenge(s)",
                 "materials": "Materials",
@@ -80,7 +80,7 @@
             "ageVariants": "Durations by age / variants",
             "hostEffort": "Leader effort",
             "hosts": "Leaders needed",
-            "crossSupervision": "Someone watches over every workshop",
+            "crossSupervision": "Someone watches over every station",
             "supervisionNotes": "Supervision constraints",
             "indoor": "Indoors",
             "outdoor": "Outdoors",

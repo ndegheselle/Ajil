@@ -1,5 +1,5 @@
-/// One step of an activity, and what hangs off it: the materials it recalls, its resources and
-/// its tips.
+/// One step of an activity, and what hangs off it: the materials it recalls, its resources, its
+/// tips and the stations it runs.
 library;
 
 import 'package:ajil/core/data/mapper.dart';
@@ -13,10 +13,31 @@ enum StepKind {
   conclusion,
 }
 
+/// What becomes of a material once the activity is over, whatever its category.
+enum MaterialManagement {
+  /// Used up.
+  consumable,
+
+  /// Kept for the next time.
+  reusable,
+
+  /// Gathered for recycling.
+  recoverable,
+
+  /// Borrowed, and given back.
+  borrowed,
+}
+
 /// Something the activity needs, with how much of it: the activity's link to a catalogue
 /// material. [name] is the catalogue material's, carried along so a list of them reads as one.
 class ActivityMaterial implements Identified {
-  const ActivityMaterial({required this.id, required this.name, this.quantity = '', this.materialId = ''});
+  const ActivityMaterial({
+    required this.id,
+    required this.name,
+    this.quantity = '',
+    this.materialId = '',
+    this.management,
+  });
 
   /// The link's own id: a new one each time the activity is imported again.
   @override
@@ -28,9 +49,12 @@ class ActivityMaterial implements Identified {
 
   /// Free text: "one per team" is a quantity too.
   final String quantity;
+
+  /// The catalogue material's, carried along as [name] is. Null when it has none.
+  final MaterialManagement? management;
 }
 
-/// A file uploaded for one step.
+/// A file uploaded for one step, or for the activity itself: its documents to print.
 class StepResource implements Identified {
   const StepResource({required this.id, required this.name, required this.url});
 
@@ -54,6 +78,16 @@ class StepTip implements Identified {
   final String description;
 }
 
+/// A station the step runs, by name only: the activity holds the station itself, materials
+/// included, and `stationsOf` finds it there.
+class StepStation implements Identified {
+  const StepStation({required this.id, required this.name});
+
+  @override
+  final String id;
+  final String name;
+}
+
 class ActivityStep implements Identified {
   const ActivityStep({
     required this.id,
@@ -67,6 +101,7 @@ class ActivityStep implements Identified {
     this.materials = const [],
     this.resources = const [],
     this.tips = const [],
+    this.stations = const [],
   });
 
   @override
@@ -94,6 +129,7 @@ class ActivityStep implements Identified {
   final List<ActivityMaterial> materials;
   final List<StepResource> resources;
   final List<StepTip> tips;
+  final List<StepStation> stations;
 }
 
 /// Whether a step has advice to show: the catalogue's tips, or its own.

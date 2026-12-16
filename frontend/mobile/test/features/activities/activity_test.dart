@@ -56,6 +56,28 @@ void main() {
     expect(resources.map((resource) => resource.id), ['r1', 'r2']);
   });
 
+  test("a step's stations are the activity's own, whole and in the activity's order", () {
+    const first = ActivityWorkshop(
+      id: 'w1',
+      name: 'Le laboratoire',
+      materials: [ActivityMaterial(id: 'm', name: 'Loupe')],
+    );
+    const second = ActivityWorkshop(id: 'w2', name: 'La forge');
+    const other = ActivityWorkshop(id: 'w3', name: 'Le port');
+    const running = ActivityStep(
+      id: 's',
+      kind: StepKind.custom,
+      stations: [
+        StepStation(id: 'w2', name: 'La forge'),
+        StepStation(id: 'w1', name: 'Le laboratoire'),
+      ],
+    );
+
+    final stations = stationsOf(running, const ActivityData(id: 'a', name: 'A', workshops: [first, second, other]));
+
+    expect(stations, [first, second]);
+  });
+
   test("a resource's picture is its url when that is an image, query string or not", () {
     expect(pictureOf(const StepResource(id: 'r', name: '', url: 'f/a.JPG?thumb=1')), 'f/a.JPG?thumb=1');
     expect(pictureOf(const StepResource(id: 'r', name: '', url: 'f/a.pdf')), isEmpty);

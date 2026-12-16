@@ -19,6 +19,20 @@
                 "addAction": "Add an action",
                 "removeAction": "Remove the action"
             },
+            "setup": {
+                "title": "Set-up",
+                "hint": "The \"Set up the game\" steps: what to set up before the children arrive. They stay among the steps, in their place.",
+                "empty": "No step sets up the game.",
+                "add": "Add a set-up step"
+            },
+            "advice": {
+                "stepTips": "The steps' tips",
+                "noStepTips": "No step gives a tip. Tips are added in each step."
+            },
+            "documents": {
+                "title": "Resources",
+                "hint": "The documents to print before the activity. A file for one step is added in that step."
+            },
             "states": {
                 "all": "All",
                 "DRAFT": "Drafts",
@@ -84,7 +98,7 @@
             }
         },
         "workshops": {
-            "untitled": "New workshop"
+            "untitled": "New station"
         }
     }
 }

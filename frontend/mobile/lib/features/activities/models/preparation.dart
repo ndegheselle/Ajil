@@ -33,7 +33,7 @@ class ActivityPreparation {
   /// Only the workshops that need some.
   final List<WorkshopMaterials> workshops;
 
-  /// The files the steps use, to print or to have at hand.
+  /// The activity's documents, then the files the steps use: to print or to have at hand.
   final List<StepResource> resources;
 
   /// The steps preparing the game, in order.
@@ -59,7 +59,7 @@ ActivityPreparation preparationOf(ActivityData activity) {
       for (final workshop in activity.workshops)
         if (workshop.materials.isNotEmpty) WorkshopMaterials(workshop: workshop.name, materials: workshop.materials),
     ],
-    resources: resourcesOf(activity),
+    resources: [...activity.documents, ...resourcesOf(activity)],
     setup: [
       for (final step in activity.steps)
         if (step.kind == StepKind.prepare) step,

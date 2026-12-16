@@ -1,5 +1,6 @@
 import { createFilter, createGroup, createSearchFilter, FilterOperator, removeEmptyFilters, type FilterGroup } from '@chapelure/core';
 import type { SafetyInstructionData } from '@features/activities/models/activity';
+import type { MaterialCategory, MaterialData } from '@features/activities/models/material';
 import type { ActivityTipData } from '@features/activities/models/step';
 import { ActivityTagType, type ActivityTagData } from '@features/activities/models/tag';
 
@@ -18,6 +19,53 @@ import { ActivityTagType, type ActivityTagData } from '@features/activities/mode
 export function renamedTo(saved: string, typed: string): string | null {
     const name = typed.trim();
     return name && name !== saved ? name : null;
+}
+
+/**
+ * Which materials a materials tab shows: one category, those with none (`UNCATEGORISED`), or
+ * every one (`null`).
+ */
+export type MaterialCategoryFilter = MaterialCategory | typeof UNCATEGORISED | null;
+
+/** A material with no category, as the backend stores it. */
+export const UNCATEGORISED = '';
+
+/**
+ * What a materials tab asks for: a search on the name, within a category, or among the
+ * materials with none, unless `null`.
+ *
+ * Built by hand rather than cleaned by `removeEmptyFilters`: "no category" is the empty string,
+ * which that would drop. The search group is left out when there is no search, as in `tagsFilter`.
+ */
+export function materialsFilter(search: string, category: MaterialCategoryFilter): FilterGroup<MaterialData> {
+    const filters: FilterGroup<MaterialData>['filters'] = [];
+    if (search.trim())
+        filters.push(createSearchFilter<MaterialData>(search.trim(), ['name']));
+    if (category !== null)
+        filters.push(createFilter<MaterialData>({ key: 'category', value: category, operator: FilterOperator.Equals }));
+
+    return createGroup<MaterialData>({ filters });
+}
+
+/**
+ * What the materials tab's select holds for "every category". A select's value is a string, so
+ * "every one" needs its own: the empty string already means "none".
+ */
+export const ALL_CATEGORIES = 'ALL';
+
+/** The filter the materials tab's select picked. */
+export function categoryFilterOf(value: string): MaterialCategoryFilter {
+    return value === ALL_CATEGORIES ? null : value as MaterialCategoryFilter;
+}
+
+/** The category or management mode a row's select picked: its empty option is none. */
+export function choiceOf<T extends string>(value: string): T | null {
+    return (value as T) || null;
+}
+
+/** A material not written yet, in the category the tab shows, if it shows one. */
+export function newMaterial(category: MaterialCategoryFilter): MaterialData {
+    return { name: '', category: category || null, management: null } as MaterialData;
 }
 
 /**
@@ -75,4 +123,10 @@ export function newSafetyInstruction(): SafetyInstructionData {
 /** A tip not written yet. */
 export function newTip(): ActivityTipData {
     return { name: '', description: '' } as ActivityTipData;
+}
+
+/** An activity a material can be given to, by its name. */
+export interface ActivityChoice {
+    id: string;
+    name: string;
 }

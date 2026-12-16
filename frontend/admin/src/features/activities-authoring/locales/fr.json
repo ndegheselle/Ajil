@@ -19,6 +19,20 @@
                 "addAction": "Ajouter une action",
                 "removeAction": "Retirer l'action"
             },
+            "setup": {
+                "title": "Installation",
+                "hint": "Les étapes « Préparer le jeu » : ce qu'il faut installer avant l'arrivée des enfants. Elles restent dans les étapes, à leur place.",
+                "empty": "Aucune étape ne prépare le jeu.",
+                "add": "Ajouter une étape d'installation"
+            },
+            "advice": {
+                "stepTips": "Conseils des étapes",
+                "noStepTips": "Aucune étape ne donne de conseil. Ils s'ajoutent dans chaque étape."
+            },
+            "documents": {
+                "title": "Ressources",
+                "hint": "Les documents à imprimer avant l'activité. Un fichier propre à une étape s'ajoute dans l'étape."
+            },
             "states": {
                 "all": "Toutes",
                 "DRAFT": "Brouillons",
@@ -84,7 +98,7 @@
             }
         },
         "workshops": {
-            "untitled": "Nouvel atelier"
+            "untitled": "Nouvelle station"
         }
     }
 }

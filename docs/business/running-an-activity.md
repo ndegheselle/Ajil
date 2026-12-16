@@ -24,6 +24,9 @@ Opened from the sheet's *Mode guidé* (UF-05), or from an activity block of the
   for the leader alone: the ticks are saved nowhere. They outlast moving between steps and
   leaving the run while the app stays open, and *Terminer* clears them, so the next run starts
   with nothing ticked. On the sheet, the same actions are a numbered list to read.
+- **A step's stations are listed under it**, *Stations de l'étape*. Tapping one opens it in a
+  sheet over the step — its challenges, its material, the adults it needs — so each leader reads
+  their own station without leaving the run, and swipes to the step's other stations.
 - *Précédent* and *Suivant* move between steps; the last step has *Terminer*.
 - Opened at a step that does not exist, it shows the nearest one: the first when none is given,
   the last past the end.

@@ -1,6 +1,7 @@
 import { FilterOperator, isFilterGroup } from '@chapelure/core';
 import { ActivityTagType } from '@features/activities/models/tag';
-import { renamedTo, slugFollowing, slugify, tagsFilter } from '@features/catalogue-authoring/models/catalogue.edit';
+import { MaterialCategory } from '@features/activities/models/material';
+import { ALL_CATEGORIES, categoryFilterOf, materialsFilter, renamedTo, slugFollowing, slugify, tagsFilter, UNCATEGORISED } from '@features/catalogue-authoring/models/catalogue.edit';
 import { describe, expect, it } from 'vitest';
 
 describe('renamedTo', () => {
@@ -66,5 +67,41 @@ describe('tagsFilter', () => {
 
         expect(isFilterGroup(search!) && search.filters.map(f => !isFilterGroup(f) && f.key)).toEqual(['name', 'slug']);
         expect(type).toMatchObject({ key: 'type', value: ActivityTagType.IMAGINARY });
+    });
+});
+
+describe('materialsFilter', () => {
+    it('asks for everything with no search and every category', () => {
+        expect(materialsFilter('  ', null).filters).toEqual([]);
+    });
+
+    it('narrows to one category', () => {
+        expect(materialsFilter('', MaterialCategory.SPORT).filters).toEqual([
+            expect.objectContaining({ key: 'category', value: MaterialCategory.SPORT, operator: FilterOperator.Equals }),
+        ]);
+    });
+
+    it('asks for the materials with no category, rather than dropping the empty value', () => {
+        expect(materialsFilter('', UNCATEGORISED).filters).toEqual([
+            expect.objectContaining({ key: 'category', value: '', operator: FilterOperator.Equals }),
+        ]);
+    });
+
+    it('searches the name, trimmed, within the category', () => {
+        const [search, category] = materialsFilter(' rope ', MaterialCategory.SPORT).filters;
+        const searched = isFilterGroup(search!) ? search.filters : [];
+
+        expect(searched).toEqual([expect.objectContaining({ key: 'name', value: 'rope' })]);
+        expect(category).toMatchObject({ key: 'category', value: MaterialCategory.SPORT });
+    });
+});
+
+describe('categoryFilterOf', () => {
+    it('reads "every category" as no filter', () => {
+        expect(categoryFilterOf(ALL_CATEGORIES)).toBeNull();
+    });
+
+    it('reads the empty option as the materials with no category, not as every one', () => {
+        expect(categoryFilterOf('')).toBe(UNCATEGORISED);
     });
 });

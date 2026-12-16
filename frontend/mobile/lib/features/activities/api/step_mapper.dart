@@ -13,7 +13,8 @@ String urlOfColumn(Payload payload, String column, FileUrlResolver files) {
   return file.isEmpty ? '' : files.urlOf(payload, file);
 }
 
-/// An activity's link to a catalogue material, read with the material's name folded in.
+/// An activity's link to a catalogue material, read with the material's name and management
+/// mode folded in.
 class ActivityMaterialMapper implements EntityMapper<ActivityMaterial> {
   const ActivityMaterialMapper();
 
@@ -28,6 +29,7 @@ class ActivityMaterialMapper implements EntityMapper<ActivityMaterial> {
       name: (material?['name'] as String?) ?? '',
       quantity: (payload['quantity'] as String?) ?? '',
       materialId: (payload['material'] as String?) ?? '',
+      management: enumOf(MaterialManagement.values, material?['management']),
     );
   }
 
@@ -72,6 +74,21 @@ class StepTipMapper implements EntityMapper<StepTip> {
   Payload toPayload(StepTip entity) => _readOnly('tips');
 }
 
+/// The station a step names, read shallow: the activity expands the stations themselves.
+class StepStationMapper implements EntityMapper<StepStation> {
+  const StepStationMapper();
+
+  @override
+  List<String> get relations => const [];
+
+  @override
+  StepStation toEntity(Payload payload, FileUrlResolver files) =>
+      StepStation(id: payload['id'] as String, name: (payload['name'] as String?) ?? '');
+
+  @override
+  Payload toPayload(StepStation entity) => _readOnly('stations');
+}
+
 /// A step's actions: `actions` is a JSON column, so it may hold anything, or nothing on a step
 /// written before it existed. Only text is an action, trimmed, and a blank one is none.
 List<String> _actionsOf(Object? value) => [
@@ -89,6 +106,7 @@ class StepMapper implements EntityMapper<ActivityStep> {
   static const _materials = ActivityMaterialMapper();
   static const _resources = StepResourceMapper();
   static const _tips = StepTipMapper();
+  static const _stations = StepStationMapper();
 
   @override
   List<String> get relations => [
@@ -96,6 +114,7 @@ class StepMapper implements EntityMapper<ActivityStep> {
     for (final relation in _materials.relations) 'materials.$relation',
     'resources',
     'tips',
+    'workshops',
   ];
 
   @override
@@ -111,6 +130,7 @@ class StepMapper implements EntityMapper<ActivityStep> {
     materials: toEntities(payload, 'materials', _materials, files),
     resources: toEntities(payload, 'resources', _resources, files),
     tips: toEntities(payload, 'tips', _tips, files),
+    stations: toEntities(payload, 'workshops', _stations, files),
   );
 
   @override

@@ -411,7 +411,7 @@ void main() {
 
     expect(find.text('À préparer'), findsOneWidget);
     expect(find.text('0 / 3'), findsOneWidget);
-    expect(find.text('Atelier · Le laboratoire'), findsOneWidget);
+    expect(find.text('Station · Le laboratoire'), findsOneWidget);
     for (final line in ['Foulards', 'Cartes indices', 'Cacher les indices']) {
       await tester.ensureVisible(find.text(line));
       await tester.pumpAndSettle();

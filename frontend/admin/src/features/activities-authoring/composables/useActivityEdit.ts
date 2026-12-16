@@ -11,13 +11,14 @@ import {
     columnOf,
     rangeEndOf,
     timingOf,
+    tipsOf,
     type ActivityAudience,
     type ActivityData,
     type RangeEnd,
     type SafetyInstructionData,
 } from '@features/activities/models/activity';
 import type { ActivityMaterialData, MaterialData } from '@features/activities/models/material';
-import type { ActivityStepData, ActivityTipData } from '@features/activities/models/step';
+import type { ActivityStepData, ActivityTipData, StepKind } from '@features/activities/models/step';
 import { tagOptions, type ActivityTagData } from '@features/activities/models/tag';
 import type { ActivityWorkshopData } from '@features/activities/models/workshop';
 import { commentsApi } from '@features/activities-authoring/api/comments.api';
@@ -34,12 +35,15 @@ import {
     canCreateMaterial,
     createCatalogueMaterial,
     createMaterialLink,
+    editsAfterPicking,
     materialSuggestions,
+    NO_CATALOGUE_EDITS,
     withoutMaterial,
+    type CatalogueEdits,
 } from '@features/activities-authoring/models/material.edit';
 import type { ActivityCommentData } from '@features/activities-authoring/models/comment';
-import { createEmptyStep } from '@features/activities-authoring/models/step.edit';
-import { createEmptyWorkshop } from '@features/activities-authoring/models/workshop.edit';
+import { createEmptyStep, placeStep, setupStepsOf } from '@features/activities-authoring/models/step.edit';
+import { createEmptyWorkshop, withoutWorkshop } from '@features/activities-authoring/models/workshop.edit';
 import { routesNames } from '@features/activities-authoring/routes';
 import { useAuth } from '@features/user/composables/useAuth';
 import { computed, onMounted, ref, shallowRef, toRaw, watch, type Ref } from 'vue';
@@ -67,8 +71,8 @@ export function useActivityEdit() {
     const original = shallowRef<ActivityData | null>(null);
     const isNew = computed(() => original.value === null);
 
-    /** Names added to the catalogue here. The save creates the ones a link still uses. */
-    const newMaterials = shallowRef<MaterialData[]>([]);
+    /** What this edit changes in the catalogue. The save writes what a link still uses. */
+    const catalogueEdits = shallowRef<CatalogueEdits>(NO_CATALOGUE_EDITS);
 
     /** A cover picked for the activity. The save uploads it in place of the stored one. */
     const { files: coverFiles, update: pickCover } = useOneFile();
@@ -81,7 +85,7 @@ export function useActivityEdit() {
     watch(
         () => route.params.id,
         async (id) => {
-            newMaterials.value = [];
+            catalogueEdits.value = NO_CATALOGUE_EDITS;
             coverFiles.value = [];
             comments.value = [];
 
@@ -105,14 +109,17 @@ export function useActivityEdit() {
         { immediate: true },
     );
 
-    /** A blank step for the modal to fill in. It joins the activity when the modal is confirmed. */
-    function newStep(): ActivityStepData {
-        return createEmptyStep(saveApi.newId(), activity.value.id);
+    /**
+     * A blank step for the modal to fill in, a free one unless `kind` says otherwise. It joins
+     * the activity when the modal is confirmed.
+     */
+    function newStep(kind?: StepKind): ActivityStepData {
+        return createEmptyStep(saveApi.newId(), activity.value.id, kind);
     }
 
-    /** Take in a step the modal confirmed — a new one at the end, an edited one in its place. */
+    /** Take in a step the modal confirmed, where `placeStep` puts it. */
     function putStep(step: ActivityStepData) {
-        activity.value.steps = putById(activity.value.steps, step);
+        activity.value.steps = placeStep(activity.value.steps, step);
     }
 
     /** Take a step off. The save deletes it, once the activity no longer lists it. */
@@ -120,16 +127,17 @@ export function useActivityEdit() {
         activity.value.steps = activity.value.steps.filter(current => current.id !== step.id);
     }
 
-    /** List a catalogue material, with no quantity yet. */
+    /** List a catalogue material, with no quantity yet. Another activity's own becomes common on save. */
     function addMaterial(material: MaterialData) {
         const link = createMaterialLink(saveApi.newId(), activity.value.id, material);
         activity.value.materials = [...activity.value.materials, link];
+        catalogueEdits.value = editsAfterPicking(catalogueEdits.value, material, activity.value.id);
     }
 
-    /** Add a name the catalogue does not have, and list it. The save creates both. */
+    /** Add a name the catalogue does not have, as this activity's own, and list it. The save creates both. */
     function createMaterial(name: string) {
-        const material = createCatalogueMaterial(saveApi.newId(), name);
-        newMaterials.value = [...newMaterials.value, material];
+        const material = createCatalogueMaterial(saveApi.newId(), name, activity.value.id);
+        catalogueEdits.value = { ...catalogueEdits.value, created: [...catalogueEdits.value.created, material] };
         addMaterial(material);
     }
 
@@ -150,8 +158,9 @@ export function useActivityEdit() {
         activity.value.workshops = putById(activity.value.workshops, workshop);
     }
 
+    /** Take a station off, and off every step naming it. The save deletes it. */
     function removeWorkshop(workshop: ActivityWorkshopData) {
-        activity.value.workshops = activity.value.workshops.filter(current => current.id !== workshop.id);
+        activity.value = withoutWorkshop(activity.value, workshop.id);
     }
 
     /**
@@ -204,6 +213,12 @@ export function useActivityEdit() {
 
     const timing = computed(() => timingOf(activity.value));
 
+    /** The steps preparing the game: the *Installation* tab. */
+    const setupSteps = computed(() => setupStepsOf(activity.value.steps));
+
+    /** The tips the steps give, shown under *Conseils* beside the safety instructions. */
+    const stepTips = computed(() => tipsOf(activity.value));
+
     /** Where the state button takes this activity, and what the button reads. */
     const transition = computed(() => stateTransition(activity.value.state));
 
@@ -233,7 +248,7 @@ export function useActivityEdit() {
 
     const { isLoading, errors, submit } = useSubmit(async () => {
         const [cover] = coverFiles.value;
-        const writes = activityWrites(original.value, toRaw(activity.value), newMaterials.value, cover);
+        const writes = activityWrites(original.value, toRaw(activity.value), catalogueEdits.value, cover);
         await saveApi.send(writes);
 
         alert.success(t(isNew.value ? 'data.created' : 'data.updated'));
@@ -262,6 +277,8 @@ export function useActivityEdit() {
         locationOptions,
         locations,
         timing,
+        setupSteps,
+        stepTips,
         errors,
         save: submit,
         changeState,
@@ -301,12 +318,13 @@ export function useReferenceOptions() {
  * The catalogue materials to offer while typing one, and whether what is typed is a new name.
  *
  * @param selected the activity's materials
+ * @param activity the activity's id: another activity's own materials are not offered to it
  */
-export function useMaterialCatalogue(selected: Ref<ActivityMaterialData[]>) {
+export function useMaterialCatalogue(selected: Ref<ActivityMaterialData[]>, activity: () => string) {
     const known = ref<MaterialData[]>([]);
     const search = ref('');
 
-    const suggestions = computed(() => materialSuggestions(known.value, selected.value, search.value));
+    const suggestions = computed(() => materialSuggestions(known.value, selected.value, search.value, activity()));
     const isNewName = computed(() => canCreateMaterial(search.value, known.value, selected.value));
 
     onMounted(async () => {

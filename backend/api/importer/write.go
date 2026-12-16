@@ -230,6 +230,10 @@ func setActivityFields(activity *core.Record, file *fiche, references *catalogue
 
 // writeMaterials links the fiche's materials to the activity, adding to the catalogue the names
 // it lacks. It returns the links by nameKey of their name.
+//
+// A name the catalogue lacks is added as the activity's own, offered to no other activity. A
+// material the catalogue has is linked as it is, unless it is another activity's own: two
+// activities then use it, so it becomes common.
 func writeMaterials(app core.App, activity string, file *fiche, references *catalogues) (map[string][]string, error) {
 	links := map[string][]string{}
 	for _, m := range file.Materials {
@@ -241,12 +245,15 @@ func writeMaterials(app core.App, activity string, file *fiche, references *cata
 				return nil, err
 			}
 			record.Set("name", strings.TrimSpace(m.Name))
+			record.Set("activity", activity)
 			if err := app.Save(record); err != nil {
 				return nil, fmt.Errorf("material %q: %w", m.Name, err)
 			}
 			material = record.Id
 			// A later fiche naming the same new material links this one.
 			references.materials[key] = material
+		} else if err := shareWith(app, material, activity); err != nil {
+			return nil, fmt.Errorf("material %q: %w", m.Name, err)
 		}
 
 		link, err := newRecord(app, "activities_materials")
@@ -262,6 +269,20 @@ func writeMaterials(app core.App, activity string, file *fiche, references *cata
 		links[key] = append(links[key], link.Id)
 	}
 	return links, nil
+}
+
+// shareWith makes a catalogue material common when it belongs to another activity than this one.
+func shareWith(app core.App, material string, activity string) error {
+	record, err := app.FindRecordById("catalog_materials", material)
+	if err != nil {
+		return err
+	}
+	owner := record.GetString("activity")
+	if owner == "" || owner == activity {
+		return nil
+	}
+	record.Set("activity", "")
+	return app.Save(record)
 }
 
 // writeStep writes a step and its files. The collection refuses a blank description, so the title

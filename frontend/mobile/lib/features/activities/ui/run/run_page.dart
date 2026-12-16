@@ -6,6 +6,7 @@ import 'package:ajil/features/activities/routes.dart';
 import 'package:ajil/features/activities/state/catalogue.dart';
 import 'package:ajil/features/activities/state/run_checklist.dart';
 import 'package:ajil/features/activities/ui/_parts/step_content.dart';
+import 'package:ajil/features/activities/ui/activity/workshop_sheet.dart';
 import 'package:ajil/features/follow_up/state/history.dart';
 import 'package:ajil/ui/async/run_action.dart';
 import 'package:ajil/ui/async/async_view.dart';
@@ -21,8 +22,9 @@ import 'package:go_router/go_router.dart';
 
 /// Guided mode (A07, A15): the steps the author wrote, one to a page. The step is in the route,
 /// and moving replaces it, so the whole run is one entry of the navigation: leaving it goes back to the
-/// sheet. The last step's *Terminer* records the run as finished in the history, then replaces the
-/// run with the feedback screen.
+/// sheet. A step's stations open in a sheet over it, so the run stays where it is. The last step's
+/// *Terminer* records the run as finished in the history, then replaces the run with the feedback
+/// screen.
 class RunPage extends ConsumerWidget {
   const RunPage({super.key, required this.activityId, required this.stepParam});
 
@@ -66,6 +68,7 @@ class _Run extends ConsumerWidget {
     final step = steps[index];
     final isLast = index == steps.length - 1;
     final ticked = ref.watch(runChecklistProvider(activity.id));
+    final stations = stationsOf(step, activity);
 
     void goTo(int index) {
       // Saved behind the move, which never waits for it: a step not saved only means the run
@@ -90,6 +93,24 @@ class _Run extends ConsumerWidget {
             ticked: ticked[step.id] ?? const {},
             onTick: (action) => ref.read(runChecklistProvider(activity.id).notifier).toggle(step.id, action),
           ),
+          if (stations.isNotEmpty)
+            FTileGroup(
+              label: Text(t.run.stations),
+              // The page scrolls, not the group.
+              physics: const NeverScrollableScrollPhysics(),
+              divider: .full,
+              children: [
+                // A sheet over the step, so each leader reads their station without leaving the run.
+                for (final (index, station) in stations.indexed)
+                  FTile(
+                    title: Text(station.name),
+                    subtitle: station.theme.isEmpty ? null : Text(station.theme),
+                    details: station.adultsRequired > 0 ? Text(t.sheet.adults(count: station.adultsRequired)) : null,
+                    suffix: const Icon(FLucideIcons.chevronRight),
+                    onPress: () => showWorkshopSheet(context, workshops: stations, index: index),
+                  ),
+              ],
+            ),
         ],
       ),
       actions: BottomActionBar(

@@ -8,7 +8,8 @@ import {
     stateTransition,
     type ActivityWrite,
 } from '@features/activities-authoring/models/activity.edit';
-import { aCatalogueMaterial, aMaterial, anActivity, aPickedFile, aResource, aStep, aWorkshop } from '@tests';
+import { NO_CATALOGUE_EDITS } from '@features/activities-authoring/models/material.edit';
+import { aCatalogueMaterial, aDocument, aMaterial, anActivity, aPickedFile, aResource, aStep, aWorkshop } from '@tests';
 import { describe, expect, it } from 'vitest';
 
 /** The filters of the group, which is all this query ever builds — no nesting. */
@@ -101,12 +102,21 @@ describe('activityWrites', () => {
             expect(summary(writes)).toEqual([
                 'create activity',
                 'create material',
-                'create step',
                 'create workshop',
+                'create step',
                 'update activity',
             ]);
             expect(writes[0]).toMatchObject({ data: { steps: [], materials: [], workshops: [] } });
             expect(writes[4]).toMatchObject({ data: { steps: [step], materials: [link], workshops: [workshop] } });
+        });
+
+        it('creates a station before a step naming it', () => {
+            const workshop = aWorkshop({ id: 'wks-1' });
+            const step = aStep({ id: 'stp-1', workshops: [workshop] });
+
+            const writes = activityWrites(null, anActivity({ steps: [step], workshops: [workshop] }));
+
+            expect(summary(writes)).toEqual(['create activity', 'create workshop', 'create step', 'update activity']);
         });
 
         it('creates a step without its files, then lists them once they are created', () => {
@@ -127,10 +137,19 @@ describe('activityWrites', () => {
             expect(writes[3]).toEqual({ record: 'step', kind: 'update', id: 'stp-1', data: { id: 'stp-1', resources: [resource] } });
         });
 
+        it('creates a document with its file once the activity exists, before the update listing it', () => {
+            const document = aDocument({ id: 'doc-1', activity: 'act-1', file: aPickedFile('map.pdf', 'application/pdf') });
+
+            const writes = activityWrites(null, anActivity({ id: 'act-1', documents: [document] }));
+
+            expect(summary(writes)).toEqual(['create activity', 'create document', 'update activity']);
+            expect(writes[2]).toMatchObject({ data: { documents: [document] } });
+        });
+
         it('carries a cover on its update', () => {
             const cover = aPickedFile();
 
-            const writes = activityWrites(null, anActivity(), [], cover);
+            const writes = activityWrites(null, anActivity(), NO_CATALOGUE_EDITS, cover);
 
             expect(writes.at(-1)).toMatchObject({ record: 'activity', kind: 'update', visual: cover });
         });
@@ -201,6 +220,16 @@ describe('activityWrites', () => {
             expect(position(writes, removing('material', 'amt-1'))).toBeGreaterThan(unlinked);
         });
 
+        it('deletes a removed document once the activity no longer lists it', () => {
+            // Nothing reclaims a document the list let go of: the save deletes it itself.
+            const document = aDocument({ id: 'doc-1' });
+            const original = anActivity({ documents: [document] });
+
+            const writes = activityWrites(original, { ...original, documents: [] });
+
+            expect(summary(writes)).toEqual(['update activity', 'remove document']);
+        });
+
         it('deletes a removed workshop', () => {
             const workshop = aWorkshop({ id: 'wks-1' });
             const original = anActivity({ workshops: [workshop] });
@@ -211,13 +240,32 @@ describe('activityWrites', () => {
         });
     });
 
+    describe('another activity\'s material picked', () => {
+        it('is made common, as two activities now use it', () => {
+            const compass = aCatalogueMaterial({ id: 'mat-1', name: 'Compass', activity: 'act-2' });
+            const link = aMaterial({ id: 'amt-1', material: 'mat-1' });
+            const original = anActivity({ id: 'act-1' });
+
+            const writes = activityWrites(original, { ...original, materials: [link] }, { created: [], shared: [compass] });
+
+            expect(writes[0]).toEqual({ record: 'catalogue', kind: 'update', id: 'mat-1', data: { id: 'mat-1', activity: '' } });
+        });
+
+        it('is left as it is once nothing links it any more', () => {
+            const compass = aCatalogueMaterial({ id: 'mat-1', name: 'Compass', activity: 'act-2' });
+            const original = anActivity({ id: 'act-1' });
+
+            expect(summary(activityWrites(original, original, { created: [], shared: [compass] }))).toEqual(['update activity']);
+        });
+    });
+
     describe('a name added to the catalogue', () => {
         it('is created before the link pointing at it', () => {
             const rope = aCatalogueMaterial({ id: 'mat-1', name: 'Rope' });
             const link = aMaterial({ id: 'amt-1', material: 'mat-1' });
             const original = anActivity();
 
-            const writes = activityWrites(original, { ...original, materials: [link] }, [rope]);
+            const writes = activityWrites(original, { ...original, materials: [link] }, { created: [rope], shared: [] });
 
             expect(summary(writes)).toEqual(['create catalogue', 'create material', 'update activity']);
         });
@@ -227,7 +275,7 @@ describe('activityWrites', () => {
             const rope = aCatalogueMaterial({ id: 'mat-1', name: 'Rope' });
             const original = anActivity();
 
-            expect(summary(activityWrites(original, original, [rope]))).toEqual(['update activity']);
+            expect(summary(activityWrites(original, original, { created: [rope], shared: [] }))).toEqual(['update activity']);
         });
     });
 });

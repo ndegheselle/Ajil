@@ -9,6 +9,7 @@ import {
     ActivityState,
     emptyDevelopment,
     type ActivityData,
+    type ActivityDocumentData,
     type SafetyInstructionData,
 } from '@features/activities/models/activity';
 import type { ActivityPayload } from '@features/activities/api/activity.mapper';
@@ -57,7 +58,7 @@ export function aMaterial(overrides: Partial<ActivityMaterialData> = {}): Activi
 
 /** A material of the catalogue, before any activity links it. */
 export function aCatalogueMaterial(overrides: Partial<MaterialData> = {}): MaterialData {
-    return { ...SYSTEM, id: nextId('mat'), name: 'Rope', ...overrides } as MaterialData;
+    return { ...SYSTEM, id: nextId('mat'), name: 'Rope', category: null, management: null, activity: '', ...overrides } as MaterialData;
 }
 
 export function aResource(overrides: Partial<ActivityResourceData> = {}): ActivityResourceData {
@@ -69,6 +70,17 @@ export function aResource(overrides: Partial<ActivityResourceData> = {}): Activi
         step: nextId('stp'),
         ...overrides,
     } as ActivityResourceData;
+}
+
+export function aDocument(overrides: Partial<ActivityDocumentData> = {}): ActivityDocumentData {
+    return {
+        ...SYSTEM,
+        id: nextId('doc'),
+        name: 'Map to print',
+        url: 'https://files.test/map.pdf',
+        activity: nextId('act'),
+        ...overrides,
+    } as ActivityDocumentData;
 }
 
 export function aStep(overrides: Partial<ActivityStepData> = {}): ActivityStepData {
@@ -90,6 +102,7 @@ export function aStep(overrides: Partial<ActivityStepData> = {}): ActivityStepDa
         materials: [],
         resources: [],
         tips: [],
+        workshops: [],
         ...overrides,
     } as ActivityStepData;
 }
@@ -169,6 +182,7 @@ export function anActivity(overrides: Partial<ActivityData> = {}): ActivityData 
         steps: [],
         materials: [],
         workshops: [],
+        documents: [],
         ...overrides,
     } as ActivityData;
 }
@@ -214,7 +228,7 @@ export function aMaterialPayload(
 }
 
 export function aCatalogueMaterialPayload(overrides: Partial<MaterialPayload> = {}): MaterialPayload {
-    return { ...SYSTEM, id: nextId('mat'), name: 'Rope', ...overrides } as MaterialPayload;
+    return { ...SYSTEM, id: nextId('mat'), name: 'Rope', category: '', management: '', activity: '', ...overrides } as MaterialPayload;
 }
 
 export function aResourcePayload(overrides: Partial<ActivityResourcePayload> = {}): ActivityResourcePayload {
@@ -244,6 +258,7 @@ export function aStepPayload(overrides: Partial<ActivityStepPayload> = {}): Acti
         materials: [],
         resources: [],
         tips: [],
+        workshops: [],
         ...overrides,
     } as ActivityStepPayload;
 }
@@ -325,6 +340,7 @@ export function anActivityPayload(overrides: Partial<ActivityPayload> = {}): Act
         steps: [],
         materials: [],
         workshops: [],
+        documents: [],
         theme_tags: [],
         imaginary_tags: [],
         goal_tags: [],

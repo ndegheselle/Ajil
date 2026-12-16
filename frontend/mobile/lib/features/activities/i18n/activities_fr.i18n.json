@@ -49,7 +49,7 @@
         "childrenPace": "Rythme des enfants",
         "hostEffort": "Mobilisation de l'animateur",
         "hosts": "Nombre d'animateurs requis",
-        "crossSupervision": "Surveillance transversale des ateliers",
+        "crossSupervision": "Surveillance transversale des stations",
         "place": "Lieu",
         "indoor": "Intérieur",
         "outdoor": "Extérieur",
@@ -98,6 +98,12 @@
         "spring": "Printemps",
         "summer": "Été"
     },
+    "management(map)": {
+        "consumable": "Consommable",
+        "reusable": "Réutilisable",
+        "recoverable": "À récupérer (recyclage)",
+        "borrowed": "À emprunter"
+    },
     "stepKind(map)": {
         "prepare": "Préparer le jeu",
         "custom": "Étape libre",
@@ -114,11 +120,12 @@
         "less": "Voir moins",
         "steps": "Déroulé",
         "supplies": "Matériel et ressources",
-        "workshops": "Ateliers",
+        "workshops": "Stations",
+        "documents": "Documents à imprimer",
         "adults": "{count} adulte(s)",
-        "workshopIndex": "Atelier {current} / {total}",
-        "workshopMaterials": "Matériel de l'atelier",
-        "workshopMaterials": "Matériel de l'atelier",
+        "workshopIndex": "Station {current} / {total}",
+        "workshopMaterials": "Matériel de la station",
+        "workshopMaterials": "Matériel de la station",
         "quantity": "Quantité",
         "openResource": "Ouvrir la ressource"
     },
@@ -145,6 +152,7 @@
         "advice": "Pour cette activité",
         "actions": "Actions",
         "supplies": "Matériel de l'étape",
+        "stations": "Stations de l'étape",
         "historyRefused": "Ce passage n'a pas pu être enregistré dans l'historique."
     },
     "feedback": {
@@ -163,7 +171,7 @@
             "setup": "Installation",
             "advice": "Conseils"
         },
-        "workshop": "Atelier · {name}",
+        "workshop": "Station · {name}",
         "resources": "Ressources",
         "setupTotal": "Installation · {minutes} min",
         "safety": "Sécurité",

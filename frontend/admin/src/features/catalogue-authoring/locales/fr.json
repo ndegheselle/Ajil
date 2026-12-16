@@ -10,11 +10,35 @@
         "materials": {
             "title": "Matériel",
             "name": "Nom du matériel",
-            "add": "Ajouter au catalogue",
-            "created": "Matériel ajouté.",
-            "createRefused": "Ce nom est déjà dans le catalogue.",
+            "fields": {
+                "category": "Catégorie",
+                "management": "Gestion",
+                "activity": "Activité"
+            },
+            "new": "Nouveau matériel",
             "renameRefused": "Ce nom est vide ou déjà utilisé : l'ancien est rétabli.",
-            "removeWarning": "Supprimer {name} du catalogue le retire de toutes les activités qui l'utilisent, de leurs étapes et de leurs ateliers."
+            "removeWarning": "Supprimer {name} du catalogue le retire de toutes les activités qui l'utilisent, de leurs étapes et de leurs stations.",
+            "allCategories": "Toutes les catégories",
+            "uncategorised": "Sans catégorie",
+            "category": {
+                "SPORT": "Sport",
+                "GAMES": "Jeux",
+                "STATIONERY": "Papeterie",
+                "CRAFT": "Bricolage et arts plastiques",
+                "KITCHEN": "Cuisine",
+                "COSTUME": "Déguisements et décor",
+                "NATURE": "Nature et plein air",
+                "MEDIA": "Son et image",
+                "OTHER": "Divers"
+            },
+            "noManagement": "Sans gestion",
+            "management": {
+                "CONSUMABLE": "Consommable",
+                "REUSABLE": "Réutilisable",
+                "RECOVERABLE": "À récupérer (recyclage)",
+                "BORROWED": "À emprunter"
+            },
+            "common": "Toutes les activités"
         },
         "tags": {
             "title": "Tags",

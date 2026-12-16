@@ -57,16 +57,18 @@ The content follows the activity sheet template that Ajil writes in the back off
 | Place | Indoor or outdoor, and the places it suits: park, house, forest, lake… |
 | Safety | Safety instructions, picked from a shared list, each with its precautions. |
 | Pedagogy | Goals, what it is ideal for, the development axes it works on. |
-| Steps | In order. Each has a kind (preparing the game, a free step, or the conclusion), a title, an estimated duration, a description, the actions the leader carries out in it, in order, the material and resources it uses, its tips, and advice written for this activity alone. A step can also say when it ends — the usual reasons (*le temps est écoulé*, *l'attention baisse*…), then any other in words — and have a picture, with the brief it is drawn from. |
-| Material | Picked from a shared list, each with a quantity in words: *un par équipe* is a quantity too. |
-| Workshops | Stations run at the same time: a name, a theme, challenges, the material each uses, the adults each needs. |
+| Steps | In order. Each has a kind (preparing the game, a free step, or the conclusion), a title, an estimated duration, a description, the actions the leader carries out in it, in order, the material and resources it uses, its tips, the stations it runs, and advice written for this activity alone. A step can also say when it ends — the usual reasons (*le temps est écoulé*, *l'attention baisse*…), then any other in words — and have a picture, with the brief it is drawn from. |
+| Material | Picked from a shared list, each with a quantity in words: *un par équipe* is a quantity too. The list gives each material a category and a management mode: used up, kept, gathered for recycling, or borrowed. |
+| Stations | Posts run at the same time: a name, a theme, challenges, the material each uses, the adults each needs. A station is run by none, one or several steps, and deleting it takes it off every step. |
 | Resources | Files, pictures and documents, attached to the steps. |
+| Documents | Files of the activity's own, to print before running it, attached to no step. |
 
 What the sheet derives from them:
 
 - **Preparation time** is the time to gather the material, plus the steps that prepare the game;
   **play time** is the sum of the others. A step with no duration counts as zero.
-- **The activity's resources** are those of its steps, each listed once.
+- **The activity's resources** are those of its steps, each listed once. Its documents are
+  listed apart.
 - **A range with no bound** on one side has no limit on that side.
 
 ## Préparation (A05)
@@ -89,7 +91,7 @@ preparation become the event's [tasks](preparation.md).
 
 ## Differs from the design
 
-- **The steps, the material, the resources and the workshops are listed on the sheet itself**,
+- **The steps, the material, the resources, the documents to print and the stations are listed on the sheet itself**,
   rather than behind *Déroulé* and *Préparation et matériel*.
 - **Rich text shows as plain paragraphs and bullets**, without bold or links.
 - **The sheet shows no cover picture**: only the catalogue's cards show it.
@@ -98,10 +100,11 @@ preparation become the event's [tasks](preparation.md).
   gather the material counts in the preparation time.
 - ***Partager* and *Modifier* only say they are not available yet.**
 - **In *Préparation*:**
-  - a material shows its name, and its quantity as the line under it: an activity's material has
-    no note of its own;
-  - a workshop's material is listed apart, under the workshop's name, and the files the steps use
-    under *Ressources*;
+  - a material shows its name, and under it its quantity and what becomes of it once the
+    activity is over — *Consommable*, *Réutilisable*, *À récupérer (recyclage)*, *À emprunter*:
+    an activity's material has no note of its own;
+  - a station's material is listed apart, under the station's name. *Ressources* lists the
+    activity's documents to print first, then the files the steps use;
   - *Installation* is the steps that prepare the game, each with its duration;
   - *Conseils* is the safety instructions and the tips of every step. The other variant's advice
     (*Variante intérieure*) is not there: an activity does not describe its variants;

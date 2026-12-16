@@ -61,7 +61,7 @@
         "ready": "Ready",
         "empty": "Nothing to prepare for this activity.",
         "material": "Material",
-        "workshop": "Workshop · {name}",
+        "workshop": "Station · {name}",
         "setup": "Set-up",
         "toggleFailed": "The item could not be saved."
     },

@@ -1,4 +1,4 @@
-import { columnOf, rangeEndOf, resourcesOf, timingOf } from '@features/activities/models/activity';
+import { columnOf, rangeEndOf, resourcesOf, timingOf, tipsOf } from '@features/activities/models/activity';
 import { activityMapper } from '@features/activities/api/activity.mapper';
 import { StepKind } from '@features/activities/models/step';
 import { ActivityTagType } from '@features/activities/models/tag';
@@ -6,6 +6,7 @@ import {
     aMaterialPayload,
     aResource,
     aResourcePayload,
+    aTip,
     aSafetyInstruction,
     aSafetyInstructionPayload,
     aStep,
@@ -29,11 +30,13 @@ describe('activityMapper', () => {
             'steps.materials.material',
             'steps.resources',
             'steps.tips',
+            'steps.workshops',
             'materials',
             'materials.material',
             'workshops',
             'workshops.materials',
             'workshops.materials.material',
+            'documents',
             'theme_tags',
             'imaginary_tags',
             'goal_tags',
@@ -225,6 +228,20 @@ describe('activityMapper', () => {
         });
 
         expect(payload).toEqual({ safety_instructions: ['sfi1'] });
+    });
+});
+
+describe('tipsOf', () => {
+    it('gives each tip once, in the order the steps first give it', () => {
+        const visible = aTip({ id: 'visible' });
+        const teams = aTip({ id: 'teams' });
+        const activity = anActivity({
+            steps: [aStep({ tips: [visible] }), aStep({ tips: [teams, { ...visible }] })],
+        });
+
+        const tips = tipsOf(activity);
+
+        expect(tips.map(tip => tip.id)).toEqual(['visible', 'teams']);
     });
 });
 

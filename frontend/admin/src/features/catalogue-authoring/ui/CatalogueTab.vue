@@ -15,12 +15,11 @@ import { Button } from '@chapelure/ui/shadcn/button';
 import { PenIcon, PlusIcon, TrashIcon, TriangleAlertIcon } from 'lucide-vue-next';
 import { useI18n } from 'vue-i18n';
 
-const { addLabel, removeWarning, canAdd = true, editable = false } = defineProps<{
-    /** The add button's title, as a translation key. */
+const { addLabel, removeWarning, editable = false } = defineProps<{
+    /** What the add button reads, as a translation key. */
     addLabel: string,
     /** What deleting an entry does, as a translation key given the entry's `name`. */
     removeWarning: string,
-    canAdd?: boolean,
     editable?: boolean,
 }>();
 
@@ -61,11 +60,10 @@ async function confirmRemove(entry: T) {
             <div class="flex-1 min-w-64 flex gap-2">
                 <SearchInput @search="() => emit('refresh')"
                              v-model="search" />
-                <Button size="icon"
-                        :disabled="!canAdd"
-                        :title="$t(addLabel)"
-                        @click="() => emit('add')">
+                <!-- Labelled, so adding never reads as something the search does. -->
+                <Button @click="() => emit('add')">
                     <PlusIcon />
+                    {{ $t(addLabel) }}
                 </Button>
             </div>
         </div>

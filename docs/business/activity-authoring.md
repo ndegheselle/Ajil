@@ -32,8 +32,8 @@ edited one:
 - the duration and the number of players;
 - the pedagogical objectives;
 - the imaginary world and the theme;
-- the preparation;
-- the steps, with their instructions and resources.
+- the preparation: its material, its set-up, its advice, and its documents to print;
+- the steps, with their instructions, their resources and the stations each runs.
 
 *Annuler* drops the changes, *Enregistrer* keeps them.
 
@@ -44,6 +44,11 @@ edited one:
 - **A shared activity is not edited directly.** *Modifier* on it makes the user's own copy.
 - A new activity starts as a personal draft, and shows in
   [*Mes créations*](catalogue.md#mes-créations).
+- **A material typed for one activity stays that activity's**: *Créer « … »* adds it to the
+  catalogue for this activity only, and an import does the same with the names the catalogue
+  lacks. Another activity is offered it only once its whole name is typed, and picking it then
+  makes it common to every activity. The catalogue's *Matériel* tab gives a material to one
+  activity, or to all of them.
 - **Creating an activity is a permission**, given per structure and role
   ([Autorisations](account.md#settings)).
 

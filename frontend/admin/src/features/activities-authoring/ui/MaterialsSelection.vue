@@ -14,13 +14,16 @@ import { ref, useTemplateRef } from 'vue';
 // typed straight into its link. All of it is written with the activity.
 const selected = defineModel<ActivityMaterialData[]>({ default: () => [] });
 
+/** The activity the list is for: another activity's own materials are not offered to it. */
+const props = defineProps<{ activityId: string }>();
+
 const emit = defineEmits<{
     add: [material: MaterialData];
     create: [name: string];
     remove: [material: ActivityMaterialData];
 }>();
 
-const { search, suggestions, isNewName } = useMaterialCatalogue(selected);
+const { search, suggestions, isNewName } = useMaterialCatalogue(selected, () => props.activityId);
 
 const open = ref<boolean>(false);
 const anchor = useTemplateRef<HTMLElement>('anchor');

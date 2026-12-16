@@ -1,19 +1,23 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="T extends PickedFile">
 import FilesInput from '@chapelure/ui/files/FilesInput.vue';
 import { Button } from '@chapelure/ui/shadcn/button';
 import { Input } from '@chapelure/ui/shadcn/input';
-import type { ActivityResourceData } from '@features/activities/models/step';
-import { useStepResources } from '@features/activities-authoring/composables/useStepResources';
-import { ACCEPTED_RESOURCE_TYPES, resourcePreviewOf } from '@features/activities-authoring/models/step.edit';
+import { usePickedFiles } from '@features/activities-authoring/composables/usePickedFiles';
+import {
+    ACCEPTED_RESOURCE_TYPES,
+    resourcePreviewOf,
+    type FileOwner,
+    type PickedFile,
+} from '@features/activities-authoring/models/step.edit';
 import { CircleOffIcon, FileIcon, FileTextIcon, TrashIcon } from 'lucide-vue-next';
 
-/** A picked file is stored against this step when the activity is saved. */
-const props = defineProps<{ stepId: string }>();
+/** A picked file is stored against this step, or the activity, when the activity is saved. */
+const props = defineProps<{ owner: FileOwner }>();
 
-/** Stored resources, and picked ones carrying their file until the save uploads it. */
-const selected = defineModel<ActivityResourceData[]>({ default: () => [] });
+/** Stored files, and picked ones carrying their file until the save uploads it. */
+const selected = defineModel<T[]>({ default: () => [] });
 
-const { add, remove } = useStepResources(selected, () => props.stepId);
+const { add, remove } = usePickedFiles(selected, () => props.owner);
 </script>
 
 <template>

@@ -120,11 +120,18 @@ class _Materials extends StatelessWidget {
       );
     }
 
-    FTileMixin item(ActivityMaterial material) => .tile(
-      prefix: const Icon(FLucideIcons.package),
-      title: Text(material.name),
-      subtitle: material.quantity.isEmpty ? null : Text(material.quantity),
-    );
+    FTileMixin item(ActivityMaterial material) {
+      // Under the name: how much of it, then what becomes of it once the activity is over.
+      final details = [
+        if (material.quantity.isNotEmpty) material.quantity,
+        if (material.management case final management?) context.t.activities.management[management.name]!,
+      ].join(' · ');
+      return .tile(
+        prefix: const Icon(FLucideIcons.package),
+        title: Text(material.name),
+        subtitle: details.isEmpty ? null : Text(details),
+      );
+    }
 
     return _TabBody(
       children: [

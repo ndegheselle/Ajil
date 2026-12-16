@@ -34,8 +34,9 @@ import {
     ImaginaryRule,
     SUMMARY_MAX_LENGTH,
 } from '@features/activities/models/activity';
-import { type ActivityStepData } from '@features/activities/models/step';
+import { StepKind, type ActivityStepData } from '@features/activities/models/step';
 import { type ActivityWorkshopData } from '@features/activities/models/workshop';
+import ResourcesSelection from '@features/activities-authoring/ui/ResourcesSelection.vue';
 import MaterialsSelection from '@features/activities-authoring/ui/MaterialsSelection.vue';
 import SectionsMenuModal from '@features/activities-authoring/ui/SectionsMenu.modal.vue';
 import SectionsMenu, { type SectionEntry } from '@features/activities-authoring/ui/SectionsMenu.vue';
@@ -51,17 +52,19 @@ import {
     ClipboardCheckIcon,
     ClipboardListIcon,
     GraduationCapIcon,
+    HammerIcon,
     LibraryIcon,
+    LightbulbIcon,
     ListOrderedIcon,
     MapPinIcon,
     MessageSquareIcon,
     PackageOpenIcon,
     PenIcon,
+    PrinterIcon,
     PlusIcon,
     SaveIcon,
     ScrollTextIcon,
     ShapesIcon,
-    ShieldAlertIcon,
     SparklesIcon,
     TableOfContentsIcon,
     ThumbsUpIcon,
@@ -96,6 +99,8 @@ const {
     locationOptions,
     locations,
     timing,
+    setupSteps,
+    stepTips,
     errors,
     save,
     changeState,
@@ -119,7 +124,7 @@ const workshopModal = useTemplateRef<IEditModal<ActivityWorkshopData>>('workshop
 const sectionsModal = useTemplateRef<InstanceType<typeof SectionsMenuModal>>('sectionsModal');
 
 const familyTab = ref('classification');
-const preparationTab = ref('safety');
+const preparationTab = ref('materials');
 
 // A tabbed panel's entries open their tab, then bring the panel into view.
 function tabEntry(tab: Ref<string>, anchor: string, key: string, label: string, icon: Component): SectionEntry {
@@ -157,8 +162,10 @@ const sections: SectionEntry[] = [
         icon: ClipboardCheckIcon,
         anchor: 'section-preparation',
         children: [
-            preparationEntry('safety', 'activities.families.safety', ShieldAlertIcon),
             preparationEntry('materials', 'activities.materials.title', PackageOpenIcon),
+            preparationEntry('setup', 'activities.authoring.setup.title', HammerIcon),
+            preparationEntry('advice', 'activities.tips.title', LightbulbIcon),
+            preparationEntry('documents', 'activities.authoring.documents.title', PrinterIcon),
         ],
     },
     { key: 'workshops', label: 'activities.workshops.title', icon: BookOpenIcon, anchor: 'section-workshops' },
@@ -514,17 +521,6 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
                     <Panel id="section-preparation" class="scroll-mt-16">
                         <Tabs v-model="preparationTab">
                             <TabsList class="w-full">
-                                <TabsTrigger value="safety">
-                                    <Tooltip>
-                                        <TooltipTrigger as-child>
-                                            <span class="flex items-center gap-1.5">
-                                                <ShieldAlertIcon class="text-muted-foreground" />
-                                                <span class="sr-only sm:not-sr-only">{{ $t('activities.families.safety') }}</span>
-                                            </span>
-                                        </TooltipTrigger>
-                                        <TooltipContent class="sm:hidden">{{ $t('activities.families.safety') }}</TooltipContent>
-                                    </Tooltip>
-                                </TabsTrigger>
                                 <TabsTrigger value="materials">
                                     <Tooltip>
                                         <TooltipTrigger as-child>
@@ -536,18 +532,103 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
                                         <TooltipContent class="sm:hidden">{{ $t('activities.materials.title') }}</TooltipContent>
                                     </Tooltip>
                                 </TabsTrigger>
+                                <TabsTrigger value="setup">
+                                    <Tooltip>
+                                        <TooltipTrigger as-child>
+                                            <span class="flex items-center gap-1.5">
+                                                <HammerIcon class="text-muted-foreground" />
+                                                <span class="sr-only sm:not-sr-only">{{ $t('activities.authoring.setup.title') }}</span>
+                                            </span>
+                                        </TooltipTrigger>
+                                        <TooltipContent class="sm:hidden">{{ $t('activities.authoring.setup.title') }}</TooltipContent>
+                                    </Tooltip>
+                                </TabsTrigger>
+                                <TabsTrigger value="advice">
+                                    <Tooltip>
+                                        <TooltipTrigger as-child>
+                                            <span class="flex items-center gap-1.5">
+                                                <LightbulbIcon class="text-muted-foreground" />
+                                                <span class="sr-only sm:not-sr-only">{{ $t('activities.tips.title') }}</span>
+                                            </span>
+                                        </TooltipTrigger>
+                                        <TooltipContent class="sm:hidden">{{ $t('activities.tips.title') }}</TooltipContent>
+                                    </Tooltip>
+                                </TabsTrigger>
+                                <TabsTrigger value="documents">
+                                    <Tooltip>
+                                        <TooltipTrigger as-child>
+                                            <span class="flex items-center gap-1.5">
+                                                <PrinterIcon class="text-muted-foreground" />
+                                                <span class="sr-only sm:not-sr-only">{{ $t('activities.authoring.documents.title') }}</span>
+                                            </span>
+                                        </TooltipTrigger>
+                                        <TooltipContent class="sm:hidden">{{ $t('activities.authoring.documents.title') }}</TooltipContent>
+                                    </Tooltip>
+                                </TabsTrigger>
                             </TabsList>
 
-                            <TabsContent value="safety" class="flex flex-col gap-2 p-3">
-                                <TagSelect :items="safetyInstructions" class="w-full" displayKey="name" keyBy="id"
-                                    v-model="activity.safety.instructions" />
-                                <FieldError :error="errors.get('safety_instructions')" />
-                            </TabsContent>
-
                             <TabsContent value="materials" class="flex flex-col gap-2 p-3">
-                                <MaterialsSelection v-model="activity.materials" @add="addMaterial" @create="createMaterial"
+                                <MaterialsSelection v-model="activity.materials" :activity-id="activity.id" @add="addMaterial" @create="createMaterial"
                                     @remove="removeMaterial" />
                                 <FieldError :error="errors.get('materials')" />
+                            </TabsContent>
+
+                            <!-- The steps preparing the game, edited here as in the steps' panel: they stay
+                                 steps, numbered by their place among all of them. -->
+                            <TabsContent value="setup" class="flex flex-col gap-4 p-3">
+                                <p class="text-sm text-muted-foreground">{{ $t('activities.authoring.setup.hint') }}</p>
+                                <div class="flex flex-wrap items-end gap-4">
+                                    <Field label="activities.fields.gatherDuration" :error="errors.get('gather_duration')" class="md:w-64">
+                                        <InputGroup>
+                                            <InputGroupInput type="number" min="0" v-model.number="activity.gatherDuration" />
+                                            <InputGroupAddon align="inline-end">{{ $t('activities.authoring.steps.minutes') }}</InputGroupAddon>
+                                        </InputGroup>
+                                    </Field>
+                                    <span class="ms-auto text-sm text-muted-foreground">
+                                        {{ $t('activities.fields.preparationTime') }} {{ $t('activities.minutes', { minutes: timing.preparation }) }}
+                                    </span>
+                                </div>
+                                <Button variant="outline" @click="() => editStep(newStep(StepKind.PREPARE))">
+                                    <PlusIcon />
+                                    {{ $t('activities.authoring.setup.add') }}
+                                </Button>
+                                <List v-if="setupSteps.length" :items="setupSteps" v-slot="{ item }">
+                                    <StepSummary :index="item.index" :step="item.step" />
+
+                                    <div class="flex gap-2">
+                                        <Button variant="destructive" size="icon" @click="() => confirmRemoveStep(item.step)">
+                                            <TrashIcon />
+                                        </Button>
+                                        <Button variant="secondary" size="icon" @click="() => editStep(item.step)">
+                                            <PenIcon />
+                                        </Button>
+                                    </div>
+                                </List>
+                                <p v-else class="text-muted-foreground">{{ $t('activities.authoring.setup.empty') }}</p>
+                            </TabsContent>
+
+                            <!-- The tips belong to the steps and are written there: listed here, they say what the
+                                 app's Conseils tab will show beside the safety instructions. -->
+                            <TabsContent value="advice" class="flex flex-col gap-4 p-3">
+                                <Field label="activities.fields.safetyInstructions" :error="errors.get('safety_instructions')">
+                                    <TagSelect :items="safetyInstructions" class="w-full" displayKey="name" keyBy="id"
+                                        v-model="activity.safety.instructions" />
+                                </Field>
+                                <Field label="activities.authoring.advice.stepTips">
+                                    <List v-if="stepTips.length" :items="stepTips" v-slot="{ item }">
+                                        <div class="flex-1 min-w-0">
+                                            <b>{{ item.name }}</b>
+                                            <div class="text-xs text-muted-foreground line-clamp-2" v-html="item.description"></div>
+                                        </div>
+                                    </List>
+                                    <p v-else class="text-sm text-muted-foreground">{{ $t('activities.authoring.advice.noStepTips') }}</p>
+                                </Field>
+                            </TabsContent>
+
+                            <TabsContent value="documents" class="flex flex-col gap-2 p-3">
+                                <p class="text-sm text-muted-foreground">{{ $t('activities.authoring.documents.hint') }}</p>
+                                <ResourcesSelection v-model="activity.documents" :owner="{ activity: activity.id }" />
+                                <FieldError :error="errors.get('documents')" />
                             </TabsContent>
                         </Tabs>
                     </Panel>
@@ -593,12 +674,6 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
                                 · {{ $t('activities.fields.playTime') }} {{ $t('activities.minutes', { minutes: timing.play }) }}
                             </span>
                         </h2>
-                        <Field label="activities.fields.gatherDuration" :error="errors.get('gather_duration')" class="md:w-64">
-                            <InputGroup>
-                                <InputGroupInput type="number" min="0" v-model.number="activity.gatherDuration" />
-                                <InputGroupAddon align="inline-end">{{ $t('activities.authoring.steps.minutes') }}</InputGroupAddon>
-                            </InputGroup>
-                        </Field>
                         <Button @click="() => editStep(newStep())">
                             <PlusIcon />
                             {{ $t('actions.add') }}
@@ -640,7 +715,7 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
                 </div>
             </div>
         </Container>
-        <StepEditModal ref="stepModal" :materials="activity.materials" :tips="tips" />
+        <StepEditModal ref="stepModal" :materials="activity.materials" :workshops="activity.workshops" :tips="tips" />
         <WorkshopEditModal ref="workshopModal" :materials="activity.materials" />
         <SectionsMenuModal ref="sectionsModal" :entries="sections" />
     </TooltipProvider>

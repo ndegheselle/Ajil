@@ -125,7 +125,7 @@ then, it is ready once [its checklist](#preparing-an-activity) is all ticked
 ### Preparing an activity
 
 **A saved activity's page lists what it needs prepared**, under *À préparer*, read from the
-activity as it is now: its own material, then each workshop's, under *Atelier · Le laboratoire*,
+activity as it is now: its own material, then each station's, under *Station · Le laboratoire*,
 then its set-up — its steps preparing the game, under *Mise en place*. A material reads its name
 and its quantity.
 

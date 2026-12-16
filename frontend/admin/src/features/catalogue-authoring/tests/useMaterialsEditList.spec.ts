@@ -1,15 +1,19 @@
-import type { MaterialData } from '@features/activities/models/material';
+import { MaterialCategory, MaterialManagement, type MaterialData } from '@features/activities/models/material';
 import { useMaterialsEditList } from '@features/catalogue-authoring/composables/useMaterialsEditList';
+import type { ActivityChoice } from '@features/catalogue-authoring/models/catalogue.edit';
 import { aCatalogueMaterial, fakeCrud, withSetup } from '@tests';
 import { flushPromises } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// A rename is written as its field is left, so a refused one has to put the field back: nothing
-// else would, and the list would go on showing a name the catalogue does not hold.
+// A rename is written as its field is left, and a category or management mode as it is picked, so a refused write
+// has to put the row back: nothing else would, and the list would go on showing what the
+// catalogue does not hold.
 
 const materials = fakeCrud<MaterialData>();
+const activities = fakeCrud<ActivityChoice>();
 vi.mock('@features/catalogue-authoring/api/materials.api', () => ({
     get materialsApi() { return materials; },
+    get activityChoicesApi() { return activities; },
 }));
 
 async function setup() {
@@ -72,25 +76,67 @@ describe('renameMaterial', () => {
     });
 });
 
-describe('createMaterial', () => {
-    it('adds the searched name, trimmed, and clears the search', async () => {
+describe('changeChoice', () => {
+    it('writes the category picked', async () => {
         const subject = await setup();
+        const [rope] = subject.paginated.value.items;
 
-        subject.search.value = '  Chalk ';
-        await subject.createMaterial();
+        await subject.changeChoice(rope!.id, 'category', MaterialCategory.SPORT);
 
-        expect(materials.items.map(material => material.name)).toContain('Chalk');
-        expect(subject.search.value).toBe('');
+        expect(materials.items[0]!.category).toBe(MaterialCategory.SPORT);
     });
 
-    it('keeps the name typed when the backend refuses it', async () => {
+    it('writes none when the category is taken off', async () => {
         const subject = await setup();
-        materials.failNextWith({ name: { code: 'validation_not_unique' } });
+        const [rope] = subject.paginated.value.items;
+        await subject.changeChoice(rope!.id, 'category', MaterialCategory.SPORT);
 
-        subject.search.value = 'Rope';
-        await subject.createMaterial();
+        await subject.changeChoice(rope!.id, 'category', null);
 
-        expect(materials.items).toHaveLength(1);
-        expect(subject.search.value).toBe('Rope');
+        expect(materials.items[0]!.category).toBeNull();
+    });
+
+    it('puts the saved category back when the backend refuses the new one', async () => {
+        const subject = await setup();
+        const [rope] = subject.paginated.value.items;
+        await subject.changeChoice(rope!.id, 'category', MaterialCategory.SPORT);
+        materials.failNextWith({ category: { code: 'validation_invalid_value' } });
+
+        await subject.changeChoice(rope!.id, 'category', MaterialCategory.KITCHEN);
+
+        expect(rope!.category).toBe(MaterialCategory.SPORT);
+    });
+
+    it('puts back only the management mode when the backend refuses it, keeping the category', async () => {
+        const subject = await setup();
+        const [rope] = subject.paginated.value.items;
+        await subject.changeChoice(rope!.id, 'category', MaterialCategory.SPORT);
+        materials.failNextWith({ management: { code: 'validation_invalid_value' } });
+
+        await subject.changeChoice(rope!.id, 'management', MaterialManagement.REUSABLE);
+
+        expect(rope).toMatchObject({ category: MaterialCategory.SPORT, management: null });
+    });
+
+    it('gives a material to an activity, and makes it common again', async () => {
+        const subject = await setup();
+        const [rope] = subject.paginated.value.items;
+
+        await subject.changeChoice(rope!.id, 'activity', 'act-1');
+        expect(materials.items[0]!.activity).toBe('act-1');
+
+        await subject.changeChoice(rope!.id, 'activity', '');
+        expect(materials.items[0]!.activity).toBe('');
+    });
+
+    it('keeps the category when the name is renamed', async () => {
+        const subject = await setup();
+        const [rope] = subject.paginated.value.items;
+        await subject.changeChoice(rope!.id, 'category', MaterialCategory.SPORT);
+
+        rope!.name = 'Long rope';
+        await subject.renameMaterial(rope!.id, rope!.name);
+
+        expect(materials.items[0]).toMatchObject({ name: 'Long rope', category: MaterialCategory.SPORT });
     });
 });

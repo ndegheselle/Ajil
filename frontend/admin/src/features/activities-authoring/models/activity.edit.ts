@@ -7,8 +7,9 @@ import {
     type FieldErrors,
     type FilterGroup,
 } from "@chapelure/core";
-import { ActivityState, emptyDevelopment, type ActivityData } from "@features/activities/models/activity";
+import { ActivityState, emptyDevelopment, type ActivityData, type ActivityDocumentData } from "@features/activities/models/activity";
 import type { ActivityMaterialData, MaterialData } from "@features/activities/models/material";
+import { NO_CATALOGUE_EDITS, type CatalogueEdits } from "@features/activities-authoring/models/material.edit";
 import type { ActivityResourceData, ActivityStepData } from "@features/activities/models/step";
 import type { ActivityWorkshopData } from "@features/activities/models/workshop";
 
@@ -56,6 +57,7 @@ export function createEmptyActivity(): ActivityData {
         steps: [],
         materials: [],
         workshops: [],
+        documents: [],
     };
 
     return blank as ActivityData;
@@ -134,6 +136,7 @@ export interface ActivityRecords {
     step: ActivityStepData;
     resource: ActivityResourceData;
     workshop: ActivityWorkshopData;
+    document: ActivityDocumentData;
 }
 
 type RecordName = keyof ActivityRecords;
@@ -150,6 +153,7 @@ export type ActivityWrite =
     | Write<'step'>
     | Write<'resource'>
     | Write<'workshop'>
+    | Write<'document'>
     | (Write<'activity'> & { visual?: File });
 
 /**
@@ -158,29 +162,33 @@ export type ActivityWrite =
  *
  * - A new activity is created bare first: everything else points at it, and it cannot list
  *   records that do not exist yet.
+ * - A station comes before the steps, since a step may name it.
+ * - A document is created with its file, once the activity it points at exists.
  * - A new step is created without its files, since they point at it, and lists them once they
  *   are created.
  * - The activity's own update comes last but for the deletes: its lists name every record above.
  * - A record it no longer lists is deleted only after that update. `activities.steps` cascades:
  *   PocketBase deletes the record *holding* the relation once a deleted id leaves it with none,
- *   so deleting a step still listed — the last one — would take the activity with it.
+ *   so deleting a step still listed — the last one — would take the activity with it. A dropped
+ *   document is deleted there too: nothing else would reclaim it.
  *
  * A record is new when `original` does not hold it, gone when `edited` does not, and updated only
  * when it changed. A file is new when it carries the picked `file`, which a read never does.
  *
  * @param original the activity as it was read, or null for one never saved
  * @param edited the activity as the form holds it, each new record under the id to create it with
- * @param newMaterials names added to the catalogue while editing: the ones a link still uses are
- *                     created, the rest were picked and then taken off again
+ * @param catalogue the catalogue's changes while editing: the names added, and the other activities'
+ *                  materials picked, made common. Only the ones a link still uses are written: the
+ *                  rest were picked and then taken off again
  * @param visual a cover to store with the activity
  */
 export function activityWrites(
     original: ActivityData | null,
     edited: ActivityData,
-    newMaterials: MaterialData[] = [],
+    catalogue: CatalogueEdits = NO_CATALOGUE_EDITS,
     visual?: File,
 ): ActivityWrite[] {
-    const bare = { ...edited, steps: [], materials: [], workshops: [] };
+    const bare = { ...edited, steps: [], materials: [], workshops: [], documents: [] };
     const before = original ?? bare;
 
     const linked = new Set(edited.materials.map(link => link.material));
@@ -188,21 +196,26 @@ export function activityWrites(
     const pickedFiles = edited.steps.flatMap(step => step.resources.filter(resource => resource.file));
 
     return [
-        ...newMaterials.filter(material => linked.has(material.id)).map(creating('catalogue')),
+        ...catalogue.created.filter(material => linked.has(material.id)).map(creating('catalogue')),
+        ...catalogue.shared.filter(material => linked.has(material.id))
+            .map(material => updating('catalogue')({ id: material.id, activity: '' })),
         ...(original ? [] : [{ record: 'activity', kind: 'create', data: bare } satisfies ActivityWrite]),
         ...added(before.materials, edited.materials).map(creating('material')),
         ...changed(before.materials, edited.materials).map(updating('material')),
+        ...added(before.workshops, edited.workshops).map(creating('workshop')),
+        ...changed(before.workshops, edited.workshops).map(updating('workshop')),
         ...newSteps.map(step => creating('step')({ ...step, resources: [] })),
         ...pickedFiles.map(creating('resource')),
         ...newSteps.filter(step => step.resources.length)
             .map(step => updating('step')({ id: step.id, resources: step.resources })),
         ...changed(before.steps, edited.steps).map(updating('step')),
-        ...added(before.workshops, edited.workshops).map(creating('workshop')),
-        ...changed(before.workshops, edited.workshops).map(updating('workshop')),
+        ...added(before.documents, edited.documents).map(creating('document')),
+        ...changed(before.documents, edited.documents).map(updating('document')),
         { record: 'activity', kind: 'update', id: edited.id, data: edited, ...(visual ? { visual } : {}) },
         ...dropped(before.steps, edited.steps).map(removing('step')),
         ...dropped(before.workshops, edited.workshops).map(removing('workshop')),
         ...dropped(before.materials, edited.materials).map(removing('material')),
+        ...dropped(before.documents, edited.documents).map(removing('document')),
     ];
 }
 
@@ -240,12 +253,13 @@ function dropped<T extends BaseEntity>(before: T[], after: T[]): string[] {
 }
 
 /** The list a record shows under on the form. */
-const LIST_OF: Record<Exclude<RecordName, 'activity'>, 'materials' | 'steps' | 'workshops'> = {
+const LIST_OF: Record<Exclude<RecordName, 'activity'>, 'materials' | 'steps' | 'workshops' | 'documents'> = {
     catalogue: 'materials',
     material: 'materials',
     step: 'steps',
     resource: 'steps',
     workshop: 'workshops',
+    document: 'documents',
 };
 
 /**

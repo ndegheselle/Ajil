@@ -5,7 +5,6 @@
         "title": "Administration"
     },
     "sidebar": {
-        "open": "Ouvrir le menu",
-        "close": "Fermer le menu"
+        "toggle": "Afficher ou masquer le menu"
     }
 }
