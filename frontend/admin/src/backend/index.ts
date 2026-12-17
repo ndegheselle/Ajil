@@ -14,8 +14,11 @@ import {
 
 declare global {
     interface Window {
-        /** Set by /config.js, which the image writes when it starts. Empty on the dev server. */
-        runtimeConfig?: { apiUrl?: string };
+        /**
+         * Set by /config.js, which the image writes when it starts: the API to call, and the version
+         * deployed with its commit, empty outside a deploy. Absent on the dev server.
+         */
+        runtimeConfig?: { apiUrl?: string; version?: string; commit?: string };
     }
 }
 

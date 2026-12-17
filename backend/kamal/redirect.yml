@@ -2,10 +2,10 @@
 # domain, sent on to the one that is. Its hostnames and rules are in redirect.<environment>.yml;
 # how the rules read is in backend/redirect/docker-entrypoint.d/40-write-redirects.sh.
 #
-# The image is ghcr.io/ndegheselle/ajil-redirect:<commit>, built by the deploy workflow with the
+# The image is ghcr.io/ndegheselle/ajil-redirect:<version>, built by the deploy workflow with the
 # label service=ajil-redirect. Run from backend/, through scripts/deploy.sh:
 #
-#   kamal deploy -c kamal/redirect.yml -d production --version <commit> --skip-push
+#   kamal deploy -c kamal/redirect.yml -d production --version v1.4.0 --skip-push
 <%= ERB.new(File.read("kamal/shared.yml")).result %>
 
 service: ajil-redirect

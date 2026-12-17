@@ -63,7 +63,9 @@
         "account": "My account",
         "settings": "Settings",
         "notifications": "Notifications",
-        "open": "Open my space"
+        "open": "Open my space",
+        "version": "Version {version}",
+        "versionUnknown": "unknown"
     },
     "preferences": {
         "title": "My preferences",
