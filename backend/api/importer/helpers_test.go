@@ -9,9 +9,10 @@ import (
 	"testing"
 )
 
-// The fiche docs/user/import documents, as the assistant writes it.
+// The example fiche of the import guide, as the assistant writes it. The guide is on Confluence;
+// this copy is the tests' fixture.
 func exampleFiche(t testing.TB) map[string]any {
-	data, err := os.ReadFile("../../../docs/user/import/example/130973697/activity.json")
+	data, err := os.ReadFile("testdata/130973697/activity.json")
 	if err != nil {
 		t.Fatal(err)
 	}

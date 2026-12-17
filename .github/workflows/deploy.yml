@@ -3,8 +3,8 @@
 #   git tag v1.4.0 && git push origin v1.4.0
 #   gh workflow run deploy.yml --ref v1.4.0 -f environment=staging -f api=true -f admin=false -f app=true
 #
-# Every run is on a vX.Y.Z tag: anything else fails at once. A push of the tag runs the check of
-# both apps, then builds the four images and pushes them to GHCR, tagged with the commit and with
+# Every run is on a vX.Y.Z tag: anything else fails at once. A push of the tag runs check.yml,
+# then builds the four images and pushes them to GHCR, tagged with the commit and with
 # the version, and deploys nothing. A run by hand (Actions > deploy > Run workflow, from the tag)
 # deploys the services ticked to the environment chosen, the redirects with them: it builds any
 # of their images still missing, then runs backend/scripts/deploy.sh here, which deploys them
