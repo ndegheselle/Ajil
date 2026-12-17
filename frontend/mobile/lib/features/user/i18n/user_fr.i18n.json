@@ -63,7 +63,9 @@
         "account": "Mon compte",
         "settings": "Paramètres",
         "notifications": "Notifications",
-        "open": "Ouvrir mon espace"
+        "open": "Ouvrir mon espace",
+        "version": "Version {version}",
+        "versionUnknown": "inconnue"
     },
     "preferences": {
         "title": "Mes préférences",

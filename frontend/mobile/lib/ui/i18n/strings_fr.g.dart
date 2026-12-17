@@ -1466,6 +1466,12 @@ class Translations$user$menu$fr {
 
 	/// fr: 'Ouvrir mon espace'
 	String get open => 'Ouvrir mon espace';
+
+	/// fr: 'Version {version}'
+	String version({required Object version}) => 'Version ${version}';
+
+	/// fr: 'inconnue'
+	String get versionUnknown => 'inconnue';
 }
 
 // Path: user.preferences
@@ -1972,6 +1978,8 @@ extension on Translations {
 			'user.menu.settings' => 'Paramètres',
 			'user.menu.notifications' => 'Notifications',
 			'user.menu.open' => 'Ouvrir mon espace',
+			'user.menu.version' => ({required Object version}) => 'Version ${version}',
+			'user.menu.versionUnknown' => 'inconnue',
 			'user.preferences.title' => 'Mes préférences',
 			'user.preferences.language' => 'Langue',
 			'user.preferences.theme' => 'Thème',

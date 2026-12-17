@@ -977,6 +977,8 @@ class _Translations$user$menu$en extends Translations$user$menu$fr {
 	@override String get settings => 'Settings';
 	@override String get notifications => 'Notifications';
 	@override String get open => 'Open my space';
+	@override String version({required Object version}) => 'Version ${version}';
+	@override String get versionUnknown => 'unknown';
 }
 
 // Path: user.preferences
@@ -1434,6 +1436,8 @@ extension on TranslationsEn {
 			'user.menu.settings' => 'Settings',
 			'user.menu.notifications' => 'Notifications',
 			'user.menu.open' => 'Open my space',
+			'user.menu.version' => ({required Object version}) => 'Version ${version}',
+			'user.menu.versionUnknown' => 'unknown',
 			'user.preferences.title' => 'My preferences',
 			'user.preferences.language' => 'Language',
 			'user.preferences.theme' => 'Theme',

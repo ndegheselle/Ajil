@@ -1,26 +1,41 @@
-Deploy production by pushing a version tag, and staging by pushing its branch, from your own
-machine:
+Every deploy is a version: tag the commit, push the tag, then deploy it. From your own machine:
 
 ```bash
 git tag v1.4.0 && git push origin v1.4.0
 ```
 
+Pushing the tag runs the check and builds the four images, tagged with the commit and with the
+version, and deploys nothing. Then, once it is done, deploy from *Actions > deploy > Run
+workflow*: choose the tag under *Use workflow from*, the environment, and tick the services. Or
+with the GitHub CLI:
+
 ```bash
-git push origin main:staging
+gh workflow run deploy.yml --ref v1.4.0 -f environment=staging
 ```
 
-The workflow builds the four images, pushes them to GHCR tagged with the commit, and deploys
-them with Kamal ([first-setup.md, step 5](first-setup.md#5-let-github-deploy)). A commit is built
-once: tagging a commit `staging` already runs deploys the very images staging tested. A version
-tag also tags the images, `ajil-api:v1.4.0` beside `ajil-api:<commit>`.
+```bash
+gh workflow run deploy.yml --ref v1.4.0 -f environment=production -f api=false -f admin=true -f app=false
+```
 
-`pb_data` is backed up before every deploy and the certificates are untouched, so a deploy is
-safe to run whenever. The api is down for a few seconds; the back office and the app are not.
+All three services are ticked unless you untick them. The redirects are deployed every time,
+last ([ADR 0033](../adr/0033-deploys-are-run-by-hand-from-a-version-tag.md)). A run from anything
+but a `vX.Y.Z` tag fails at once. A run started while the tag's build is still going waits for it,
+and finds its images: nothing is built twice ([first-setup.md, step 5](first-setup.md#5-let-github-deploy)).
+
+**Promote** a version by deploying the same tag to production. Its images are the ones staging
+ran.
+
+**Deploy the api first** when a version changes the schema, or with the services that need it.
+Services may run different versions, and nothing checks that they fit together.
+
+`pb_data` is backed up before every deploy of the api and the certificates are untouched, so a
+deploy is safe to run whenever. The api is down for a few seconds; the back office and the app
+are not.
 
 ## Kamal on your own machine
 
-Pushes deploy without it. You need it to deploy by hand, to run a command in a container, or to
-read the logs. Kamal is a Ruby gem; on Windows, install it in WSL:
+The workflow deploys without it. You need it to deploy by hand, to run a command in a container, or
+to read the logs. Kamal is a Ruby gem; on Windows, install it in WSL:
 
 ```bash
 gem install kamal -v 2.12.0
@@ -52,29 +67,29 @@ the `read:packages` scope only. Fine-grained tokens cannot read packages.
 
 ## Deploy by hand
 
-The same script as the workflow, so it skips the check, and it only works for a commit the
-workflow has already built. From `backend/`, with a tag or a commit your checkout has:
+The same script as the workflow, so it skips the check, and it only works for a version the
+workflow has already built. From `backend/`, with the tag fetched (`git fetch --tags`), and the
+services after it, all three when none is named:
 
 ```bash
 sh scripts/deploy.sh production v1.4.0
 ```
 
 ```bash
-sh scripts/deploy.sh staging origin/staging
+sh scripts/deploy.sh staging v1.4.0 admin app
 ```
 
 ## Roll back
 
-Production rolls back by deploying the previous tag by hand, as above, or by re-running that
-tag's deploy in the *Actions* tab. Its images are still in GHCR, so nothing is rebuilt. Staging
-rolls back by pushing the older commit to its branch:
+Deploy the previous tag, as above or by hand, for the services that need it. Its images are
+still in GHCR, so nothing is rebuilt.
 
-```bash
-git push --force origin <commit>:staging
-```
+A run from a tag uses the workflow as it was at that tag. A tag from before deploys were run from
+Actions, `v1.0.0` among them, has a workflow that deploys nothing when run: deploy it
+[by hand](#deploy-by-hand).
 
-Either way, the database keeps the schema of the newer version. To bring it back too, restore
-the backup taken before it ([first-setup.md, step 9](first-setup.md#restore-a-backup)).
+The database keeps the schema of the newer version. To bring it back too, restore the backup
+taken before it ([first-setup.md, step 9](first-setup.md#restore-a-backup)).
 
 A version from before the redirect service (`backend/kamal/redirect.yml`) gives the bare domain
 to the app, and its `lubriciel.ovh` names to the app, the back office and the api: kamal-proxy
@@ -91,5 +106,6 @@ The hostnames are in `backend/kamal/<service>.<environment>.yml`. The API's is a
 `API_URL` both apps write to their `config.js` when they start, so changing it changes theirs.
 A hostname that only redirects, a bare domain or another domain, is listed in
 `redirect.<environment>.yml` with its rule, and is served by nothing else.
-Point DNS at the server first, then commit and deploy: kamal-proxy gets the new certificates on
-its own. No rebuild is needed.
+Point DNS at the server first, then commit, tag and deploy the services whose hostname changed;
+the redirects go with any of them, and both apps with the API's. kamal-proxy gets the new
+certificates on its own. No code changes.

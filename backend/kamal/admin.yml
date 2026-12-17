@@ -1,9 +1,9 @@
 # The back office, on ADMIN_DOMAIN. Its hostname is in admin.<environment>.yml.
 #
-# The image is ghcr.io/ndegheselle/ajil-admin:<commit>, built by the deploy workflow with the
+# The image is ghcr.io/ndegheselle/ajil-admin:<version>, built by the deploy workflow with the
 # label service=ajil-admin. Run from backend/, through scripts/deploy.sh:
 #
-#   kamal deploy -c kamal/admin.yml -d production --version <commit> --skip-push
+#   kamal deploy -c kamal/admin.yml -d production --version v1.4.0 --skip-push
 <%= ERB.new(File.read("kamal/shared.yml")).result %>
 
 service: ajil-admin

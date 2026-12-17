@@ -24,6 +24,7 @@ func main() {
 
 	hooks.Register(app)
 	importer.Register(app)
+	registerVersionRoute(app)
 	registerSeedCommand(app)
 	registerScrubCommand(app)
 

@@ -2,6 +2,7 @@ import 'package:ajil/features/notifications/routes.dart';
 import 'package:ajil/features/user/models/preferences.dart';
 import 'package:ajil/features/user/routes.dart';
 import 'package:ajil/features/user/state/preferences.dart';
+import 'package:ajil/features/user/state/release.dart';
 import 'package:ajil/features/user/state/session.dart';
 import 'package:ajil/ui/i18n/strings.g.dart';
 import 'package:ajil/ui/overlays/sheet.dart';
@@ -28,6 +29,7 @@ class MySpacePage extends ConsumerWidget {
     final user = ref.watch(sessionProvider).value;
     final preferences = ref.watch(preferencesProvider);
     final preferencesNotifier = ref.read(preferencesProvider.notifier);
+    final release = ref.watch(releaseProvider);
     String languageName(String language) => t.user.preferences.languages[language]!;
     String themeName(ThemeChoice theme) => t.user.preferences.themes[theme.name]!;
 
@@ -68,7 +70,7 @@ class MySpacePage extends ConsumerWidget {
           FTileGroup(
             label: Text(t.user.account.title),
             children: [
-                            FSelectMenuTile<String>.fromMap(
+              FSelectMenuTile<String>.fromMap(
                 {for (final language in _languages) languageName(language): language},
                 prefix: const Icon(FLucideIcons.languages),
                 title: Text(t.user.preferences.language),
@@ -99,6 +101,13 @@ class MySpacePage extends ConsumerWidget {
                 onPress: logout,
               ),
             ],
+          ),
+          // Which version a user runs, for when they report a problem (ADR 0039).
+          Center(
+            child: Text(
+              t.user.menu.version(version: release.label ?? t.user.menu.versionUnknown),
+              style: context.captionText,
+            ),
           ),
         ],
       ),

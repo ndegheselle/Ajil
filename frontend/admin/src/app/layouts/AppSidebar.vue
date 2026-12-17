@@ -2,6 +2,7 @@
 import {
     Sidebar,
     SidebarContent,
+    SidebarFooter,
     SidebarGroup,
     SidebarGroupLabel,
     SidebarHeader,
@@ -13,6 +14,7 @@ import {
 import { routesNames as authoringRoutesNames } from '@features/activities-authoring/routes';
 import { routesNames as catalogueRoutesNames } from '@features/catalogue-authoring/routes';
 import { useAuth } from '@features/user/composables/useAuth';
+import Versions from '@features/version/ui/Versions.vue';
 import { Role } from '@features/user/models/user';
 import { LibraryBigIcon, PencilLineIcon } from 'lucide-vue-next';
 import { watch } from 'vue';
@@ -66,5 +68,9 @@ const activeClass = 'bg-sidebar-accent font-medium text-sidebar-accent-foregroun
                 </SidebarMenu>
             </SidebarGroup>
         </SidebarContent>
+        <!-- Hidden while the menu is folded to its icons: there is no room for it. -->
+        <SidebarFooter class="group-data-[collapsible=icon]:hidden">
+            <Versions />
+        </SidebarFooter>
     </Sidebar>
 </template>

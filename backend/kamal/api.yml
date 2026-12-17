@@ -1,10 +1,10 @@
 # PocketBase, on API_DOMAIN. Its hostname is in api.<environment>.yml, one file per environment.
 #
-# The image is ghcr.io/ndegheselle/ajil-api:<commit>, built by the deploy workflow with the
+# The image is ghcr.io/ndegheselle/ajil-api:<version>, built by the deploy workflow with the
 # label service=ajil-api, which Kamal checks before running it. Run from backend/, through
 # scripts/deploy.sh, which stops the api and backs up pb_data before this deploys:
 #
-#   kamal deploy -c kamal/api.yml -d production --version <commit> --skip-push
+#   kamal deploy -c kamal/api.yml -d production --version v1.4.0 --skip-push
 <%= ERB.new(File.read("kamal/shared.yml")).result %>
 
 service: ajil-api
