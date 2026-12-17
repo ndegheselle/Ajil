@@ -2,7 +2,8 @@
 #
 # `admin` is what `npm run check` runs, in the order that fails fastest: the architecture
 # boundaries (a grep, instant), the typecheck and build (which covers the specs too), then the
-# test suite. `app` is the Flutter app's check from frontend/mobile/.
+# test suite. `app` is the Flutter app's check from frontend/mobile/. `api` runs the PocketBase
+# backend's Go tests from backend/api/.
 name: check
 
 on:
@@ -66,3 +67,23 @@ jobs:
 
       - name: Tests
         run: flutter test
+
+  api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend/api
+    steps:
+      - uses: actions/checkout@v5
+
+      # The version go.mod names, which backend/api/Dockerfile builds the deployed API with too.
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: backend/api/go.mod
+          cache-dependency-path: backend/api/go.sum
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Tests
+        run: go test ./...

@@ -6,7 +6,7 @@
 # Run by hand (Actions > deploy > Run workflow, on a branch or a tag), it only checks, builds and
 # pushes the images, and deploys nothing.
 #
-# Runs the check of both apps first, then builds the four images and pushes them to GHCR, tagged
+# Runs check.yml first, then builds the four images and pushes them to GHCR, tagged
 # with the commit, then runs backend/scripts/deploy.sh here, which deploys them with Kamal over
 # SSH: PocketBase, the back office, the clients' app and the redirects, each on the hostnames of
 # its backend/kamal/<service>.<environment>.yml.
