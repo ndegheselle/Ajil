@@ -39,6 +39,11 @@ COPY --chmod=755 deploy/backup.sh deploy/restore.sh ./
 # /backups too, for the archives of backup.sh (backend/kamal/api.yml).
 VOLUME /app/pb_data
 
+# The commit the image was built from, which the deploy workflow passes; empty in a local build.
+# Last, so a new commit rebuilds this layer only.
+ARG APP_COMMIT=""
+ENV APP_COMMIT=$APP_COMMIT
+
 EXPOSE 8090
 
 # Registered migrations under backend/api/migrations are applied on start. Automigrate is off in a

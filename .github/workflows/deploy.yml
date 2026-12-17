@@ -141,11 +141,15 @@ jobs:
           file: ${{ matrix.file }}
           push: true
           tags: ${{ env.IMAGE }}
+          # The commit, which the apps and the api show beside their version (ADR 0039). Unused by
+          # the redirects.
+          build-args: APP_COMMIT=${{ github.sha }}
           # source links the package to this repository, so it inherits its visibility and access.
-          # service is checked by Kamal before it runs the image: the service of
-          # backend/kamal/<name>.yml.
+          # revision names the commit in GHCR. service is checked by Kamal before it runs the
+          # image: the service of backend/kamal/<name>.yml.
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
             service=ajil-${{ matrix.name }}
           # Layers from earlier builds of this image, so a change to one app rebuilds little.
           cache-from: type=gha,scope=${{ matrix.name }}

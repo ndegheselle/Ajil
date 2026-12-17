@@ -55,6 +55,11 @@ COPY frontend/admin/nginx.conf /etc/nginx/conf.d/default.conf
 # starting nginx.
 COPY --chmod=755 frontend/admin/docker-entrypoint.d/ /docker-entrypoint.d/
 
+# The commit the image was built from, which the deploy workflow passes; empty in a local build.
+# Last, so a new commit rebuilds this layer only.
+ARG APP_COMMIT=""
+ENV APP_COMMIT=$APP_COMMIT
+
 EXPOSE 80
 
 CMD ["nginx", "-g", "daemon off;"]

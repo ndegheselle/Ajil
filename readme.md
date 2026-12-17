@@ -138,7 +138,9 @@ Each environment is a Kamal destination. Its hostnames are in one file per servi
 `backend/kamal/<service>.<environment>.yml`; what the services share, the server and the
 registry, is in `backend/kamal/shared.yml`. The API's hostname is also the `API_URL` that the back
 office and the clients' app read from `/config.js`, which each of their containers writes when it
-starts. The images name no environment, so the same image runs on every one.
+starts, with the version deployed and its commit, which every service shows
+([ADR 0039](docs/adr/0039-each-service-shows-the-version-it-runs.md)). The images name no
+environment, so the same image runs on every one.
 
 The server's address and the user Kamal connects as are not in git: the deploy reads them from
 `DEPLOY_HOST` and `DEPLOY_USER`, which the workflow takes from the GitHub environment's secrets.
