@@ -1,10 +1,10 @@
 # The clients' app, the Flutter web build, on APP_DOMAIN. Its hostname is in app.<environment>.yml;
 # the bare domain redirects to it (redirect.yml).
 #
-# The image is ghcr.io/ndegheselle/ajil-app:<commit>, built by the deploy workflow with the
+# The image is ghcr.io/ndegheselle/ajil-app:<version>, built by the deploy workflow with the
 # label service=ajil-app. Run from backend/, through scripts/deploy.sh:
 #
-#   kamal deploy -c kamal/app.yml -d production --version <commit> --skip-push
+#   kamal deploy -c kamal/app.yml -d production --version v1.4.0 --skip-push
 <%= ERB.new(File.read("kamal/shared.yml")).result %>
 
 service: ajil-app

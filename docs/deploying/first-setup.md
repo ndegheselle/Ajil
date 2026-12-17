@@ -75,7 +75,7 @@ they are lost, so they need no backup.
   ```
 
 - For the steps you run by hand, Kamal on your own machine, set up as in
-  [deploying.md](deploying.md#kamal-on-your-own-machine). Pushes deploy without it.
+  [deploying.md](deploying.md#kamal-on-your-own-machine). The workflow deploys without it.
 
 ## 1. Point the domain at the server
 
@@ -212,17 +212,20 @@ copy of the code on the server.
 
 ## 5. Let GitHub deploy
 
-From here on, pushing a version tag, `v1.4.0` say, deploys production.
-[.github/workflows/deploy.yml](../../.github/workflows/deploy.yml) runs the same check as every
-other push. If it passes, it builds the images and pushes them to GHCR, then runs
+From here on, every deploy is a version tag, `v1.4.0` say
+([ADR 0033](../adr/0033-deploys-are-run-by-hand-from-a-version-tag.md)). Pushing it runs
+[.github/workflows/deploy.yml](../../.github/workflows/deploy.yml), which runs the same check as
+every other push. If it passes, it builds the images and pushes them to GHCR, and stops there.
+Run by hand from the tag, the workflow deploys the services ticked: it runs
 [scripts/deploy.sh](../../backend/scripts/deploy.sh), which deploys them with Kamal over SSH:
 
-1. pulls the commit's four images on the server, while the current version keeps serving;
+1. pulls the version's images on the server, while the current version keeps serving;
 2. makes sure kamal-proxy is running, and starts it the first time;
-3. stops the api and backs up `pb_data`, except on the first deploy;
+3. when the api is ticked, stops it and backs up `pb_data`, except on the first deploy;
 4. starts the new api, and waits for it to answer. Migrations run as it starts. If it does not
    come up, the previous api is started again and the deploy stops there;
-5. deploys the back office, the clients' app and the redirects, without downtime.
+5. deploys the back office and the clients' app, if ticked, then the redirects, without
+   downtime.
 
 The api is down from step 3 to step 4, a few seconds: two PocketBase must never share one
 database.
@@ -264,7 +267,7 @@ rm github-deploy github-deploy.pub
 There is no registry token to set up. Kamal logs the server in to GHCR at each deploy, with the
 deploy job's own token, which only lives as long as the job.
 
-**Only tags deploy production.** Still in the `production` environment, under *Deployment
+**Only tags deploy.** Still in the `production` environment, under *Deployment
 branches and tags*, choose *Selected branches and tags* and add the tag rule `v*`. GitHub then
 refuses any run of the workflow that is not a version tag, whatever the workflow says. Then,
 under *Settings > Rules > Rulesets*, add a tag ruleset on `v*` that restricts creations, updates
@@ -274,10 +277,15 @@ and deletions, with yourself in the bypass list: only you can release.
 
 Confirm that DNS resolves first ([step 1](#1-point-the-domain-at-the-server)): kamal-proxy asks
 Let's Encrypt for the certificates as soon as the services are deployed, and Let's Encrypt
-rate-limits failed attempts. Then, from your own machine:
+rate-limits failed attempts. Then, from your own machine, tag the version and, once its images
+are built, deploy it:
 
 ```bash
 git tag v1.0.0 && git push origin v1.0.0
+```
+
+```bash
+gh workflow run deploy.yml --ref v1.0.0 -f environment=production
 ```
 
 Follow it under the *Actions* tab. The first deploy also starts kamal-proxy, creates
@@ -457,8 +465,8 @@ is not in the archive, so it is kept as it is.
 ## 10. Another environment on the same server
 
 A staging copy, say, on `*.staging.weareajil.com`. It is a Kamal destination: its own
-containers, its own `/var/lib/ajil/staging/`, deployed from its own branch, behind the same
-kamal-proxy. `staging` is already configured; another one is configured the same way.
+containers, its own `/var/lib/ajil/staging/`, deployed from the same version tags, behind the
+same kamal-proxy. `staging` is already configured; another one is configured the same way.
 
 **DNS.** Nothing to add: the wildcards of [step 1](#1-point-the-domain-at-the-server) already
 answer for `staging`, `app.staging`, `admin.staging` and `api.staging`, on `weareajil.com` and on
@@ -471,17 +479,17 @@ environment: `api.staging.yml`, `admin.staging.yml`, `app.staging.yml` and
 of its hostnames goes. Copy production's four for another environment. The admin and app configs
 read the API's hostname from `api.<environment>.yml`, so it is written there only.
 
-**The workflow.** [deploy.yml](../../.github/workflows/deploy.yml) deploys on a push to a
-branch listed under `on.push.branches`, `staging` included; add the environment's name there if
-it is another one. Production alone deploys from tags.
+**The workflow.** [deploy.yml](../../.github/workflows/deploy.yml) offers the environments
+listed under its `environment` input, `staging` included; add the environment's name there if it
+is another one.
 
 **GitHub.** Create an environment named `staging` with the same four secrets as
 [step 5](#5-let-github-deploy): the same key, host, user and known hosts will do, or a key of
-its own. Its deployment rule is the branch `staging`. Then push the branch from your own
-machine:
+its own. Its deployment rule is the tag rule `v*`, as production's. Then deploy a version to it
+from your own machine:
 
 ```bash
-git push origin main:staging
+gh workflow run deploy.yml --ref v1.4.0 -f environment=staging
 ```
 
 **PocketBase.** Its own superuser and settings, as in [step 7](#7-set-up-pocketbase), on
@@ -543,8 +551,11 @@ down from step 3 to the end of the deploy, so build the images first.
    its commands. `DEPLOY_KEY`, `DEPLOY_HOST`, `DEPLOY_USER` and `DEPLOY_KNOWN_HOSTS` stay as
    they are.
 
-2. **Build the images** of the commit you will release, without deploying it: *Actions > deploy
-   > Run workflow* on `main`.
+2. **Build the images** of the version you will release, without deploying it: push its tag.
+
+   ```bash
+   git tag v1.4.0 <commit> && git push origin v1.4.0
+   ```
 
 3. **Stop the old stack** on the server, from the old checkout's `backend/`, after a last backup:
 
@@ -564,17 +575,17 @@ down from step 3 to the end of the deploy, so build the images first.
    sudo systemctl disable --now caddy
    ```
 
-6. **Release** the commit built in step 2. Its images are found, not rebuilt, so the deploy
+6. **Deploy** the version built in step 2. Its images are found, not rebuilt, so the deploy
    takes a minute:
 
    ```bash
-   git tag v1.4.0 <commit> && git push origin v1.4.0
+   gh workflow run deploy.yml --ref v1.4.0 -f environment=production
    ```
 
 Once it works ([step 8](#8-check-it-works)), remove what is left: the old checkout, Caddy
 (`sudo apt remove caddy`), and the GHCR login (`docker logout ghcr.io`), which Kamal renews at
 each deploy. Staging moves the same way, from its own checkout into `/var/lib/ajil/staging/`,
-with a push to its branch in step 6.
+with `-f environment=staging` in step 6.
 
 ## When something is wrong
 
@@ -604,8 +615,9 @@ the back office or the app failed, the api is already on the new version, and th
 run the previous one: re-run the deploy once the cause is fixed. `Permission denied (publickey)`
 is the `authorized_keys` line or the `DEPLOY_*` secrets from [step 5](#5-let-github-deploy).
 
-**A deploy fails at the pull.** The commit was never built: run the workflow by hand on it. Or
-its images predate Kamal and lack the `service` label Kamal checks: they cannot be deployed.
+**A deploy fails at the pull.** The version was never built: its tag's build failed, or never
+ran. Re-run it under the *Actions* tab. Or its images predate Kamal and lack the `service` label
+Kamal checks: they cannot be deployed.
 
 **`Deploy lock found`.** A deploy was interrupted while it held Kamal's lock. Once you are sure
 no other deploy is running:

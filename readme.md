@@ -148,16 +148,21 @@ The server's address and the user Kamal connects as are not in git: the deploy r
 
 ## Deploy an update
 
-Push a version tag for production, the `staging` branch for staging. CI builds the images, pushes
-them to GHCR, and deploys them with Kamal
-([ADR 0032](docs/adr/0032-images-are-built-by-ci-and-pulled-from-ghcr.md),
-[ADR 0033](docs/adr/0033-production-deploys-from-version-tags.md)):
+Every deploy is a version tag, in staging as in production. Pushing the tag builds the images and
+pushes them to GHCR; a run of the deploy workflow from the tag deploys the services you tick with
+Kamal ([ADR 0032](docs/adr/0032-images-are-built-by-ci-and-pulled-from-ghcr.md),
+[ADR 0033](docs/adr/0033-deploys-are-run-by-hand-from-a-version-tag.md)):
 
 ```bash
 git tag v1.4.0 && git push origin v1.4.0
 ```
 
-Rolling back and deploying by hand are in [docs/deploying/deploying.md](docs/deploying/deploying.md).
+```bash
+gh workflow run deploy.yml --ref v1.4.0 -f environment=staging
+```
+
+Choosing the services, promoting, rolling back and deploying by hand are in
+[docs/deploying/deploying.md](docs/deploying/deploying.md).
 The one thing that holds state, `pb_data`, is a host directory, backed up before every deploy, so
 no new image can lose it.
 

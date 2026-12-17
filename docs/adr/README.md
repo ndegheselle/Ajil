@@ -41,7 +41,7 @@ got that shape. When the two disagree, architecture.md is wrong.
 | [0030](0030-the-mobile-look-is-one-brand-file.md) | The mobile app's look is one brand file, and each tab has its colour | Accepted |
 | [0031](0031-kamal-deploys-each-service-behind-kamal-proxy.md) | Kamal deploys each service, behind kamal-proxy | Accepted |
 | [0032](0032-images-are-built-by-ci-and-pulled-from-ghcr.md) | The images are built by CI and pulled from GHCR | Accepted |
-| [0033](0033-production-deploys-from-version-tags.md) | Production deploys from version tags, staging from its branch | Accepted |
+| [0033](0033-deploys-are-run-by-hand-from-a-version-tag.md) | Deploys are run by hand, from a version tag, per service | Accepted |
 | [0034](0034-materials-have-a-fixed-category.md) | A catalogue material has one category, from a fixed list | Accepted |
 | [0035](0035-a-step-names-the-stations-it-runs.md) | A step names the stations it runs | Accepted |
 | [0036](0036-an-activity-has-documents-of-its-own.md) | An activity has documents of its own, apart from its steps' resources | Accepted |
