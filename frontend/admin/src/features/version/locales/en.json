@@ -1,0 +1,7 @@
+{
+    "version": {
+        "admin": "Back office {version}",
+        "api": "API {version}",
+        "unknown": "unknown version"
+    }
+}
