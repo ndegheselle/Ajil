@@ -72,7 +72,8 @@ the current page**: the user's name, then *Mes contenus*, *Mes préférences*, *
 *Paramètres* and *Notifications*.
 
 What is built is a full page with the same entries, plus the language, the theme (automatic,
-light, dark) and *Se déconnecter*.
+light, dark) and *Se déconnecter*. Its foot names the version of the app the user runs, such as
+*Version v1.4.0 (0437f38)*, for when they report a problem.
 
 ## My contents
 
