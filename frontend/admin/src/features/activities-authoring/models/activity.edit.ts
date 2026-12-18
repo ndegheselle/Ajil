@@ -60,7 +60,9 @@ export function createEmptyActivity(): ActivityData {
         documents: [],
     };
 
-    return blank as ActivityData;
+    // The id is chosen once the form knows whether it creates or edits: blank until then, not
+    // missing, since the form hands it down while the activity loads.
+    return { ...blank, id: '' } as ActivityData;
 }
 
 // ── The form ────────────────────────────────────────────────────────────────────────────────
