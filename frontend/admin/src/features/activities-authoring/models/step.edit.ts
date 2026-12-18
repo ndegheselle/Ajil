@@ -20,11 +20,11 @@ import {
  * A blank step, for the modal to fill in. Nothing is written until the activity is saved, so the
  * id is chosen here: the activity lists the step, and its files point at it, in that same save.
  */
-export function createEmptyStep(id: string, activity: string, kind: StepKind = StepKind.CUSTOM): ActivityStepData {
+export function createEmptyStep(id: string, activity: string): ActivityStepData {
     return {
         id,
         activity,
-        kind,
+        kind: StepKind.CUSTOM,
         description: "",
         actions: [] as string[],
         advice: "",
@@ -38,28 +38,6 @@ export function createEmptyStep(id: string, activity: string, kind: StepKind = S
         tips: [] as ActivityTipData[],
         workshops: [] as ActivityWorkshopData[],
     } as ActivityStepData;
-}
-
-// ── The set-up ──────────────────────────────────────────────────────────────────────────────
-
-/**
- * A step of the set-up, with its place among all the activity's steps — what its number reads.
- * It carries the step's id, so a list keys it as it would the step.
- */
-export interface SetupStep {
-    id: string;
-    step: ActivityStepData;
-    index: number;
-}
-
-/**
- * The set-up — the *Installation* the app shows: the steps preparing the game, in their order,
- * each with its place in the whole list, so the tab numbers them as the steps' panel does.
- */
-export function setupStepsOf(steps: ActivityStepData[]): SetupStep[] {
-    return steps
-        .map((step, index) => ({ id: step.id, step, index }))
-        .filter(({ step }) => step.kind === StepKind.PREPARE);
 }
 
 /**

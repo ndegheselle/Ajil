@@ -1,22 +1,7 @@
 import { StepKind } from '@features/activities/models/step';
-import { filesWithinLimit, joinDuration, placeStep, resourcePreviewOf, setupStepsOf, splitDuration, stepProblems } from '@features/activities-authoring/models/step.edit';
+import { filesWithinLimit, joinDuration, placeStep, resourcePreviewOf, splitDuration, stepProblems } from '@features/activities-authoring/models/step.edit';
 import { aPickedFile, aResource, aStep } from '@tests';
 import { describe, expect, it } from 'vitest';
-
-describe('setupStepsOf', () => {
-    it('keeps the steps preparing the game, in order, each with its place among all the steps', () => {
-        const steps = [
-            aStep({ id: 'lay-out', kind: StepKind.PREPARE }),
-            aStep({ id: 'play', kind: StepKind.CUSTOM }),
-            aStep({ id: 'hide', kind: StepKind.PREPARE }),
-            aStep({ id: 'wrap-up', kind: StepKind.CONCLUSION }),
-        ];
-
-        const setup = setupStepsOf(steps);
-
-        expect(setup.map(({ id, index }) => [id, index])).toEqual([['lay-out', 0], ['hide', 2]]);
-    });
-});
 
 describe('placeStep', () => {
     const setup = aStep({ id: 'setup', kind: StepKind.PREPARE });

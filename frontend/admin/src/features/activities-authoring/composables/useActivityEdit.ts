@@ -18,7 +18,7 @@ import {
     type SafetyInstructionData,
 } from '@features/activities/models/activity';
 import type { ActivityMaterialData, MaterialData } from '@features/activities/models/material';
-import type { ActivityStepData, ActivityTipData, StepKind } from '@features/activities/models/step';
+import type { ActivityStepData, ActivityTipData } from '@features/activities/models/step';
 import { tagOptions, type ActivityTagData } from '@features/activities/models/tag';
 import type { ActivityWorkshopData } from '@features/activities/models/workshop';
 import { commentsApi } from '@features/activities-authoring/api/comments.api';
@@ -42,7 +42,7 @@ import {
     type CatalogueEdits,
 } from '@features/activities-authoring/models/material.edit';
 import type { ActivityCommentData } from '@features/activities-authoring/models/comment';
-import { createEmptyStep, placeStep, setupStepsOf } from '@features/activities-authoring/models/step.edit';
+import { createEmptyStep, placeStep } from '@features/activities-authoring/models/step.edit';
 import { createEmptyWorkshop, withoutWorkshop } from '@features/activities-authoring/models/workshop.edit';
 import { routesNames } from '@features/activities-authoring/routes';
 import { useAuth } from '@features/user/composables/useAuth';
@@ -110,11 +110,11 @@ export function useActivityEdit() {
     );
 
     /**
-     * A blank step for the modal to fill in, a free one unless `kind` says otherwise. It joins
-     * the activity when the modal is confirmed.
+     * A blank free step for the modal to fill in; its kind is chosen there. It joins the activity
+     * when the modal is confirmed.
      */
-    function newStep(kind?: StepKind): ActivityStepData {
-        return createEmptyStep(saveApi.newId(), activity.value.id, kind);
+    function newStep(): ActivityStepData {
+        return createEmptyStep(saveApi.newId(), activity.value.id);
     }
 
     /** Take in a step the modal confirmed, where `placeStep` puts it. */
@@ -213,9 +213,6 @@ export function useActivityEdit() {
 
     const timing = computed(() => timingOf(activity.value));
 
-    /** The steps preparing the game: the *Installation* tab. */
-    const setupSteps = computed(() => setupStepsOf(activity.value.steps));
-
     /** The tips the steps give, shown under *Conseils* beside the safety instructions. */
     const stepTips = computed(() => tipsOf(activity.value));
 
@@ -277,7 +274,6 @@ export function useActivityEdit() {
         locationOptions,
         locations,
         timing,
-        setupSteps,
         stepTips,
         errors,
         save: submit,
