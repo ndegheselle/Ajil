@@ -440,7 +440,6 @@ class _Translations$activities$sheet$en extends Translations$activities$sheet$fr
 	@override String get more => 'Show more';
 	@override String get less => 'Show less';
 	@override String get steps => 'Steps';
-	@override String get supplies => 'Materials and resources';
 	@override String get workshops => 'Stations';
 	@override String get documents => 'Documents to print';
 	@override String adults({required Object count}) => '${count} adult(s)';
@@ -687,7 +686,7 @@ class _Translations$planning$block$en extends Translations$planning$block$fr {
 	@override String get change => 'Replace the activity';
 	@override String get open => 'Open the activity';
 	@override String get date => 'Date';
-	@override String get start => 'Start';
+	@override String get start => 'Start time';
 	@override String get length => 'Length';
 	@override String get remove => 'Remove';
 	@override String get saveFailed => 'The block could not be saved.';
@@ -1182,7 +1181,6 @@ extension on TranslationsEn {
 			'activities.sheet.more' => 'Show more',
 			'activities.sheet.less' => 'Show less',
 			'activities.sheet.steps' => 'Steps',
-			'activities.sheet.supplies' => 'Materials and resources',
 			'activities.sheet.workshops' => 'Stations',
 			'activities.sheet.documents' => 'Documents to print',
 			'activities.sheet.adults' => ({required Object count}) => '${count} adult(s)',
@@ -1288,7 +1286,7 @@ extension on TranslationsEn {
 			'planning.block.change' => 'Replace the activity',
 			'planning.block.open' => 'Open the activity',
 			'planning.block.date' => 'Date',
-			'planning.block.start' => 'Start',
+			'planning.block.start' => 'Start time',
 			'planning.block.length' => 'Length',
 			'planning.block.remove' => 'Remove',
 			'planning.block.saveFailed' => 'The block could not be saved.',

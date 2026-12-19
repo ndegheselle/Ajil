@@ -548,9 +548,6 @@ class Translations$activities$sheet$fr {
 	/// fr: 'Déroulé'
 	String get steps => 'Déroulé';
 
-	/// fr: 'Matériel et ressources'
-	String get supplies => 'Matériel et ressources';
-
 	/// fr: 'Stations'
 	String get workshops => 'Stations';
 
@@ -967,8 +964,8 @@ class Translations$planning$block$fr {
 	/// fr: 'Date'
 	String get date => 'Date';
 
-	/// fr: 'Début'
-	String get start => 'Début';
+	/// fr: 'Heure de début'
+	String get start => 'Heure de début';
 
 	/// fr: 'Durée'
 	String get length => 'Durée';
@@ -1724,7 +1721,6 @@ extension on Translations {
 			'activities.sheet.more' => 'Voir plus',
 			'activities.sheet.less' => 'Voir moins',
 			'activities.sheet.steps' => 'Déroulé',
-			'activities.sheet.supplies' => 'Matériel et ressources',
 			'activities.sheet.workshops' => 'Stations',
 			'activities.sheet.documents' => 'Documents à imprimer',
 			'activities.sheet.adults' => ({required Object count}) => '${count} adulte(s)',
@@ -1830,7 +1826,7 @@ extension on Translations {
 			'planning.block.change' => 'Changer d\'activité',
 			'planning.block.open' => 'Voir l\'activité',
 			'planning.block.date' => 'Date',
-			'planning.block.start' => 'Début',
+			'planning.block.start' => 'Heure de début',
 			'planning.block.length' => 'Durée',
 			'planning.block.remove' => 'Retirer',
 			'planning.block.saveFailed' => 'Le bloc n\'a pas pu être enregistré.',
