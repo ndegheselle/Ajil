@@ -66,8 +66,8 @@ The content follows the activity sheet template that Ajil writes in the back off
 
 What the sheet derives from them:
 
-- **Preparation time** is the time to gather the material, plus the steps that prepare the game;
-  **play time** is the sum of the others. A step with no duration counts as zero.
+- **Preparation time** is the sum of the steps that prepare the game; **play time** is the sum
+  of the others. A step with no duration counts as zero.
 - **The activity's resources** are those of its steps, each listed once. Its documents are
   listed apart.
 - **A range with no bound** on one side has no limit on that side.
@@ -100,8 +100,7 @@ preparation become the event's [tasks](preparation.md).
 - **The leaders show as a number only**: *2 animateurs*, without how much it asks of them.
 - **The sheet shows no cover picture**: only the catalogue's cards show it.
 - **The brief of a step's picture is written in the back office only**: the app does not show
-  it. Its picture and its own advice show in the guided mode, and the time to
-  gather the material counts in the preparation time.
+  it. Its picture and its own advice show in the guided mode.
 - ***Partager* and *Modifier* only say they are not available yet.**
 - **In *Préparation*:**
   - a material shows its name, and under it its quantity and what becomes of it once the

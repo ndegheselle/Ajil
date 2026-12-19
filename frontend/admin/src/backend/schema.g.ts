@@ -158,9 +158,7 @@ export type ActivitiesRecord = {
 	created: IsoAutoDateString
 	description?: HTMLString
 	documents?: RecordIdString[]
-	duration?: number
 	format?: ActivitiesFormatOptions
-	gather_duration?: number
 	goal_tags?: RecordIdString[]
 	id: string
 	ideal_for_tags?: RecordIdString[]

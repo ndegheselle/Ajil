@@ -197,7 +197,6 @@ func setActivityFields(activity *core.Record, file *fiche, references *catalogue
 	activity.Set("summary", file.Summary)
 	activity.Set("description", file.Description)
 	activity.Set("visual_brief", file.Visual.Brief)
-	activity.Set("gather_duration", orZero(file.GatherDuration))
 	activity.Set("format", textOf(file.Classification.Format))
 	activity.Set("practices", file.Classification.Practices)
 	activity.Set("theme_tags", tags("THEME", file.Classification.Themes))

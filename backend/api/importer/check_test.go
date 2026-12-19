@@ -115,11 +115,11 @@ func TestWarnsOfANewMaterialAndOfAFileNoFicheNames(t *testing.T) {
 
 func TestReadsAFicheWithAMalformedValueAsMalformedAtItsKey(t *testing.T) {
 	fiche := exampleFiche(t)
-	fiche["gatherDuration"] = "trente"
+	fiche["audience"].(map[string]any)["ageMin"] = "six"
 
 	got := ficheErrors(t, fiche, exampleFiles(t, fiche))
 
-	want := []problem{{Level: "error", Code: "malformed", Path: "gatherDuration"}}
+	want := []problem{{Level: "error", Code: "malformed", Path: "audience.ageMin"}}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("expected %v, got %v", want, got)
 	}

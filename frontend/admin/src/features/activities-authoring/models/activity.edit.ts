@@ -36,7 +36,6 @@ export function createEmptyActivity(): ActivityData {
         visualBrief: "",
         sourceId: "",
         notes: "",
-        gatherDuration: 0,
         classification: { format: null, practices: [], themes: [] },
         imaginary: { rule: null, universes: [] },
         audience: {

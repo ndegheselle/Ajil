@@ -112,7 +112,6 @@ class ActivityMapper implements EntityMapper<ActivityData> {
       state: enumOf(ActivityState.values, payload['state']) ?? ActivityState.draft,
       user: (payload['user'] as String?) ?? '',
       visualUrl: urlOfColumn(payload, 'visual', files),
-      gatherDuration: _intOf(payload['gather_duration']),
       classification: ActivityClassification(
         format: enumOf(ActivityFormat.values, payload['format']),
         practices: enumsOf(ActivityPractice.values, payload['practices']),

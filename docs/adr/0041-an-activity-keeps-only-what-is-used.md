@@ -47,6 +47,13 @@ time: it is `ADAPTABLE`, `REQUIRED`, or unset for an activity with no universe. 
 fiche's `NONE` as unset, and warns of a missing rule only when the fiche names a universe.
 Migration `1795400000_imaginary_rule_without_none.go` makes the change.
 
+**An activity's durations are its steps'.** Both apps add them up, so the sum kept on the
+activity (`duration`), and the hook that kept it, go. The time to gather the material
+(`gather_duration`, which [ADR 0026](0026-fiches-are-imported-from-a-zip-written-at-the-source.md)
+added with the import) goes too: the steps that prepare the game say how long preparing takes,
+and an import leaves the fiche's `gatherDuration` out. Migration
+`1795500000_activities_without_durations.go` makes the change.
+
 ## Consequences
 
 - The author has fewer fields to fill in, and the app shows everything the author writes.

@@ -165,7 +165,6 @@ export function anActivity(overrides: Partial<ActivityData> = {}): ActivityData 
         visualBrief: '',
         sourceId: '',
         notes: '',
-        gatherDuration: 0,
         classification: { format: null, practices: [], themes: [] },
         imaginary: { rule: null, universes: [] },
         audience: { ageMin: 0, ageMax: 0, participantsMin: 0, participantsMax: 0, childrenPace: null },

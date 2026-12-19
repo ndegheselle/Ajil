@@ -63,7 +63,6 @@ export const activityMapper: EntityMapper<ActivityPayload, ActivityData> = {
             visualBrief: activity.visual_brief,
             notes: activity.notes ?? "",
             sourceId: activity.source_id ?? "",
-            gatherDuration: activity.gather_duration ?? 0,
 
             classification: {
                 format: activity.format || null,
@@ -105,7 +104,7 @@ export const activityMapper: EntityMapper<ActivityPayload, ActivityData> = {
     },
     toPayload: (activity) => {
         const {
-            visualUrl: _url, visualBrief, sourceId, gatherDuration,
+            visualUrl: _url, visualBrief, sourceId,
             classification, imaginary, audience, supervision, place, safety, pedagogy,
             steps, materials, workshops, documents,
             ...columns
@@ -115,7 +114,6 @@ export const activityMapper: EntityMapper<ActivityPayload, ActivityData> = {
             ...columns,
             ...(visualBrief !== undefined && { visual_brief: visualBrief }),
             ...(sourceId !== undefined && { source_id: sourceId }),
-            ...(gatherDuration !== undefined && { gather_duration: gatherDuration }),
             ...(classification && {
                 format: emptyIfNull(classification.format),
                 practices: classification.practices,

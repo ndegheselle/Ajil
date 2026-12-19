@@ -107,7 +107,6 @@ class ActivityData implements Identified {
     this.state = ActivityState.draft,
     this.user = '',
     this.visualUrl = '',
-    this.gatherDuration = 0,
     this.classification = const ActivityClassification(),
     this.imaginary = const ActivityImaginary(),
     this.audience = const ActivityAudience(),
@@ -140,10 +139,6 @@ class ActivityData implements Identified {
 
   /// Where the cover picture is served. Empty when there is none.
   final String visualUrl;
-
-  /// Minutes to gather the material: a step the app makes from [materials], which counts as
-  /// preparation.
-  final int gatherDuration;
 
   final ActivityClassification classification;
   final ActivityImaginary imaginary;
@@ -210,7 +205,7 @@ List<ActivityWorkshop> stationsOf(ActivityStep step, ActivityData activity) {
 class ActivityTiming {
   const ActivityTiming({required this.preparation, required this.play});
 
-  /// Before the children arrive: gathering the material, then the steps preparing the game.
+  /// Before the children arrive: the steps preparing the game.
   final int preparation;
 
   /// Every other step, from gathering the children to the conclusion.
@@ -219,10 +214,9 @@ class ActivityTiming {
   int get total => preparation + play;
 }
 
-/// The activity's durations, as the sum of its steps' own, gathering the material included. A
-/// step with no duration counts as 0.
+/// The activity's durations, as the sum of its steps' own. A step with no duration counts as 0.
 ActivityTiming timingOf(ActivityData activity) {
-  var preparation = activity.gatherDuration;
+  var preparation = 0;
   var play = 0;
 
   for (final step in activity.steps) {

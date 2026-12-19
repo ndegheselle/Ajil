@@ -112,9 +112,8 @@ void main() {
       expect(read({'id': 'a1', 'visual': ''}).visualUrl, isEmpty);
     });
 
-    test('reads a step\'s picture as its url, its own advice, and the time to gather the material', () {
+    test('reads a step\'s picture as its url and its own advice', () {
       final activity = read({
-        'gather_duration': 30,
         'expand': {
           'steps': [
             {'id': 's1', 'kind': 'CUSTOM', 'visual': 'lancer.png', 'advice': '<p>Renvoyer lettre par lettre.</p>'},
@@ -123,7 +122,6 @@ void main() {
         },
       });
 
-      expect(activity.gatherDuration, 30);
       expect(activity.steps.first.visualUrl, 'files/s1/lancer.png');
       expect(activity.steps.first.advice, '<p>Renvoyer lettre par lettre.</p>');
       expect(activity.steps.last.visualUrl, isEmpty);

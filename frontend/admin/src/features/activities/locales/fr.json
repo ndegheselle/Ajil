@@ -77,8 +77,7 @@
             "preparationTime": "Temps de préparation",
             "playTime": "Temps de jeu",
             "totalTime": "Durée totale",
-            "unset": "Non précisé",
-            "gatherDuration": "Rassembler le matériel"
+            "unset": "Non précisé"
         },
         "constraints": {
             "picture": "Formats PNG, JPEG et JPG. Maximum 2MB",

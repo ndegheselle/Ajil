@@ -39,8 +39,6 @@ export type ActivityData = Pick<ActivitiesResponse,
     sourceId: string;
     /** Anything else worth knowing to run it, in free text: variants, supervision, requirements. */
     notes: HTMLString;
-    /** Minutes of « Rassembler le matériel », the step the app makes from the material list. */
-    gatherDuration: number;
 
     classification: ActivityClassification;
     imaginary: ActivityImaginary;
@@ -200,7 +198,7 @@ export function tipsOf(activity: ActivityData | null | undefined): ActivityTipDa
 
 /** The durations the sheet shows, in minutes. */
 export interface ActivityTiming {
-    /** Before the children arrive: gathering the material, then the steps preparing the game. */
+    /** Before the children arrive: the steps preparing the game. */
     preparation: number;
     /** Every other step, from gathering the children to the conclusion. */
     play: number;
@@ -208,12 +206,9 @@ export interface ActivityTiming {
     total: number;
 }
 
-/**
- * The activity's durations, as the sum of its steps' own. Gathering the material is a step the
- * app generates rather than one the author writes, so its duration is the activity's own.
- */
-export function timingOf(activity: Pick<ActivityData, 'steps' | 'gatherDuration'> | null | undefined): ActivityTiming {
-    const timing: ActivityTiming = { preparation: activity?.gatherDuration || 0, play: 0, total: 0 };
+/** The activity's durations, as the sum of its steps' own. */
+export function timingOf(activity: Pick<ActivityData, 'steps'> | null | undefined): ActivityTiming {
+    const timing: ActivityTiming = { preparation: 0, play: 0, total: 0 };
 
     for (const step of activity?.steps ?? []) {
         const minutes = step.duration || 0;

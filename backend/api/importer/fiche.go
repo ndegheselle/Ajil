@@ -57,8 +57,6 @@ type fiche struct {
 		IdealFor []string `json:"idealFor"`
 	} `json:"pedagogy"`
 
-	GatherDuration *int `json:"gatherDuration"`
-
 	Materials []struct {
 		Name     string `json:"name"`
 		Quantity string `json:"quantity"`

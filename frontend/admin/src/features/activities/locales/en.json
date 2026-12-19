@@ -77,8 +77,7 @@
             "preparationTime": "Preparation time",
             "playTime": "Playing time",
             "totalTime": "Total time",
-            "unset": "Not specified",
-            "gatherDuration": "Gathering the material"
+            "unset": "Not specified"
         },
         "constraints": {
             "picture": "PNG, JPEG and JPG formats. 2MB maximum",

@@ -24,7 +24,6 @@ func Register(app core.App) {
 	registerDefaultRole(app)
 	registerSignUpWithoutPassword(app)
 	registerVerifiedOnly(app)
-	registerActivityDuration(app)
 	registerPlannedBlockEndCheck(app)
 	registerPreparationItemCheck(app)
 	registerBlockActivityChange(app)

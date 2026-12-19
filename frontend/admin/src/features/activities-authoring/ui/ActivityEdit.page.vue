@@ -17,7 +17,6 @@ import { Button } from '@chapelure/ui/shadcn/button';
 import { Card, CardContent } from '@chapelure/ui/shadcn/card';
 import { Checkbox } from '@chapelure/ui/shadcn/checkbox';
 import { Input } from '@chapelure/ui/shadcn/input';
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@chapelure/ui/shadcn/input-group';
 import { Label } from '@chapelure/ui/shadcn/label';
 import { NativeSelect, NativeSelectOption } from '@chapelure/ui/shadcn/native-select';
 import { Spinner } from '@chapelure/ui/shadcn/spinner';
@@ -526,13 +525,6 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
                             </TabsList>
 
                             <TabsContent value="materials" class="flex flex-col gap-2 p-3">
-                                <!-- Gathering the material counts in the preparation time, beside the steps preparing the game. -->
-                                <Field label="activities.fields.gatherDuration" :error="errors.get('gather_duration')" class="md:w-64">
-                                    <InputGroup>
-                                        <InputGroupInput type="number" min="0" v-model.number="activity.gatherDuration" />
-                                        <InputGroupAddon align="inline-end">{{ $t('activities.authoring.steps.minutes') }}</InputGroupAddon>
-                                    </InputGroup>
-                                </Field>
                                 <MaterialsSelection v-model="activity.materials" :activity-id="activity.id" @add="addMaterial" @create="createMaterial"
                                     @remove="removeMaterial" />
                                 <FieldError :error="errors.get('materials')" />
