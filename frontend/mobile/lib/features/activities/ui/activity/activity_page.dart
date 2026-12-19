@@ -3,7 +3,6 @@ import 'package:ajil/features/activities/routes.dart';
 import 'package:ajil/features/activities/state/catalogue.dart';
 import 'package:ajil/features/activities/state/favorites.dart';
 import 'package:ajil/features/activities/ui/_parts/favorite_button.dart';
-import 'package:ajil/features/activities/ui/_parts/supplies.dart';
 import 'package:ajil/features/activities/ui/activity/activity_card.dart';
 import 'package:ajil/features/activities/ui/activity/activity_details.dart';
 import 'package:ajil/features/activities/ui/activity/step_sheet.dart';
@@ -66,7 +65,6 @@ class _ActivitySheet extends ConsumerWidget {
       if (activity.place.outdoor) t.activities.fields.outdoor,
       if (activity.place.indoor) t.activities.fields.indoor,
     ];
-    final resources = resourcesOf(activity);
     final draft = activity.state == ActivityState.draft;
 
     return AppPage(
@@ -102,11 +100,6 @@ class _ActivitySheet extends ConsumerWidget {
             onPress: () => context.push(ActivitiesRoutes.preparation(activity.id)),
           ),
           ActivityDetails(activity: activity),
-          if (activity.materials.isNotEmpty || resources.isNotEmpty)
-            _Section(
-              title: t.activities.sheet.supplies,
-              child: Supplies(materials: activity.materials, resources: resources),
-            ),
           if (activity.documents.isNotEmpty)
             FTileGroup(
               label: Text(t.activities.sheet.documents),
@@ -201,25 +194,6 @@ class _ActivitySheet extends ConsumerWidget {
       ),
     );
   }
-}
-
-class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.child});
-
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Panel(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpaces.md,
-      children: [
-        Text(title, style: context.headingText),
-        child,
-      ],
-    ),
-  );
 }
 
 /// The warning beside the title, when the activity has safety instructions: opens them all.

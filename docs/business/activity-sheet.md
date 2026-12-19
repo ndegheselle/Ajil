@@ -91,9 +91,11 @@ preparation become the event's [tasks](preparation.md).
 
 ## Differs from the design
 
-- **The steps, the material, the resources, the documents to print and the stations are listed on the sheet itself**,
-  rather than behind *Déroulé* and *Préparation et matériel*.
-- **Rich text shows as plain paragraphs and bullets**, without bold or links.
+- **The steps, the documents to print and the stations are listed on the sheet itself**,
+  rather than behind *Déroulé* and *Préparation et matériel*. The material and the resources are
+  in *Préparation* alone.
+- **Rich text shows as paragraphs and bullets**, with its bold, italics and struck text, but
+  without links: a link shows as its text.
 - **The sheet shows no cover picture**: only the catalogue's cards show it.
 - **A step's end criteria and the brief of its picture are written in the back office only**: the
   app does not show them. Its picture and its own advice show in the guided mode, and the time to

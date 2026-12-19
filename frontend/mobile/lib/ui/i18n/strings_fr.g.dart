@@ -548,9 +548,6 @@ class Translations$activities$sheet$fr {
 	/// fr: 'Déroulé'
 	String get steps => 'Déroulé';
 
-	/// fr: 'Matériel et ressources'
-	String get supplies => 'Matériel et ressources';
-
 	/// fr: 'Stations'
 	String get workshops => 'Stations';
 
@@ -1724,7 +1721,6 @@ extension on Translations {
 			'activities.sheet.more' => 'Voir plus',
 			'activities.sheet.less' => 'Voir moins',
 			'activities.sheet.steps' => 'Déroulé',
-			'activities.sheet.supplies' => 'Matériel et ressources',
 			'activities.sheet.workshops' => 'Stations',
 			'activities.sheet.documents' => 'Documents à imprimer',
 			'activities.sheet.adults' => ({required Object count}) => '${count} adulte(s)',
