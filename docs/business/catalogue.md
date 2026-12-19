@@ -30,6 +30,8 @@ the card and on the sheet. The backend enforces it: a user cannot open a draft e
 - A quick filter reads as its name while unset, and as what was chosen once set: a range, a
   place, or a count.
 - A filter panel edits a draft. *Appliquer* keeps it; closing the panel drops it.
+- *Réinitialiser* clears every filter in the full panel, and only its own filter in a quick
+  filter's panel. Like any change there, it needs *Appliquer*.
 - **Every filter set must hold, and within one filter any value is enough**: an activity in the
   park *or* in the forest.
 - **Ages and number of children keep an activity whose range overlaps the one asked for.** A

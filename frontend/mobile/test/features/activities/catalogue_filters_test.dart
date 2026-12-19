@@ -29,6 +29,15 @@ void main() {
     });
   });
 
+  test("a quick filter's reset clears that one and leaves the others", () {
+    const filters = CatalogueFilters(ageMin: 6, ageMax: 11, participantsMax: 8, formats: [ActivityFormat.workshop]);
+    final reset = withoutQuick(filters, QuickFilter.age);
+
+    expect(isQuickFilterSet(reset, QuickFilter.age), isFalse);
+    expect(reset.participantsMax, 8);
+    expect(reset.formats, [ActivityFormat.workshop]);
+  });
+
   test('counts a range or a list once, however much of it is chosen', () {
     const filters = CatalogueFilters(
       ageMin: 3,

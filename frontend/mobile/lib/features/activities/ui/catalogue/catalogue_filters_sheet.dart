@@ -40,7 +40,8 @@ String quickFilterText(Translations t, CatalogueFilters filters, QuickFilter qui
 
 /// Opens the filters on a copy of [applied]: *Appliquer* resolves to the edited copy, closing the
 /// sheet any other way to null, leaving what is applied as it was. [only] shows one quick filter
-/// alone; without it, every filter shows, with the profile toggle and *Réinitialiser*.
+/// alone, whose *Réinitialiser* clears it only; without it, every filter shows, with the profile
+/// toggle, and *Réinitialiser* clears them all.
 Future<CatalogueFilters?> showCatalogueFilters(
   BuildContext context, {
   required CatalogueFilters applied,
@@ -63,7 +64,7 @@ Future<CatalogueFilters?> showCatalogueFilters(
       valueListenable: draft,
       builder: (_, value, _) => _FiltersActions(
         draft: value,
-        canReset: only == null,
+        only: only,
         onChanged: edit,
         onApply: () => Navigator.of(sheetContext).pop(value),
       ),
@@ -146,31 +147,34 @@ class _Filters extends StatelessWidget {
   }
 }
 
-/// *Appliquer*, and *Réinitialiser* beside it when every filter shows.
+/// *Réinitialiser* and *Appliquer*. Under one quick filter, *Réinitialiser* clears that one.
 class _FiltersActions extends StatelessWidget {
-  const _FiltersActions({required this.draft, required this.canReset, required this.onChanged, required this.onApply});
+  const _FiltersActions({required this.draft, required this.only, required this.onChanged, required this.onApply});
 
   final CatalogueFilters draft;
-  final bool canReset;
+  final QuickFilter? only;
   final ValueChanged<CatalogueFilters> onChanged;
   final VoidCallback onApply;
 
   @override
   Widget build(BuildContext context) {
     final t = context.t.ui.actions;
+    final only = this.only;
+    final canReset = only == null ? activeFilterCount(draft) > 0 : isQuickFilterSet(draft, only);
 
     return Row(
       spacing: AppSpaces.sm,
       children: [
-        if (canReset)
-          Expanded(
-            child: FButton(
-              variant: .outline,
-              size: .lg,
-              onPress: activeFilterCount(draft) > 0 ? () => onChanged(const CatalogueFilters()) : null,
-              child: Text(t.reset),
-            ),
+        Expanded(
+          child: FButton(
+            variant: .outline,
+            size: .lg,
+            onPress: canReset
+                ? () => onChanged(only == null ? const CatalogueFilters() : withoutQuick(draft, only))
+                : null,
+            child: Text(t.reset),
           ),
+        ),
         Expanded(
           child: FButton(size: .lg, onPress: onApply, child: Text(t.apply)),
         ),

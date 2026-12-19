@@ -61,6 +61,13 @@ bool isQuickFilterSet(CatalogueFilters filters, QuickFilter quick) => switch (qu
   QuickFilter.location => filters.locations.isNotEmpty,
 };
 
+/// [filters] with [quick] cleared, as its own *Réinitialiser* leaves them; the others untouched.
+CatalogueFilters withoutQuick(CatalogueFilters filters, QuickFilter quick) => switch (quick) {
+  QuickFilter.age => filters.copyWith(ageMin: () => null, ageMax: () => null),
+  QuickFilter.participants => filters.copyWith(participantsMin: () => null, participantsMax: () => null),
+  QuickFilter.location => filters.copyWith(locations: const []),
+};
+
 /// What a quick filter's pill reads: its name while unset, what is chosen once set.
 sealed class QuickFilterLabel {
   const QuickFilterLabel();
