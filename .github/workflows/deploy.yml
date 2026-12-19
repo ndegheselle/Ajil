@@ -14,6 +14,9 @@
 # built once: promoting a version deploys to production the very images staging ran, and so does
 # a second tag on the same commit.
 #
+# release.yml does both from one form, from main: it tags the version, then starts this workflow on
+# the tag, the same as a run started by hand (ADR 0042).
+#
 # The secrets come from the GitHub environment chosen. Each only accepts v* tags (its deployment
 # rule, see first-setup.md). Setup is in docs/deploying/first-setup.md, step 5.
 name: deploy

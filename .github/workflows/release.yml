@@ -1,0 +1,136 @@
+# Tags a version and deploys it, from one form: Actions > release > Run workflow, from main.
+#
+#   gh workflow run release.yml -f version=v1.4.0 -f environment=staging -f api=true -f admin=true -f app=true
+#
+# A new version is checked, then tagged on the commit this run is on: main's latest when it
+# started. A version that exists already is deployed as it is, which is how a version is promoted
+# or rolled back from here: nothing is checked or tagged again.
+#
+# This run deploys nothing itself: each GitHub environment only accepts runs from a v* tag, and
+# this one is on main. It starts deploy.yml on the tag, with the environment and the services
+# chosen, and that run builds what is missing and deploys (ADR 0042). Follow it under Actions.
+#
+# The tag is created, and deploy.yml started, with RELEASE_TOKEN, the owner's token: the tag
+# ruleset lets only the owner create v* tags (docs/deploying/first-setup.md, step 5).
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version, vX.Y.Z. A new one is tagged on main; an existing one is deployed as it is
+        type: string
+        required: true
+      environment:
+        description: Where to deploy
+        type: choice
+        options: [staging, production]
+        default: staging
+      api:
+        description: The api (PocketBase)
+        type: boolean
+        default: true
+      admin:
+        description: The back office
+        type: boolean
+        default: true
+      app:
+        description: The clients' app
+        type: boolean
+        default: true
+
+# One release at a time, so two runs never tag the same version.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  # Whether the form makes sense, and whether the version still has to be tagged. Fails before
+  # anything is checked or tagged.
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      exists: ${{ steps.version.outputs.exists }}
+    steps:
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF: ${{ github.ref }}
+          VERSION: ${{ inputs.version }}
+          API: ${{ inputs.api }}
+          ADMIN: ${{ inputs.admin }}
+          APP: ${{ inputs.app }}
+        run: |
+          if [ "$REF" != refs/heads/main ]; then
+            echo "::error::Run this workflow from main: it tags main's latest commit."
+            exit 1
+          fi
+          if [[ ! "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::The version must be vX.Y.Z: $VERSION is not one."
+            exit 1
+          fi
+          if [ "$API" != true ] && [ "$ADMIN" != true ] && [ "$APP" != true ]; then
+            echo "::error::Tick at least one service to deploy."
+            exit 1
+          fi
+
+          # matching-refs matches a prefix, so v1.2.0 would also find v1.2.01: compare whole names.
+          found="$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$VERSION" \
+            --jq "map(select(.ref == \"refs/tags/$VERSION\")) | length")"
+          if [ "$found" = 0 ]; then
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "$VERSION is new: it is checked, then tagged on $GITHUB_SHA."
+          else
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "$VERSION exists: it is deployed as it is."
+          fi
+
+  # A version is only tagged on a commit that passes, so a failing one spends no number.
+  check:
+    needs: version
+    if: needs.version.outputs.exists == 'false'
+    uses: ./.github/workflows/check.yml
+
+  tag:
+    needs: [version, check]
+    if: needs.version.outputs.exists == 'false'
+    runs-on: ubuntu-latest
+    steps:
+      # The commit this run started on, the one the check passed: not main's latest, if it moved since.
+      - env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::RELEASE_TOKEN is not set: see docs/deploying/first-setup.md, step 5."
+            exit 1
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$VERSION" -f sha="$GITHUB_SHA" > /dev/null
+          echo "Tagged $GITHUB_SHA as $VERSION."
+
+  deploy:
+    needs: [version, tag]
+    # Runs after the tag, or without it when the version existed; never after a failed check or tag.
+    if: >-
+      !cancelled() && needs.version.result == 'success'
+      && (needs.tag.result == 'success' || needs.version.outputs.exists == 'true')
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          VERSION: ${{ inputs.version }}
+          ENVIRONMENT: ${{ inputs.environment }}
+          API: ${{ inputs.api }}
+          ADMIN: ${{ inputs.admin }}
+          APP: ${{ inputs.app }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::RELEASE_TOKEN is not set: see docs/deploying/first-setup.md, step 5."
+            exit 1
+          fi
+          gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref "$VERSION" \
+            -f environment="$ENVIRONMENT" -f api="$API" -f admin="$ADMIN" -f app="$APP"
+
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/workflows/deploy.yml"
+          echo "Deploying $VERSION to $ENVIRONMENT: follow it at $url"
+          echo "Deploying **$VERSION** to **$ENVIRONMENT**: follow the deploy run under [deploy]($url)." >> "$GITHUB_STEP_SUMMARY"

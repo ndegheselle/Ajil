@@ -1,4 +1,26 @@
-Every deploy is a version: tag the commit, push the tag, then deploy it. From your own machine:
+Every deploy is a version. The release workflow tags it and deploys it, from one form: *Actions >
+release > Run workflow*, from `main`. Give the version, choose the environment, and tick the
+services ([ADR 0042](../adr/0042-a-release-tags-and-deploys-from-one-form.md)). Or with the GitHub CLI:
+
+```bash
+gh workflow run release.yml -f version=v1.4.0 -f environment=staging
+```
+
+```bash
+gh workflow run release.yml -f version=v1.4.0 -f environment=production -f api=false -f admin=true -f app=false
+```
+
+A new version is checked, then tagged on `main`'s latest commit. A version that exists already is
+deployed as it is: nothing is checked or tagged again. Either way, the release then starts the
+*deploy* workflow on the tag, which builds the images still missing and deploys. Follow that second
+run under *Actions > deploy*: the release itself deploys nothing, since only a tag may.
+
+The release needs the `RELEASE_TOKEN` secret ([first-setup.md, step 5](first-setup.md#5-let-github-deploy)).
+
+## Tag and deploy by hand
+
+What the release does, in two steps, from your own machine. It is also how to tag a commit other
+than `main`'s latest:
 
 ```bash
 git tag v1.4.0 && git push origin v1.4.0
@@ -13,17 +35,13 @@ with the GitHub CLI:
 gh workflow run deploy.yml --ref v1.4.0 -f environment=staging
 ```
 
-```bash
-gh workflow run deploy.yml --ref v1.4.0 -f environment=production -f api=false -f admin=true -f app=false
-```
-
 All three services are ticked unless you untick them. The redirects are deployed every time,
 last ([ADR 0033](../adr/0033-deploys-are-run-by-hand-from-a-version-tag.md)). A run from anything
 but a `vX.Y.Z` tag fails at once. A run started while the tag's build is still going waits for it,
 and finds its images: nothing is built twice ([first-setup.md, step 5](first-setup.md#5-let-github-deploy)).
 
-**Promote** a version by deploying the same tag to production. Its images are the ones staging
-ran.
+**Promote** a version by deploying the same version to production, with the release or from the
+tag. Its images are the ones staging ran.
 
 **Deploy the api first** when a version changes the schema, or with the services that need it.
 Services may run different versions, and nothing checks that they fit together.
@@ -81,8 +99,9 @@ sh scripts/deploy.sh staging v1.4.0 admin app
 
 ## Roll back
 
-Deploy the previous tag, as above or by hand, for the services that need it. Its images are
-still in GHCR, so nothing is rebuilt.
+Deploy the previous version, for the services that need it: with the release, which deploys an
+existing version as it is, from its tag, or by hand. Its images are still in GHCR, so nothing is
+rebuilt.
 
 A run from a tag uses the workflow as it was at that tag. A tag from before deploys were run from
 Actions, `v1.0.0` among them, has a workflow that deploys nothing when run: deploy it
