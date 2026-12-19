@@ -98,7 +98,6 @@
             "EXPERIMENTATION": "Experiments"
         },
         "imaginaryRule": {
-            "NONE": "No imaginary world needed",
             "ADAPTABLE": "Adaptable theme",
             "REQUIRED": "Imaginary world required"
         },

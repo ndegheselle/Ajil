@@ -133,7 +133,6 @@ export const ActivitiesPracticesOptions = {
 export type ActivitiesPracticesOptions = typeof ActivitiesPracticesOptions[keyof typeof ActivitiesPracticesOptions]
 
 export const ActivitiesImaginaryRuleOptions = {
-	"NONE": "NONE",
 	"ADAPTABLE": "ADAPTABLE",
 	"REQUIRED": "REQUIRED",
 } as const

@@ -76,7 +76,6 @@
         "experimentation": "Experimentation"
     },
     "imaginaryRule(map)": {
-        "none": "No imaginary needed",
         "adaptable": "Adaptable setting",
         "required": "Imaginary required"
     },

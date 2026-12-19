@@ -11,7 +11,8 @@ found three kinds of waste:
 - fields the author fills in and no user ever sees: the age variants, the supervision notes, the
   place's requirements;
 - fields that say again what another one says: the leader effort and the cross supervision
-  beside the number of leaders, the detailed places beside inside and outside;
+  beside the number of leaders, the detailed places beside inside and outside, an imaginary
+  rule of *none* beside an empty list of universes;
 - fields nothing reads at all: the six development axes, and when a step ends.
 
 Every field costs the author time on each activity, and costs code on both apps. So the activity
@@ -40,6 +41,11 @@ the catalogue's place filter is *Tous*, *Intérieur* or *Extérieur* alone. A us
 (`users.defaultLocations`) go with them, since they only filtered on an activity's: the profile
 holds ages and a number of children. Migration `1795300000_activities_without_locations.go` makes
 the change.
+
+**No universe is no imaginary world.** The imaginary rule loses `NONE`, which said it a second
+time: it is `ADAPTABLE`, `REQUIRED`, or unset for an activity with no universe. An import reads a
+fiche's `NONE` as unset, and warns of a missing rule only when the fiche names a universe.
+Migration `1795400000_imaginary_rule_without_none.go` makes the change.
 
 ## Consequences
 

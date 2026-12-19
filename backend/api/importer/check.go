@@ -409,7 +409,7 @@ func unsetFields(file *fiche) []string {
 		{strings.TrimSpace(file.Visual.Brief) == "" && blank(file.Visual.File), "activities.fields.visualBrief"},
 		{blank(file.Classification.Format), "activities.fields.format"},
 		{len(file.Classification.Themes) == 0, "activities.tagType.THEME"},
-		{blank(file.Imaginary.Rule), "activities.fields.imaginaryRule"},
+		{len(file.Imaginary.Universes) > 0 && imaginaryRuleOf(file.Imaginary.Rule) == "", "activities.fields.imaginaryRule"},
 		{file.Audience.AgeMin == nil && file.Audience.AgeMax == nil, "activities.fields.age"},
 		{file.Audience.ParticipantsMin == nil && file.Audience.ParticipantsMax == nil, "activities.fields.participants"},
 		{blank(file.Audience.ChildrenPace), "activities.fields.childrenPace"},

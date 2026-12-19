@@ -12,7 +12,8 @@ enum ActivityFormat { smallGame, bigGame, workshop }
 
 enum ActivityPractice { manualCreation, expression, cooking, observation, music, experimentation }
 
-enum ImaginaryRule { none, adaptable, required }
+/// Whether an activity's universe may change. An activity with no universe has no rule.
+enum ImaginaryRule { adaptable, required }
 
 enum ChildrenPace { calm, dynamic }
 

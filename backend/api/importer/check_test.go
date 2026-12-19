@@ -2,6 +2,7 @@ package importer
 
 import (
 	"reflect"
+	"slices"
 	"testing"
 
 	"github.com/pocketbase/pocketbase/core"
@@ -248,5 +249,20 @@ func TestGlossaryReportsAnIdentifierGivenTwiceAndPlansItOnce(t *testing.T) {
 
 	if !reflect.DeepEqual(plan.duplicates, []string{"tip:annoncer-fin"}) || len(plan.creates) != 1 {
 		t.Fatalf("expected one duplicate and one create, got %+v", plan)
+	}
+}
+
+func TestWarnsOfNoImaginaryRuleOnlyForAFicheWithAUniverse(t *testing.T) {
+	none := "NONE"
+	file := &fiche{}
+	file.Imaginary.Rule = &none
+
+	if slices.Contains(unsetFields(file), "activities.fields.imaginaryRule") {
+		t.Fatal("expected no warning for a fiche with no universe")
+	}
+
+	file.Imaginary.Universes = []string{"pirates"}
+	if !slices.Contains(unsetFields(file), "activities.fields.imaginaryRule") {
+		t.Fatal("expected a warning for a universe with no rule, NONE being none")
 	}
 }

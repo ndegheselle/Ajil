@@ -85,7 +85,6 @@ class _Translations$activities$en extends Translations$activities$fr {
 		'experimentation': 'Experimentation',
 	};
 	@override Map<String, String> get imaginaryRule => {
-		'none': 'No imaginary needed',
 		'adaptable': 'Adaptable setting',
 		'required': 'Imaginary required',
 	};
@@ -1127,7 +1126,6 @@ extension on TranslationsEn {
 			'activities.practice.observation' => 'Observation',
 			'activities.practice.music' => 'Music',
 			'activities.practice.experimentation' => 'Experimentation',
-			'activities.imaginaryRule.none' => 'No imaginary needed',
 			'activities.imaginaryRule.adaptable' => 'Adaptable setting',
 			'activities.imaginaryRule.required' => 'Imaginary required',
 			'activities.childrenPace.calm' => 'Calm',

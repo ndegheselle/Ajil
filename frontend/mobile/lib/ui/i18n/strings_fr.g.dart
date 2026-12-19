@@ -92,7 +92,6 @@ class Translations$activities$fr {
 		'experimentation': 'Expérimentation',
 	};
 	Map<String, String> get imaginaryRule => {
-		'none': 'Aucun imaginaire nécessaire',
 		'adaptable': 'Habillage adaptable',
 		'required': 'Imaginaire imposé',
 	};
@@ -1661,7 +1660,6 @@ extension on Translations {
 			'activities.practice.observation' => 'Observation',
 			'activities.practice.music' => 'Musique',
 			'activities.practice.experimentation' => 'Expérimentation',
-			'activities.imaginaryRule.none' => 'Aucun imaginaire nécessaire',
 			'activities.imaginaryRule.adaptable' => 'Habillage adaptable',
 			'activities.imaginaryRule.required' => 'Imaginaire imposé',
 			'activities.childrenPace.calm' => 'Calme',

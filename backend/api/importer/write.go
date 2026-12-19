@@ -201,7 +201,7 @@ func setActivityFields(activity *core.Record, file *fiche, references *catalogue
 	activity.Set("format", textOf(file.Classification.Format))
 	activity.Set("practices", file.Classification.Practices)
 	activity.Set("theme_tags", tags("THEME", file.Classification.Themes))
-	activity.Set("imaginary_rule", textOf(file.Imaginary.Rule))
+	activity.Set("imaginary_rule", imaginaryRuleOf(file.Imaginary.Rule))
 	activity.Set("imaginary_tags", tags("IMAGINARY", file.Imaginary.Universes))
 	activity.Set("age_min", orZero(file.Audience.AgeMin))
 	activity.Set("age_max", orZero(file.Audience.AgeMax))
@@ -412,6 +412,15 @@ func textOf(value *string) string {
 		return ""
 	}
 	return *value
+}
+
+// imaginaryRuleOf is a fiche's imaginary rule as it is stored. `NONE` is no rule: an activity
+// with no universe already says it has no imaginary world.
+func imaginaryRuleOf(rule *string) string {
+	if value := textOf(rule); value != "NONE" {
+		return value
+	}
+	return ""
 }
 
 // escape writes text into HTML. Quotes are left as they are: the text sits between tags.
