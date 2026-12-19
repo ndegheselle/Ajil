@@ -163,8 +163,8 @@ func TestChecksAFicheAgainstTheGlossaryOfTheSameZip(t *testing.T) {
 	if errors := errorsIn(result.report.Fiches[0].Problems); len(errors) > 0 {
 		t.Fatalf("expected no error, got %v", errors)
 	}
-	if result.report.Glossary.Created != 19 {
-		t.Fatalf("expected 19 entries created, got %d", result.report.Glossary.Created)
+	if result.report.Glossary.Created != 13 {
+		t.Fatalf("expected 13 entries created, got %d", result.report.Glossary.Created)
 	}
 }
 
@@ -204,6 +204,21 @@ func TestGlossaryFindsATagByItsKindAndIdentifier(t *testing.T) {
 
 	if len(plan.creates) != 1 || plan.creates[0].kind != "IMAGINARY" {
 		t.Fatalf("expected the IMAGINARY tag created, got %+v", plan.creates)
+	}
+}
+
+func TestGlossaryLeavesOutATagOfAKindTheAppNoLongerKeeps(t *testing.T) {
+	file := &glossary{}
+	file.Tags = append(file.Tags, struct {
+		Kind string `json:"kind"`
+		ID   string `json:"id"`
+		Name string `json:"name"`
+	}{"DEVELOP_SOCIAL", "entraide", "Entraide"})
+
+	plan := planGlossary(file, &catalogues{tags: map[string]catalogueEntry{}})
+
+	if len(plan.creates) != 0 || len(plan.updates) != 0 {
+		t.Fatalf("expected nothing planned, got %+v", plan)
 	}
 }
 

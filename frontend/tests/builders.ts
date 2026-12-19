@@ -7,7 +7,6 @@
 import { UsersRoleOptions, UsersTypeOptions } from '@/backend/schema.g';
 import {
     ActivityState,
-    emptyDevelopment,
     type ActivityData,
     type ActivityDocumentData,
     type SafetyInstructionData,
@@ -97,8 +96,6 @@ export function aStep(overrides: Partial<ActivityStepData> = {}): ActivityStepDa
         visual: '',
         visualUrl: '',
         visual_brief: '',
-        end_criteria: [],
-        end_criteria_other: '',
         materials: [],
         resources: [],
         tips: [],
@@ -175,11 +172,7 @@ export function anActivity(overrides: Partial<ActivityData> = {}): ActivityData 
         supervision: { hostsRequired: 0 },
         place: { indoor: false, outdoor: false, locations: [], seasons: [] },
         safety: { instructions: [] },
-        pedagogy: {
-            goals: [],
-            idealFor: [],
-            development: emptyDevelopment(),
-        },
+        pedagogy: { goals: [], idealFor: [] },
         steps: [],
         materials: [],
         workshops: [],
@@ -254,8 +247,6 @@ export function aStepPayload(overrides: Partial<ActivityStepPayload> = {}): Acti
         duration: 0,
         actions: [],
         visual_brief: '',
-        end_criteria: [],
-        end_criteria_other: '',
         materials: [],
         resources: [],
         tips: [],
@@ -342,7 +333,6 @@ export function anActivityPayload(overrides: Partial<ActivityPayload> = {}): Act
         imaginary_tags: [],
         goal_tags: [],
         ideal_for_tags: [],
-        development_tags: [],
         safety_instructions: [],
         ...overrides,
     } as ActivityPayload;

@@ -57,8 +57,8 @@ The content follows the activity sheet template that Ajil writes in the back off
 | Supervision | How many leaders it needs. |
 | Place | Indoor or outdoor, and the places it suits: park, house, forest, lake… |
 | Safety | Safety instructions, picked from a shared list, each with its precautions. |
-| Pedagogy | Goals, what it is ideal for, the development axes it works on. |
-| Steps | In order. Each has a kind (preparing the game, a free step, or the conclusion), a title, an estimated duration, a description, the actions the leader carries out in it, in order, the material and resources it uses, its tips, the stations it runs, and advice written for this activity alone. A step can also say when it ends — the usual reasons (*le temps est écoulé*, *l'attention baisse*…), then any other in words — and have a picture, with the brief it is drawn from. |
+| Pedagogy | Goals, and what it is ideal for. |
+| Steps | In order. Each has a kind (preparing the game, a free step, or the conclusion), a title, an estimated duration, a description, the actions the leader carries out in it, in order, the material and resources it uses, its tips, the stations it runs, and advice written for this activity alone. A step can also have a picture, with the brief it is drawn from. |
 | Material | Picked from a shared list, each with a quantity in words: *un par équipe* is a quantity too. The list gives each material a category and a management mode: used up, kept, gathered for recycling, or borrowed. |
 | Stations | Posts run at the same time: a name, a theme, challenges, the material each uses, the adults each needs. A station is run by none, one or several steps, and deleting it takes it off every step. |
 | Resources | Files, pictures and documents, attached to the steps. |
@@ -99,8 +99,8 @@ preparation become the event's [tasks](preparation.md).
   without links: a link shows as its text.
 - **The leaders show as a number only**: *2 animateurs*, without how much it asks of them.
 - **The sheet shows no cover picture**: only the catalogue's cards show it.
-- **A step's end criteria and the brief of its picture are written in the back office only**: the
-  app does not show them. Its picture and its own advice show in the guided mode, and the time to
+- **The brief of a step's picture is written in the back office only**: the app does not show
+  it. Its picture and its own advice show in the guided mode, and the time to
   gather the material counts in the preparation time.
 - ***Partager* and *Modifier* only say they are not available yet.**
 - **In *Préparation*:**

@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/pocketbase/pocketbase/core"
 	validation "github.com/pocketbase/ozzo-validation/v4"
+	"github.com/pocketbase/pocketbase/core"
 )
 
 const (
@@ -17,11 +17,10 @@ const (
 // collection, and PocketBase cannot restrict one to the records of a `type`, so it is checked here.
 // Safety instructions and tips have collections of their own, which the relation itself restricts.
 var tagKindsByField = map[string][]string{
-	"theme_tags":       {"THEME"},
-	"imaginary_tags":   {"IMAGINARY"},
-	"goal_tags":        {"GOAL"},
-	"ideal_for_tags":   {"IDEAL_FOR"},
-	"development_tags": {"DEVELOP_PHYSICAL", "DEVELOP_INTELLECTUAL", "DEVELOP_AFFECT", "DEVELOP_SOCIAL", "DEVELOP_MORAL", "DEVELOP_SPIRITUAL"},
+	"theme_tags":     {"THEME"},
+	"imaginary_tags": {"IMAGINARY"},
+	"goal_tags":      {"GOAL"},
+	"ideal_for_tags": {"IDEAL_FOR"},
 }
 
 // registerTagKindsCheck refuses an activity linking a tag in a relation not meant for its kind.

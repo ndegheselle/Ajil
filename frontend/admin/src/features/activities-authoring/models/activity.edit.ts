@@ -7,7 +7,7 @@ import {
     type FieldErrors,
     type FilterGroup,
 } from "@chapelure/core";
-import { ActivityState, emptyDevelopment, type ActivityData, type ActivityDocumentData } from "@features/activities/models/activity";
+import { ActivityState, type ActivityData, type ActivityDocumentData } from "@features/activities/models/activity";
 import type { ActivityMaterialData, MaterialData } from "@features/activities/models/material";
 import { NO_CATALOGUE_EDITS, type CatalogueEdits } from "@features/activities-authoring/models/material.edit";
 import type { ActivityResourceData, ActivityStepData } from "@features/activities/models/step";
@@ -49,11 +49,7 @@ export function createEmptyActivity(): ActivityData {
         supervision: { hostsRequired: 0 },
         place: { indoor: false, outdoor: false, locations: [], seasons: [] },
         safety: { instructions: [] },
-        pedagogy: {
-            goals: [],
-            idealFor: [],
-            development: emptyDevelopment(),
-        },
+        pedagogy: { goals: [], idealFor: [] },
         steps: [],
         materials: [],
         workshops: [],

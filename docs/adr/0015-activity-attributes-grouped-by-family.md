@@ -30,14 +30,13 @@ identifies the activity at the top — `id`, `name`, `description`, `notes`, `st
 | `supervision` | leaders needed | `recommended_hosts_numbers` |
 | `place` | indoor, outdoor, locations, seasons | `indoor`, `outdoor`, `locations`, `seasons` |
 | `safety` | safety instructions | `safety_instructions` |
-| `pedagogy` | goals, ideal for, six development axes | `goal_tags`, `ideal_for_tags`, `development_tags` |
+| `pedagogy` | goals, ideal for | `goal_tags`, `ideal_for_tags` |
 
 `api/activity.mapper.ts` is the only place that knows which column belongs to which family. It
 builds the families on read and flattens them on write, as ADR 0007 has every mapper do.
 
 Tags stay one collection, and each place a tag goes has a relation of its own (ADR 0014), so a
-family reads and writes its tags like any other column. The six development axes share
-`development_tags`, and the mapper sorts them apart by kind. Safety instructions have a
+family reads and writes its tags like any other column. Safety instructions have a
 collection of their own, and so do tips, which sit beside the steps rather than in a family
 (ADR 0018).
 
@@ -76,7 +75,7 @@ list folds back into its first value, and the last one carries no tag links eith
 ## Consequences
 
 - The form and the detail screen read by family: `activity.place.indoor`,
-  `activity.pedagogy.development.DEVELOP_SOCIAL`. The template's sections map onto panels.
+  `activity.pedagogy.goals`. The template's sections map onto panels.
 - Every column can still be filtered on as it is. Filtering by a family field means naming its
   column, because filter keys are not mapped.
 - **An update carries a family whole, or leaves it out.** The mapper writes a family's columns
@@ -85,8 +84,7 @@ list folds back into its first value, and the last one carries no tag links eith
 - Validation errors still come back keyed by column (`age_min`, `children_pace`), so the form
   names columns when it shows an error. It is the one place above `api/` that does.
 - The mapper is longer, and nothing checks it against the payload type except the specs. That
-  was already true (ADR 0007). A round-trip spec over every development kind guards the one
-  relation the mapper splits.
+  was already true (ADR 0007).
 - An unset single choice is the empty string PocketBase stores. The model types it as `T | null`
   instead of pretending it is always set, and the mapper translates between the two — writing
   `''` back, never `undefined`, which would leave a cleared choice in place.

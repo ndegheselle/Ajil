@@ -175,7 +175,6 @@ export type ActivitiesRecord = {
 	children_pace?: ActivitiesChildrenPaceOptions
 	created: IsoAutoDateString
 	description?: HTMLString
-	development_tags?: RecordIdString[]
 	documents?: RecordIdString[]
 	duration?: number
 	format?: ActivitiesFormatOptions
@@ -233,14 +232,6 @@ export const ActivitiesStepsKindOptions = {
 	"CONCLUSION": "CONCLUSION",
 } as const
 export type ActivitiesStepsKindOptions = typeof ActivitiesStepsKindOptions[keyof typeof ActivitiesStepsKindOptions]
-
-export const ActivitiesStepsEndCriteriaOptions = {
-	"TIME_UP": "TIME_UP",
-	"ENOUGH_DONE": "ENOUGH_DONE",
-	"ATTENTION_DROPS": "ATTENTION_DROPS",
-	"TEAM_WON": "TEAM_WON",
-} as const
-export type ActivitiesStepsEndCriteriaOptions = typeof ActivitiesStepsEndCriteriaOptions[keyof typeof ActivitiesStepsEndCriteriaOptions]
 export type ActivitiesStepsRecord<Tactions = unknown> = {
 	actions?: null | Tactions
 	activity: RecordIdString
@@ -248,8 +239,6 @@ export type ActivitiesStepsRecord<Tactions = unknown> = {
 	created: IsoAutoDateString
 	description: HTMLString
 	duration?: number
-	end_criteria?: ActivitiesStepsEndCriteriaOptions[]
-	end_criteria_other?: string
 	id: string
 	kind: ActivitiesStepsKindOptions
 	materials?: RecordIdString[]
@@ -318,12 +307,6 @@ export const CatalogTagsTypeOptions = {
 	"IMAGINARY": "IMAGINARY",
 	"GOAL": "GOAL",
 	"IDEAL_FOR": "IDEAL_FOR",
-	"DEVELOP_PHYSICAL": "DEVELOP_PHYSICAL",
-	"DEVELOP_INTELLECTUAL": "DEVELOP_INTELLECTUAL",
-	"DEVELOP_AFFECT": "DEVELOP_AFFECT",
-	"DEVELOP_SOCIAL": "DEVELOP_SOCIAL",
-	"DEVELOP_MORAL": "DEVELOP_MORAL",
-	"DEVELOP_SPIRITUAL": "DEVELOP_SPIRITUAL",
 } as const
 export type CatalogTagsTypeOptions = typeof CatalogTagsTypeOptions[keyof typeof CatalogTagsTypeOptions]
 export type CatalogTagsRecord = {

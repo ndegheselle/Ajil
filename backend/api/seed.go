@@ -166,16 +166,10 @@ type seedActivity struct {
 
 // The relation each tag kind is linked through.
 var tagFieldByKind = map[string]string{
-	"THEME":                "theme_tags",
-	"IMAGINARY":            "imaginary_tags",
-	"GOAL":                 "goal_tags",
-	"IDEAL_FOR":            "ideal_for_tags",
-	"DEVELOP_PHYSICAL":     "development_tags",
-	"DEVELOP_INTELLECTUAL": "development_tags",
-	"DEVELOP_AFFECT":       "development_tags",
-	"DEVELOP_SOCIAL":       "development_tags",
-	"DEVELOP_MORAL":        "development_tags",
-	"DEVELOP_SPIRITUAL":    "development_tags",
+	"THEME":     "theme_tags",
+	"IMAGINARY": "imaginary_tags",
+	"GOAL":      "goal_tags",
+	"IDEAL_FOR": "ideal_for_tags",
 }
 
 var completeActivities = []seedActivity{
@@ -201,9 +195,6 @@ var completeActivities = []seedActivity{
 			{"IMAGINARY", "chasse-au-tresor", "Chasse au trésor"},
 			{"GOAL", "cooperer", "Coopérer en équipe"},
 			{"IDEAL_FOR", "grand-groupe", "Un grand groupe"},
-			{"DEVELOP_PHYSICAL", "endurance", "Endurance"},
-			{"DEVELOP_INTELLECTUAL", "logique", "Logique"},
-			{"DEVELOP_SOCIAL", "entraide", "Entraide"},
 		},
 		safety: []seedNamed{
 			{"terrain-delimite", "Terrain délimité", "<p>Baliser la zone de jeu et la montrer aux enfants avant de commencer.</p>"},
@@ -290,8 +281,6 @@ var completeActivities = []seedActivity{
 			{"THEME", "noel", "Noël"},
 			{"GOAL", "autonomie", "Gagner en autonomie"},
 			{"IDEAL_FOR", "petit-groupe", "Un petit groupe"},
-			{"DEVELOP_PHYSICAL", "motricite-fine", "Motricité fine"},
-			{"DEVELOP_AFFECT", "confiance", "Confiance en soi"},
 		},
 		safety: []seedNamed{
 			{"four-chaud", "Four chaud", "<p>Seul un adulte ouvre le four et sort les plaques.</p>"},

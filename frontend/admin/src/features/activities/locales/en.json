@@ -8,8 +8,7 @@
             "audience": "Audience",
             "supervision": "Supervision",
             "place": "Place and seasons",
-            "pedagogy": "Pedagogy",
-            "development": "Development"
+            "pedagogy": "Pedagogy"
         },
         "steps": {
             "title": "Steps",
@@ -18,20 +17,12 @@
                 "CUSTOM": "Free step",
                 "CONCLUSION": "Wrap up"
             },
-            "endCriterion": {
-                "TIME_UP": "Time is up",
-                "ENOUGH_DONE": "Enough rounds played",
-                "ATTENTION_DROPS": "Attention drops",
-                "TEAM_WON": "A team has won"
-            },
             "fields": {
                 "title": "Title",
                 "kind": "Kind of step",
                 "duration": "Estimated duration",
                 "description": "Description",
                 "actions": "Actions",
-                "endCriteria": "End criteria",
-                "endCriteriaOther": "Other end criterion",
                 "visualBrief": "Step visual brief",
                 "resources": {
                     "title": "Resources",
@@ -141,13 +132,7 @@
             "THEME": "Theme",
             "IMAGINARY": "Imaginary world",
             "GOAL": "Pedagogical goals",
-            "IDEAL_FOR": "Ideal for…",
-            "DEVELOP_PHYSICAL": "Physical development",
-            "DEVELOP_INTELLECTUAL": "Intellectual development",
-            "DEVELOP_AFFECT": "Emotional development",
-            "DEVELOP_SOCIAL": "Social development",
-            "DEVELOP_MORAL": "Moral development / character",
-            "DEVELOP_SPIRITUAL": "Spiritual development"
+            "IDEAL_FOR": "Ideal for…"
         }
     }
 }

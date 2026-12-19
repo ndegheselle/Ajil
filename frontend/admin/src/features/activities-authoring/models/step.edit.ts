@@ -6,7 +6,6 @@ import {
     type ActivityResourceData,
     type ActivityStepData,
     type ActivityTipData,
-    type StepEndCriterion,
 } from "@features/activities/models/step";
 
 /**
@@ -31,8 +30,6 @@ export function createEmptyStep(id: string, activity: string): ActivityStepData 
         visual: "",
         visualUrl: "",
         visual_brief: "",
-        end_criteria: [] as StepEndCriterion[],
-        end_criteria_other: "",
         materials: [] as ActivityMaterialData[],
         resources: [] as ActivityResourceData[],
         tips: [] as ActivityTipData[],

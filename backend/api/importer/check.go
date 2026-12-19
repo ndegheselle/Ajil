@@ -26,6 +26,10 @@ type catalogueEntry struct {
 	description string
 }
 
+// tagKinds are the kinds of tag an activity links. A glossary may list tags of a kind the app no
+// longer keeps — the six development axes —: nothing could link them, so they are left out.
+var tagKinds = map[string]bool{"THEME": true, "IMAGINARY": true, "GOAL": true, "IDEAL_FOR": true}
+
 func tagKey(kind string, slug string) string {
 	return kind + ":" + slug
 }
@@ -109,6 +113,9 @@ func planGlossary(file *glossary, known *catalogues) glossaryPlan {
 	}
 
 	for _, tag := range file.Tags {
+		if !tagKinds[tag.Kind] {
+			continue
+		}
 		key := tagKey(tag.Kind, tag.ID)
 		if !firstTime(key) {
 			continue
@@ -308,9 +315,6 @@ func ficheProblems(file *fiche, folder folder, references *catalogues) []problem
 	checkTags(file.Imaginary.Universes, "imaginary.universes", "IMAGINARY")
 	checkTags(file.Pedagogy.Goals, "pedagogy.goals", "GOAL")
 	checkTags(file.Pedagogy.IdealFor, "pedagogy.idealFor", "IDEAL_FOR")
-	for _, axis := range developmentAxes {
-		checkTags(file.Pedagogy.Development[axis.axis], "pedagogy.development."+axis.axis, axis.kind)
-	}
 	checkIds(file.Safety, "safety", "activities.fields.safetyInstructions", inCatalogue(references.safety))
 
 	checkFile := func(path *string, at string) {
@@ -394,10 +398,6 @@ func ficheProblems(file *fiche, folder folder, references *catalogues) []problem
 
 // unsetFields are the fields the template expects that the fiche leaves empty, as translation keys.
 func unsetFields(file *fiche) []string {
-	development := false
-	for _, ids := range file.Pedagogy.Development {
-		development = development || len(ids) > 0
-	}
 	blank := func(s *string) bool { return s == nil || *s == "" }
 
 	checks := []struct {
@@ -417,7 +417,6 @@ func unsetFields(file *fiche) []string {
 		{!file.Place.Indoor && !file.Place.Outdoor, "activities.authoring.import.unset.indoorOutdoor"},
 		{len(file.Place.Seasons) == 0, "activities.fields.seasons"},
 		{len(file.Pedagogy.Goals) == 0, "activities.tagType.GOAL"},
-		{!development, "activities.families.development"},
 	}
 
 	var labels []string

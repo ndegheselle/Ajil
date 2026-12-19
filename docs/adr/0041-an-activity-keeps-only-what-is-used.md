@@ -11,7 +11,8 @@ found three kinds of waste:
 - fields the author fills in and no user ever sees: the age variants, the supervision notes, the
   place's requirements;
 - fields that say again what another one says: the leader effort and the cross supervision
-  beside the number of leaders.
+  beside the number of leaders;
+- fields nothing reads at all: the six development axes, and when a step ends.
 
 Every field costs the author time on each activity, and costs code on both apps. So the activity
 keeps a field only if an app shows it, filters on it, or computes from it.
@@ -27,6 +28,12 @@ fiche's supervision notes there.
 finer is written in the notes.
 
 Migration `1795100000_activities_notes.go` makes the change.
+
+**The development axes and a step's end criteria go.** `development_tags` goes, and with it the
+six `DEVELOP_*` tag kinds and their tags, which nothing could link any more. A step loses
+`end_criteria` and `end_criteria_other`. An import leaves out the fiche's development axes, its
+end criteria, and a glossary's tags of a kind the app no longer keeps. Migration
+`1795200000_activities_unused_fields.go` makes the change.
 
 ## Consequences
 

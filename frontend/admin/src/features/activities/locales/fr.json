@@ -8,8 +8,7 @@
             "audience": "Public",
             "supervision": "Encadrement",
             "place": "Lieu et saisons",
-            "pedagogy": "Pédagogie",
-            "development": "Développement"
+            "pedagogy": "Pédagogie"
         },
         "steps": {
             "title": "Étapes",
@@ -18,20 +17,12 @@
                 "CUSTOM": "Étape libre",
                 "CONCLUSION": "Conclusion"
             },
-            "endCriterion": {
-                "TIME_UP": "Le temps prévu est écoulé",
-                "ENOUGH_DONE": "Assez de manches jouées",
-                "ATTENTION_DROPS": "L'attention baisse",
-                "TEAM_WON": "Une équipe a gagné"
-            },
             "fields": {
                 "title": "Titre",
                 "kind": "Type d'étape",
                 "duration": "Durée estimée",
                 "description": "Description",
                 "actions": "Actions",
-                "endCriteria": "Critères de fin",
-                "endCriteriaOther": "Autre critère de fin",
                 "visualBrief": "Brief du visuel de l'étape",
                 "resources": {
                     "title": "Ressources",
@@ -141,13 +132,7 @@
             "THEME": "Thème",
             "IMAGINARY": "Imaginaire",
             "GOAL": "Tags pédagogiques",
-            "IDEAL_FOR": "Idéal pour…",
-            "DEVELOP_PHYSICAL": "Développement physique",
-            "DEVELOP_INTELLECTUAL": "Développement intellectuel",
-            "DEVELOP_AFFECT": "Développement affectif",
-            "DEVELOP_SOCIAL": "Développement social",
-            "DEVELOP_MORAL": "Développement moral / caractère",
-            "DEVELOP_SPIRITUAL": "Développement spirituel"
+            "IDEAL_FOR": "Idéal pour…"
         }
     }
 }

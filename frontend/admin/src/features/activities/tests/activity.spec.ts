@@ -41,7 +41,6 @@ describe('activityMapper', () => {
             'imaginary_tags',
             'goal_tags',
             'ideal_for_tags',
-            'development_tags',
             'safety_instructions',
         ]);
     });
@@ -112,21 +111,16 @@ describe('activityMapper', () => {
         expect(activityMapper.toEntity(anActivityPayload({ visual: '' as never }), files).visualUrl).toBe('');
     });
 
-    it('reads each tag relation into its family, and sorts the development axes apart by kind', () => {
+    it('reads each tag relation into its family', () => {
         const activity = activityMapper.toEntity(anActivityPayload({
             expand: {
                 theme_tags: [aTagPayload({ id: 'theme', type: ActivityTagType.THEME })],
-                development_tags: [
-                    aTagPayload({ id: 'social', type: ActivityTagType.DEVELOP_SOCIAL }),
-                    aTagPayload({ id: 'moral', type: ActivityTagType.DEVELOP_MORAL }),
-                ],
+                goal_tags: [aTagPayload({ id: 'goal', type: ActivityTagType.GOAL })],
             },
         }), files);
 
         expect(activity.classification.themes.map(tag => tag.id)).toEqual(['theme']);
-        expect(activity.pedagogy.development.DEVELOP_SOCIAL.map(tag => tag.id)).toEqual(['social']);
-        expect(activity.pedagogy.development.DEVELOP_MORAL.map(tag => tag.id)).toEqual(['moral']);
-        expect(activity.pedagogy.development.DEVELOP_PHYSICAL).toEqual([]);
+        expect(activity.pedagogy.goals.map(tag => tag.id)).toEqual(['goal']);
         expect(activity.classification.themes[0]).not.toHaveProperty('expand');
     });
 
@@ -139,23 +133,6 @@ describe('activityMapper', () => {
 
         expect(activity.safety.instructions.map(instruction => instruction.id)).toEqual(['fire']);
         expect(activity.safety.instructions[0]).not.toHaveProperty('expand');
-    });
-
-    it('writes back every development tag it read, whatever its axis', () => {
-        // An axis missing from DEVELOPMENT_AXES would be dropped on read and unlinked on save.
-        const axes = Object.values(ActivityTagType).filter(type => type.startsWith('DEVELOP_'));
-        const tags = axes.map(type => aTagPayload({ id: type, type }));
-        const activity = activityMapper.toEntity(anActivityPayload({ expand: { development_tags: tags } }), files);
-
-        expect(activityMapper.toPayload(activity).development_tags).toEqual(axes);
-    });
-
-    it('writes the six development axes back into their one relation', () => {
-        const activity = anActivity();
-        activity.pedagogy.development.DEVELOP_SOCIAL = [aTag({ id: 'social', type: ActivityTagType.DEVELOP_SOCIAL })];
-        activity.pedagogy.development.DEVELOP_MORAL = [aTag({ id: 'moral', type: ActivityTagType.DEVELOP_MORAL })];
-
-        expect(activityMapper.toPayload(activity).development_tags).toEqual(['social', 'moral']);
     });
 
     it('reads a relation the request did not expand as empty', () => {

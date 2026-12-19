@@ -191,10 +191,6 @@ func setActivityFields(activity *core.Record, file *fiche, references *catalogue
 		}
 		return ids
 	}
-	var development []string
-	for _, axis := range developmentAxes {
-		development = append(development, tags(axis.kind, file.Pedagogy.Development[axis.axis])...)
-	}
 
 	activity.Set("source_id", file.ID)
 	activity.Set("name", file.Name)
@@ -221,7 +217,6 @@ func setActivityFields(activity *core.Record, file *fiche, references *catalogue
 	activity.Set("safety_instructions", bySlug(references.safety, file.Safety))
 	activity.Set("goal_tags", tags("GOAL", file.Pedagogy.Goals))
 	activity.Set("ideal_for_tags", tags("IDEAL_FOR", file.Pedagogy.IdealFor))
-	activity.Set("development_tags", development)
 }
 
 // writeMaterials links the fiche's materials to the activity, adding to the catalogue the names
@@ -302,8 +297,6 @@ func writeStep(app core.App, activity string, s step, file *fiche, folder folder
 	record.Set("actions", actionsOf(s.Actions))
 	record.Set("advice", s.Advice)
 	record.Set("visual_brief", s.Visual.Brief)
-	record.Set("end_criteria", s.EndCriteria)
-	record.Set("end_criteria_other", s.EndCriteriaOther)
 	record.Set("materials", materials)
 	record.Set("tips", bySlug(references.tips, s.Tips))
 	if picture, err := fileOf(folder, s.Visual.File); err != nil {

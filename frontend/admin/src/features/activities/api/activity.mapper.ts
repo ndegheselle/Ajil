@@ -6,8 +6,7 @@ import { safetyInstructionMapper, type SafetyInstructionPayload } from "@feature
 import { stepMapper, type ActivityStepPayload } from "@features/activities/api/step.mapper";
 import { tagMapper, type ActivityTagPayload } from "@features/activities/api/tag.mapper";
 import { workshopMapper, type ActivityWorkshopPayload } from "@features/activities/api/workshop.mapper";
-import { DEVELOPMENT_AXES, type ActivityData, type DevelopmentAxis } from "@features/activities/models/activity";
-import type { ActivityTagData } from "@features/activities/models/tag";
+import type { ActivityData } from "@features/activities/models/activity";
 
 /** An activity as the backend stores it, with what an expanded read carries alongside. */
 export type ActivityPayload = ActivitiesResponse<{
@@ -19,13 +18,12 @@ export type ActivityPayload = ActivitiesResponse<{
     imaginary_tags?: ActivityTagPayload[];
     goal_tags?: ActivityTagPayload[];
     ideal_for_tags?: ActivityTagPayload[];
-    development_tags?: ActivityTagPayload[];
     safety_instructions?: SafetyInstructionPayload[];
 }>;
 
 /** The tag relations, one per place a tag goes in the families. */
 const TAG_RELATIONS = [
-    'theme_tags', 'imaginary_tags', 'goal_tags', 'ideal_for_tags', 'development_tags',
+    'theme_tags', 'imaginary_tags', 'goal_tags', 'ideal_for_tags',
 ] as const;
 type TagRelation = typeof TAG_RELATIONS[number];
 
@@ -48,10 +46,6 @@ export const activityMapper: EntityMapper<ActivityPayload, ActivityData> = {
     toEntity: (activity, files) => {
         const { expand } = activity;
         const tags = (relation: TagRelation) => toEntities(expand?.[relation], tagMapper, files);
-        const developmentTags = tags('development_tags');
-        const development = Object.fromEntries(
-            DEVELOPMENT_AXES.map(axis => [axis, developmentTags.filter(tag => tag.type === axis)]),
-        );
 
         return {
             id: activity.id,
@@ -102,7 +96,6 @@ export const activityMapper: EntityMapper<ActivityPayload, ActivityData> = {
             pedagogy: {
                 goals: tags('goal_tags'),
                 idealFor: tags('ideal_for_tags'),
-                development: development as Record<DevelopmentAxis, ActivityTagData[]>,
             },
 
             steps: toEntities(expand?.steps, stepMapper, files),
@@ -153,7 +146,6 @@ export const activityMapper: EntityMapper<ActivityPayload, ActivityData> = {
             ...(pedagogy && {
                 goal_tags: toIds(pedagogy.goals),
                 ideal_for_tags: toIds(pedagogy.idealFor),
-                development_tags: toIds(Object.values(pedagogy.development).flat()),
             }),
             ...(steps && { steps: toIds(steps) }),
             ...(materials && { materials: toIds(materials) }),

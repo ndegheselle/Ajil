@@ -29,7 +29,6 @@ import {
     ActivityFormat,
     ActivityState,
     ChildrenPace,
-    DEVELOPMENT_AXES,
     ImaginaryRule,
     SUMMARY_MAX_LENGTH,
 } from '@features/activities/models/activity';
@@ -489,14 +488,7 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
                                         <TagSelect :items="tagOptions.IDEAL_FOR" displayKey="name" keyBy="id"
                                             v-model="activity.pedagogy.idealFor" />
                                     </Field>
-                                    <Field v-for="axis in DEVELOPMENT_AXES" :key="axis"
-                                        :label="`activities.tagType.${axis}`">
-                                        <TagSelect :items="tagOptions[axis]" displayKey="name" keyBy="id"
-                                            v-model="activity.pedagogy.development[axis]" />
-                                    </Field>
                                 </div>
-                                <!-- The six axes share one relation, so its error shows once, under all of them. -->
-                                <FieldError :error="errors.get('development_tags')" />
                             </TabsContent>
                         </Tabs>
                     </Panel>

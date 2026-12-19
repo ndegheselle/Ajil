@@ -20,18 +20,7 @@ enum ChildrenPace { calm, dynamic }
 enum Season { autumn, winter, spring, summer }
 
 /// The kinds of tag, told apart by `type` in one collection (ADR 0014).
-enum TagType {
-  theme,
-  imaginary,
-  goal,
-  idealFor,
-  developPhysical,
-  developIntellectual,
-  developAffect,
-  developSocial,
-  developMoral,
-  developSpiritual,
-}
+enum TagType { theme, imaginary, goal, idealFor }
 
 /// A tag an activity carries. Reference data: an activity links tags, it never writes them.
 /// Named in French whatever the locale.

@@ -1,5 +1,4 @@
 import {
-    ActivitiesStepsEndCriteriaOptions,
     ActivitiesStepsKindOptions,
     type ActivitiesStepsResponse,
     type CatalogTipsResponse,
@@ -17,8 +16,7 @@ import type { ActivityWorkshopData } from "@features/activities/models/workshop"
  *
  * `visual_brief` describes the step's picture, and `visual` is the stored one: `visualUrl` reads
  * it, `visualFile` uploads a new one with the save. `advice` is written for this activity, where
- * `tips` are the catalogue's. `end_criteria` and `end_criteria_other` say when the step stops:
- * the usual reasons, then anything else in words.
+ * `tips` are the catalogue's.
  */
 export type ActivityStepData = Entity<ActivitiesStepsResponse, {
     /** What the leader does in the step, in order: plain text, one action each. The guided mode lists them to tick. */
@@ -36,9 +34,6 @@ export type ActivityStepData = Entity<ActivitiesStepsResponse, {
 
 export const StepKind = ActivitiesStepsKindOptions;
 export type StepKind = ActivitiesStepsKindOptions;
-
-export const StepEndCriterion = ActivitiesStepsEndCriteriaOptions;
-export type StepEndCriterion = ActivitiesStepsEndCriteriaOptions;
 
 /** A step's position as the list shows it: `01`, `02`… from its zero-based index. */
 export function stepNumber(index: number): string {

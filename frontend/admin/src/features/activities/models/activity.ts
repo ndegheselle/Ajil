@@ -14,7 +14,7 @@ import {
 import { distinctById, type Entity } from "@chapelure/core";
 import type { ActivityMaterialData } from "@features/activities/models/material";
 import { StepKind, type ActivityResourceData, type ActivityStepData, type ActivityTipData } from "@features/activities/models/step";
-import { ActivityTagType, type ActivityTagData } from "@features/activities/models/tag";
+import type { ActivityTagData } from "@features/activities/models/tag";
 import type { ActivityWorkshopData } from "@features/activities/models/workshop";
 
 // ── The activity ────────────────────────────────────────────────────────────────────────────
@@ -186,29 +186,10 @@ export type SafetyInstructionData = Entity<CatalogSafetyInstructionsResponse>;
 
 // ── Pedagogy ────────────────────────────────────────────────────────────────────────────────
 
-/** What the activity is good for, as the animator would say it, and what it develops. */
+/** What the activity is good for, as the animator would say it. */
 export interface ActivityPedagogy {
     goals: ActivityTagData[];
     idealFor: ActivityTagData[];
-    development: Record<DevelopmentAxis, ActivityTagData[]>;
-}
-
-/** The six developmental axes, each a kind of tag. */
-export const DEVELOPMENT_AXES = [
-    ActivityTagType.DEVELOP_PHYSICAL,
-    ActivityTagType.DEVELOP_INTELLECTUAL,
-    ActivityTagType.DEVELOP_AFFECT,
-    ActivityTagType.DEVELOP_SOCIAL,
-    ActivityTagType.DEVELOP_MORAL,
-    ActivityTagType.DEVELOP_SPIRITUAL,
-] as const;
-export type DevelopmentAxis = typeof DEVELOPMENT_AXES[number];
-
-/** Every axis, with no tag yet. */
-export function emptyDevelopment(): Record<DevelopmentAxis, ActivityTagData[]> {
-    return Object.fromEntries(
-        DEVELOPMENT_AXES.map(axis => [axis, [] as ActivityTagData[]]),
-    ) as Record<DevelopmentAxis, ActivityTagData[]>;
 }
 
 // ── What the steps add up to ────────────────────────────────────────────────────────────────
