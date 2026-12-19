@@ -14,8 +14,11 @@ const defaultStartMinutes = 9 * 60;
 
 const minutesPerDay = 24 * 60;
 
-/// The shortest length a user sets, and the step a time moves by.
+/// The shortest length a user sets, and the step a time moves by on its page.
 const blockStepMinutes = 5;
+
+/// The step a block moves by, held on the calendar: a quarter of an hour.
+const blockMoveMinutes = 15;
 
 /// What a block is. An activity block whose activity was deleted reads as a [time].
 enum BlockKind { activity, time }

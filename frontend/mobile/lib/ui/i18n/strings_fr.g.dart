@@ -964,8 +964,8 @@ class Translations$planning$block$fr {
 	/// fr: 'Date'
 	String get date => 'Date';
 
-	/// fr: 'Début'
-	String get start => 'Début';
+	/// fr: 'Heure de début'
+	String get start => 'Heure de début';
 
 	/// fr: 'Durée'
 	String get length => 'Durée';
@@ -1826,7 +1826,7 @@ extension on Translations {
 			'planning.block.change' => 'Changer d\'activité',
 			'planning.block.open' => 'Voir l\'activité',
 			'planning.block.date' => 'Date',
-			'planning.block.start' => 'Début',
+			'planning.block.start' => 'Heure de début',
 			'planning.block.length' => 'Durée',
 			'planning.block.remove' => 'Retirer',
 			'planning.block.saveFailed' => 'Le bloc n\'a pas pu être enregistré.',

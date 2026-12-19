@@ -90,8 +90,8 @@ still being edited.
 
 - **The activity's name**, with *Changer d'activité*, back to the catalogue to pick another, at
   the same place. Or, for a named time, **its name**, to type: *Enregistrer* waits for it.
-- **The date**, on a calendar; **the start**, behind a clock, and **the length**, behind an
-  hourglass, on wheels of hours and five minutes. Neither has a label.
+- **The date**, on a calendar; **the start time**, behind a clock, and **the length**, behind an
+  hourglass, on wheels of hours and five minutes. Each has its label above it.
 - **An activity takes its name and lasts its play time** (the steps after the preparation), as
   they are when it is picked. **One with none lasts 30 minutes**; a named time too, unless changed.
   A length lands on five minutes, five at least.
@@ -142,9 +142,9 @@ and its quantity.
 
 ### Moving a block
 
-**Holding a block** moves it: in a day's columns, up and down by five minutes and across to
-another day; in *Mois*, onto another day. **It keeps its length**, and stays within the day it
-lands on. It is saved as soon as it is dropped; if saving fails, it goes back. A block is not
+**Holding a block** moves it: in a day's columns, up and down onto the quarter hours (*9h*,
+*9h15*, *9h30*…) and across to another day; in *Mois*, onto another day. **It keeps its length**,
+and stays within the day it lands on. It is saved as soon as it is dropped; if saving fails, it goes back. A block is not
 resized on the calendar: its length is set on its page.
 
 ### Differs from the design

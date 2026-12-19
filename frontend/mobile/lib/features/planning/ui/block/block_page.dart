@@ -416,8 +416,8 @@ class _RunButton extends ConsumerWidget {
   }
 }
 
-/// A time of day, or a length, in minutes: *9h30* behind [icon], in a field that opens wheels of
-/// hours and five minutes. [label] is read out, not shown.
+/// A time of day, or a length, in minutes: *9h30* behind [icon], under [label], in a field that
+/// opens wheels of hours and five minutes.
 class _MinutesField extends StatelessWidget {
   const _MinutesField({required this.label, required this.icon, required this.minutes, required this.onChange});
 
@@ -430,19 +430,17 @@ class _MinutesField extends StatelessWidget {
   Widget build(BuildContext context) {
     // A day long does not fit a clock: it shows as the last time one has.
     final shown = minutes.clamp(0, minutesPerDay - blockStepMinutes);
-    return Semantics(
-      label: label,
-      child: FTimeField.picker(
-        hour24: true,
-        prefixBuilder: (context, style, variants) => FTextField.prefixIconBuilder(context, style, variants, Icon(icon)),
-        minuteInterval: blockStepMinutes,
-        format: (context, time, _) => clockText(context.t, time.hour * 60 + time.minute),
-        control: .managed(
-          initial: FTime(shown ~/ 60, shown % 60),
-          onChange: (time) {
-            if (time != null) onChange(time.hour * 60 + time.minute);
-          },
-        ),
+    return FTimeField.picker(
+      label: Text(label),
+      hour24: true,
+      prefixBuilder: (context, style, variants) => FTextField.prefixIconBuilder(context, style, variants, Icon(icon)),
+      minuteInterval: blockStepMinutes,
+      format: (context, time, _) => clockText(context.t, time.hour * 60 + time.minute),
+      control: .managed(
+        initial: FTime(shown ~/ 60, shown % 60),
+        onChange: (time) {
+          if (time != null) onChange(time.hour * 60 + time.minute);
+        },
       ),
     );
   }
