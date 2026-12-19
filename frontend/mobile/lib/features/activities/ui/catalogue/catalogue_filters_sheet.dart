@@ -140,13 +140,6 @@ class _Filters extends StatelessWidget {
             labelOf: (pace) => t.activities.childrenPace[pace.name]!,
             onChanged: (paces) => onChanged(draft.copyWith(childrenPaces: paces)),
           ),
-          _Choices(
-            label: t.activities.fields.seasons,
-            values: Season.values,
-            chosen: draft.seasons,
-            labelOf: (season) => t.activities.season[season.name]!,
-            onChanged: (seasons) => onChanged(draft.copyWith(seasons: seasons)),
-          ),
         ],
       ],
     );

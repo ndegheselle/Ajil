@@ -34,18 +34,18 @@ void main() {
       ageMin: 3,
       ageMax: 6,
       locations: [Location.park, Location.lake],
-      seasons: [Season.summer, Season.winter],
+      formats: [ActivityFormat.smallGame, ActivityFormat.bigGame],
     );
     expect(activeFilterCount(filters), 3);
   });
 
   group('the profile', () {
     test('sets the quick filters and leaves the others as they are', () {
-      final filters = withProfile(const CatalogueFilters(seasons: [Season.summer]), profile);
+      final filters = withProfile(const CatalogueFilters(formats: [ActivityFormat.workshop]), profile);
 
       expect((filters.ageMin, filters.ageMax), (6, 11));
       expect(filters.locations, [Location.park, Location.forest]);
-      expect(filters.seasons, [Season.summer]);
+      expect(filters.formats, [ActivityFormat.workshop]);
     });
 
     test('reads on while the quick filters match it, places compared as a set', () {

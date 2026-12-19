@@ -187,6 +187,5 @@ FilterGroup catalogueFilterOf(CatalogueFilters filters, String search) {
     ..._anyOf('format', FilterOperator.equals, filters.formats),
     ..._anyOf('practices:each', FilterOperator.anyEquals, filters.practices),
     ..._anyOf('children_pace', FilterOperator.equals, filters.childrenPaces),
-    ..._anyOf('seasons:each', FilterOperator.anyEquals, filters.seasons),
   ]);
 }

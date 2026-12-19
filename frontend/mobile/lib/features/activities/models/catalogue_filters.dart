@@ -17,7 +17,6 @@ class CatalogueFilters {
     this.formats = const [],
     this.practices = const [],
     this.childrenPaces = const [],
-    this.seasons = const [],
   });
 
   final int? ageMin;
@@ -28,7 +27,6 @@ class CatalogueFilters {
   final List<ActivityFormat> formats;
   final List<ActivityPractice> practices;
   final List<ChildrenPace> childrenPaces;
-  final List<Season> seasons;
 
   CatalogueFilters copyWith({
     int? Function()? ageMin,
@@ -39,7 +37,6 @@ class CatalogueFilters {
     List<ActivityFormat>? formats,
     List<ActivityPractice>? practices,
     List<ChildrenPace>? childrenPaces,
-    List<Season>? seasons,
   }) {
     return CatalogueFilters(
       ageMin: ageMin != null ? ageMin() : this.ageMin,
@@ -50,7 +47,6 @@ class CatalogueFilters {
       formats: formats ?? this.formats,
       practices: practices ?? this.practices,
       childrenPaces: childrenPaces ?? this.childrenPaces,
-      seasons: seasons ?? this.seasons,
     );
   }
 }
@@ -109,7 +105,6 @@ int activeFilterCount(CatalogueFilters filters) {
     filters.formats,
     filters.practices,
     filters.childrenPaces,
-    filters.seasons,
   ].where((chosen) => chosen.isNotEmpty).length;
 
   return quick + choices;
