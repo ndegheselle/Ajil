@@ -167,6 +167,9 @@ List<FilterNode> _rangesOverlap(String lower, String upper, int? min, int? max) 
   if (max != null) Filter(lower, max, operator: FilterOperator.lessOrEquals),
 ];
 
+/// Inside or outside is a boolean column each: an activity can be both.
+const _placeKindColumns = {PlaceKind.indoor: 'indoor', PlaceKind.outdoor: 'outdoor'};
+
 /// A list of choices: any one value chosen is enough. Nothing chosen filters on nothing.
 List<FilterNode> _anyOf(String column, FilterOperator operator, List<Enum> values) => [
   if (values.isNotEmpty) Filter(column, [for (final value in values) constantOf(value)], operator: operator),
@@ -181,12 +184,17 @@ FilterGroup catalogueFilterOf(CatalogueFilters filters, String search) {
 
   return FilterGroup([
     if (searched.isNotEmpty) searchFilter(searched, ['name', 'description']),
-    ..._rangesOverlap('age_min', 'age_max', filters.ageMin, filters.ageMax),
+    if (filters.ageBrackets.isNotEmpty)
+      FilterGroup([
+        for (final bracket in filters.ageBrackets)
+          FilterGroup(_rangesOverlap('age_min', 'age_max', bracket.min, bracket.max), combine: FilterLogical.or),
+      ]),
     ..._rangesOverlap('participants_min', 'participants_max', filters.participantsMin, filters.participantsMax),
+    if (filters.placeKind case final kind?) Filter(_placeKindColumns[kind]!, true, operator: FilterOperator.equals),
     ..._anyOf('locations:each', FilterOperator.anyEquals, filters.locations),
     ..._anyOf('format', FilterOperator.equals, filters.formats),
     ..._anyOf('practices:each', FilterOperator.anyEquals, filters.practices),
-    ..._anyOf('children_pace', FilterOperator.equals, filters.childrenPaces),
-    ..._anyOf('seasons:each', FilterOperator.anyEquals, filters.seasons),
+    if (filters.childrenPace case final pace?)
+      Filter('children_pace', constantOf(pace), operator: FilterOperator.equals),
   ]);
 }

@@ -29,18 +29,26 @@ String quickRangeText(Translations t, QuickFilter quick, RangeLabel range) {
   };
 }
 
+String placeKindText(Translations t, PlaceKind kind) => switch (kind) {
+  PlaceKind.indoor => t.activities.fields.indoor,
+  PlaceKind.outdoor => t.activities.fields.outdoor,
+};
+
 /// What a quick filter's pill reads.
 String quickFilterText(Translations t, CatalogueFilters filters, QuickFilter quick) =>
     switch (quickFilterLabel(filters, quick)) {
       UnsetFilter(:final quick) => t.activities.filters.quick[quick.name]!,
       RangeFilter(:final quick, :final range) => quickRangeText(t, quick, range),
+      SomeAgeBrackets(:final count) => t.activities.filters.ageBrackets(count: count),
+      OnePlaceKind(:final kind) => placeKindText(t, kind),
       OneLocation(:final location) => t.user.location[location.name]!,
       SomeLocations(:final count) => t.activities.filters.locations(count: count),
     };
 
 /// Opens the filters on a copy of [applied]: *Appliquer* resolves to the edited copy, closing the
 /// sheet any other way to null, leaving what is applied as it was. [only] shows one quick filter
-/// alone; without it, every filter shows, with the profile toggle and *Réinitialiser*.
+/// alone, whose *Réinitialiser* clears it only; without it, every filter shows, with the profile
+/// toggle, and *Réinitialiser* clears them all.
 Future<CatalogueFilters?> showCatalogueFilters(
   BuildContext context, {
   required CatalogueFilters applied,
@@ -63,7 +71,7 @@ Future<CatalogueFilters?> showCatalogueFilters(
       valueListenable: draft,
       builder: (_, value, _) => _FiltersActions(
         draft: value,
-        canReset: only == null,
+        only: only,
         onChanged: edit,
         onApply: () => Navigator.of(sheetContext).pop(value),
       ),
@@ -93,13 +101,12 @@ class _Filters extends StatelessWidget {
       children: [
         if (all) _ProfileToggle(draft: draft, defaults: defaults, onChanged: onChanged),
         if (_shows(QuickFilter.age))
-          RangeField(
-            label: all ? t.activities.filters.quick['age'] : null,
-            bounds: ageBounds,
-            min: draft.ageMin,
-            max: draft.ageMax,
-            describe: (range) => quickRangeText(t, QuickFilter.age, range),
-            onChanged: (min, max) => onChanged(draft.copyWith(ageMin: () => min, ageMax: () => max)),
+          _Choices(
+            label: all ? t.activities.filters.quick['age']! : '',
+            values: AgeBracket.values,
+            chosen: draft.ageBrackets,
+            labelOf: (bracket) => t.activities.filters.age.between(min: bracket.min, max: bracket.max),
+            onChanged: (brackets) => onChanged(draft.copyWith(ageBrackets: brackets)),
           ),
         if (_shows(QuickFilter.participants))
           RangeField(
@@ -110,14 +117,23 @@ class _Filters extends StatelessWidget {
             describe: (range) => quickRangeText(t, QuickFilter.participants, range),
             onChanged: (min, max) => onChanged(draft.copyWith(participantsMin: () => min, participantsMax: () => max)),
           ),
-        if (_shows(QuickFilter.location))
-          _Choices(
+        if (_shows(QuickFilter.location)) ...[
+          _EitherOr(
             label: all ? t.activities.filters.quick['location']! : '',
-            values: Location.values,
-            chosen: draft.locations,
-            labelOf: (location) => t.user.location[location.name]!,
-            onChanged: (locations) => onChanged(draft.copyWith(locations: locations)),
+            values: PlaceKind.values,
+            chosen: draft.placeKind,
+            labelOf: (kind) => placeKindText(t, kind),
+            onChanged: (kind) => onChanged(withPlaceKind(draft, kind)),
           ),
+          if (draft.placeKind case final kind?)
+            _Choices(
+              label: t.activities.fields.locations,
+              values: locationsOf(kind),
+              chosen: draft.locations,
+              labelOf: (location) => t.user.location[location.name]!,
+              onChanged: (locations) => onChanged(draft.copyWith(locations: locations)),
+            ),
+        ],
         if (all) ...[
           _Choices(
             label: t.activities.fields.format,
@@ -133,19 +149,12 @@ class _Filters extends StatelessWidget {
             labelOf: (practice) => t.activities.practice[practice.name]!,
             onChanged: (practices) => onChanged(draft.copyWith(practices: practices)),
           ),
-          _Choices(
+          _EitherOr(
             label: t.activities.fields.childrenPace,
             values: ChildrenPace.values,
-            chosen: draft.childrenPaces,
+            chosen: draft.childrenPace,
             labelOf: (pace) => t.activities.childrenPace[pace.name]!,
-            onChanged: (paces) => onChanged(draft.copyWith(childrenPaces: paces)),
-          ),
-          _Choices(
-            label: t.activities.fields.seasons,
-            values: Season.values,
-            chosen: draft.seasons,
-            labelOf: (season) => t.activities.season[season.name]!,
-            onChanged: (seasons) => onChanged(draft.copyWith(seasons: seasons)),
+            onChanged: (pace) => onChanged(draft.copyWith(childrenPace: () => pace)),
           ),
         ],
       ],
@@ -153,31 +162,34 @@ class _Filters extends StatelessWidget {
   }
 }
 
-/// *Appliquer*, and *Réinitialiser* beside it when every filter shows.
+/// *Réinitialiser* and *Appliquer*. Under one quick filter, *Réinitialiser* clears that one.
 class _FiltersActions extends StatelessWidget {
-  const _FiltersActions({required this.draft, required this.canReset, required this.onChanged, required this.onApply});
+  const _FiltersActions({required this.draft, required this.only, required this.onChanged, required this.onApply});
 
   final CatalogueFilters draft;
-  final bool canReset;
+  final QuickFilter? only;
   final ValueChanged<CatalogueFilters> onChanged;
   final VoidCallback onApply;
 
   @override
   Widget build(BuildContext context) {
     final t = context.t.ui.actions;
+    final only = this.only;
+    final canReset = only == null ? activeFilterCount(draft) > 0 : isQuickFilterSet(draft, only);
 
     return Row(
       spacing: AppSpaces.sm,
       children: [
-        if (canReset)
-          Expanded(
-            child: FButton(
-              variant: .outline,
-              size: .lg,
-              onPress: activeFilterCount(draft) > 0 ? () => onChanged(const CatalogueFilters()) : null,
-              child: Text(t.reset),
-            ),
+        Expanded(
+          child: FButton(
+            variant: .outline,
+            size: .lg,
+            onPress: canReset
+                ? () => onChanged(only == null ? const CatalogueFilters() : withoutQuick(draft, only))
+                : null,
+            child: Text(t.reset),
           ),
+        ),
         Expanded(
           child: FButton(size: .lg, onPress: onApply, child: Text(t.apply)),
         ),
@@ -209,6 +221,36 @@ class _Choices<T extends Enum> extends StatelessWidget {
       selected: chosen.toSet(),
       labelOf: labelOf,
       onToggled: (value) => onChanged(toggled(chosen, value)),
+    );
+    return label.isEmpty ? pills : LabeledField(label: label, child: pills);
+  }
+}
+
+/// One of two values, or both: *Tous* first, then the two, exactly one of the three chosen. A
+/// null [chosen] is both. [label] empty shows the pills alone.
+class _EitherOr<T extends Enum> extends StatelessWidget {
+  const _EitherOr({
+    required this.label,
+    required this.values,
+    required this.chosen,
+    required this.labelOf,
+    required this.onChanged,
+  });
+
+  final String label;
+  final List<T> values;
+  final T? chosen;
+  final String Function(T value) labelOf;
+  final ValueChanged<T?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final both = context.t.activities.filters.both;
+    final pills = ChoicePills<T?>(
+      values: [null, ...values],
+      selected: chosen,
+      labelOf: (value) => value == null ? both : labelOf(value),
+      onSelected: onChanged,
     );
     return label.isEmpty ? pills : LabeledField(label: label, child: pills);
   }

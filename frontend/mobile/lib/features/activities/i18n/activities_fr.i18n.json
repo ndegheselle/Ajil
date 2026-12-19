@@ -16,6 +16,8 @@
     "filters": {
         "title": "Filtres",
         "open": "Filtrer les activités",
+        "both": "Tous",
+        "ageBrackets": "{count} tranches d'âge",
         "locations": "{count} lieux",
         "age": {
             "from": "{min} ans et +",
