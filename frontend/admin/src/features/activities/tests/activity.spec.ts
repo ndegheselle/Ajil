@@ -155,7 +155,7 @@ describe('activityMapper', () => {
     it('flattens the families back into columns', () => {
         const payload = activityMapper.toPayload(anActivity({
             audience: { ageMin: 3, ageMax: 6, participantsMin: 4, participantsMax: 12, childrenPace: 'CALM' },
-            place: { indoor: false, outdoor: true, locations: ['FOREST'], seasons: [] },
+            place: { indoor: false, outdoor: true, seasons: ['SUMMER'] },
         }));
 
         expect(payload).toMatchObject({
@@ -165,7 +165,7 @@ describe('activityMapper', () => {
             participants_max: 12,
             children_pace: 'CALM',
             outdoor: true,
-            locations: ['FOREST'],
+            seasons: ['SUMMER'],
         });
         expect(payload).not.toHaveProperty('audience');
         expect(payload).not.toHaveProperty('place');

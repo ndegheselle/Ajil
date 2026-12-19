@@ -94,8 +94,6 @@ const {
     practices,
     seasonOptions,
     seasons,
-    locationOptions,
-    locations,
     timing,
     stepTips,
     errors,
@@ -471,10 +469,6 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
                                 <Field label="activities.fields.seasons" :error="errors.get('seasons')">
                                     <MultiSelect :items="seasonOptions" displayKey="label" keyBy="value"
                                         v-model="seasons" />
-                                </Field>
-                                <Field label="activities.fields.locations" :error="errors.get('locations')">
-                                    <MultiSelect :items="locationOptions" displayKey="label" keyBy="value"
-                                        v-model="locations" />
                                 </Field>
                             </TabsContent>
 

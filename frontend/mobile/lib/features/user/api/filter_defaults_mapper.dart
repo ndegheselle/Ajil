@@ -21,7 +21,6 @@ class FilterDefaultsMapper implements EntityMapper<FilterDefaults> {
     ageMax: boundOf(payload['defaultAgeMax']),
     participantsMin: boundOf(payload['defaultParticipantsMin']),
     participantsMax: boundOf(payload['defaultParticipantsMax']),
-    locations: enumsOf(Location.values, payload['defaultLocations']),
   );
 
   /// And back: an unset bound is stored as the 0 PocketBase would store anyway.
@@ -31,6 +30,5 @@ class FilterDefaultsMapper implements EntityMapper<FilterDefaults> {
     'defaultAgeMax': defaults.ageMax ?? 0,
     'defaultParticipantsMin': defaults.participantsMin ?? 0,
     'defaultParticipantsMax': defaults.participantsMax ?? 0,
-    'defaultLocations': [for (final location in defaults.locations) constantOf(location)],
   };
 }

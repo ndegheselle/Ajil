@@ -212,7 +212,6 @@ func setActivityFields(activity *core.Record, file *fiche, references *catalogue
 	activity.Set("notes", file.Supervision.Notes)
 	activity.Set("indoor", file.Place.Indoor)
 	activity.Set("outdoor", file.Place.Outdoor)
-	activity.Set("locations", file.Place.Locations)
 	activity.Set("seasons", file.Place.Seasons)
 	activity.Set("safety_instructions", bySlug(references.safety, file.Safety))
 	activity.Set("goal_tags", tags("GOAL", file.Pedagogy.Goals))

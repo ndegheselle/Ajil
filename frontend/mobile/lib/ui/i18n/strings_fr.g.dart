@@ -344,21 +344,6 @@ class Translations$user$fr {
 	late final Translations$user$signUp$fr signUp = Translations$user$signUp$fr.internal(_root);
 	late final Translations$user$onboarding$fr onboarding = Translations$user$onboarding$fr.internal(_root);
 	late final Translations$user$filterDefaults$fr filterDefaults = Translations$user$filterDefaults$fr.internal(_root);
-	Map<String, String> get location => {
-		'park': 'Parc de jeux',
-		'house': 'Maison',
-		'balcony': 'Balcon',
-		'car': 'Voiture',
-		'city': 'Ville',
-		'campaign': 'Campagne',
-		'forest': 'Forêt',
-		'mountain': 'Montagne',
-		'pool': 'Piscine',
-		'lake': 'Lac',
-		'river': 'Rivière',
-		'bath': 'Bain',
-		'meal': 'Repas',
-	};
 	late final Translations$user$menu$fr menu = Translations$user$menu$fr.internal(_root);
 	late final Translations$user$preferences$fr preferences = Translations$user$preferences$fr.internal(_root);
 	late final Translations$user$account$fr account = Translations$user$account$fr.internal(_root);
@@ -423,9 +408,6 @@ class Translations$activities$filters$fr {
 	/// fr: '{count} tranches d'âge'
 	String ageBrackets({required Object count}) => '${count} tranches d\'âge';
 
-	/// fr: '{count} lieux'
-	String locations({required Object count}) => '${count} lieux';
-
 	late final Translations$activities$filters$age$fr age = Translations$activities$filters$age$fr.internal(_root);
 	late final Translations$activities$filters$participants$fr participants = Translations$activities$filters$participants$fr.internal(_root);
 	late final Translations$activities$filters$profile$fr profile = Translations$activities$filters$profile$fr.internal(_root);
@@ -473,9 +455,6 @@ class Translations$activities$fields$fr {
 
 	/// fr: 'Extérieur'
 	String get outdoor => 'Extérieur';
-
-	/// fr: 'Localisation détaillée'
-	String get locations => 'Localisation détaillée';
 
 	/// fr: 'Saisons'
 	String get seasons => 'Saisons';
@@ -1425,9 +1404,6 @@ class Translations$user$filterDefaults$fr {
 
 	/// fr: 'Nombre d'enfants'
 	String get participants => 'Nombre d\'enfants';
-
-	/// fr: 'Lieux'
-	String get locations => 'Lieux';
 }
 
 // Path: user.menu
@@ -1643,7 +1619,6 @@ extension on Translations {
 			'activities.filters.open' => 'Filtrer les activités',
 			'activities.filters.both' => 'Tous',
 			'activities.filters.ageBrackets' => ({required Object count}) => '${count} tranches d\'âge',
-			'activities.filters.locations' => ({required Object count}) => '${count} lieux',
 			'activities.filters.age.from' => ({required Object min}) => '${min} ans et +',
 			'activities.filters.age.upTo' => ({required Object max}) => 'Jusqu\'à ${max} ans',
 			'activities.filters.age.between' => ({required Object min, required Object max}) => '${min}–${max} ans',
@@ -1668,7 +1643,6 @@ extension on Translations {
 			'activities.fields.place' => 'Lieu',
 			'activities.fields.indoor' => 'Intérieur',
 			'activities.fields.outdoor' => 'Extérieur',
-			'activities.fields.locations' => 'Localisation détaillée',
 			'activities.fields.seasons' => 'Saisons',
 			'activities.fields.safetyInstructions' => 'Consignes de sécurité',
 			'activities.fields.preparationTime' => 'Temps de préparation',
@@ -1945,20 +1919,6 @@ extension on Translations {
 			'user.filterDefaults.help' => 'Ce que le catalogue filtre en premier.',
 			'user.filterDefaults.age' => 'Âge (ans)',
 			'user.filterDefaults.participants' => 'Nombre d\'enfants',
-			'user.filterDefaults.locations' => 'Lieux',
-			'user.location.park' => 'Parc de jeux',
-			'user.location.house' => 'Maison',
-			'user.location.balcony' => 'Balcon',
-			'user.location.car' => 'Voiture',
-			'user.location.city' => 'Ville',
-			'user.location.campaign' => 'Campagne',
-			'user.location.forest' => 'Forêt',
-			'user.location.mountain' => 'Montagne',
-			'user.location.pool' => 'Piscine',
-			'user.location.lake' => 'Lac',
-			'user.location.river' => 'Rivière',
-			'user.location.bath' => 'Bain',
-			'user.location.meal' => 'Repas',
 			'user.menu.title' => 'Mon espace',
 			'user.menu.contents' => 'Mes contenus',
 			'user.menu.preferences' => 'Mes préférences',

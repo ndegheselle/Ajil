@@ -28,12 +28,12 @@ the card and on the sheet. The backend enforces it: a user cannot open a draft e
 - Filters drop down from the top (*Filtres ▾*). The most used ones are also quick filters, on one
   line under the search: age, number of children, place.
 - A quick filter reads as its name while unset, and as what was chosen once set: a range,
-  *Intérieur* or *Extérieur*, a place, or a count of places or of age brackets.
+  *Intérieur* or *Extérieur*, or a count of age brackets.
 - A filter panel edits a draft. *Appliquer* keeps it; closing the panel drops it.
 - *Réinitialiser* clears every filter in the full panel, and only its own filter in a quick
   filter's panel. Like any change there, it needs *Appliquer*.
-- **Every filter set must hold, and within one filter any value is enough**: an activity in the
-  park *or* in the forest.
+- **Every filter set must hold, and within one filter any value is enough**: a small game *or* a
+  big game.
 - **The ages are fixed brackets**: *3–6*, *6–8*, *8–11*, *11–13* and *14–16 ans*, any number of
   them. Brackets that follow one another read as the ages they span (*6–11 ans*), others as a
   count. Neighbours share their bound: 6 is in *3–6* and in *6–8*.
@@ -43,10 +43,6 @@ the card and on the sheet. The backend enforces it: a user cannot open a draft e
 - **The place is *Tous*, *Intérieur* or *Extérieur*** — one of the three, *Tous* by default.
   *Intérieur* keeps the activities that can be held inside, *Extérieur* those that can be held
   outside; an activity can be both.
-- **The detailed places show once *Intérieur* or *Extérieur* is chosen**, and only those of that
-  kind: house, car, pool, bath, meal inside; park, balcony, city, countryside, forest, mountain,
-  lake, river outside. Changing the kind drops the places of the other one, and *Tous* drops
-  them all: a place that no longer shows does not filter either.
 - **A filter with two values is *Tous* and the two**, one of the three: the place, and the
   children's pace (*Tous*, *Calme*, *Dynamique*).
 - Changing the search or a filter starts the list over. Results that arrive late for the previous
@@ -59,19 +55,16 @@ The design pre-fills the filters from the **group** being prepared for: ages, du
 indoor or outdoor, objectives (UF-08).
 
 What is built uses the **user's own defaults** instead, chosen at the
-[onboarding](account.md#onboarding) and in [Mes préférences](account.md#my-preferences): ages,
-number of children, places. A toggle, *Appliquer mon profil*, sits in the filters:
+[onboarding](account.md#onboarding) and in [Mes préférences](account.md#my-preferences): ages
+and number of children. A toggle, *Appliquer mon profil*, sits in the filters:
 
-- The profile sets the quick filters only.
+- The profile sets the ages and the number of children only: it holds no place.
 - Its ages are a range, as the preferences' slider sets them. They set the brackets they share
   more than a bound with — *6–11* sets *6–8* and *8–11*, not *3–6* nor *11–13* — or, for one age,
   every bracket holding it. Ages in no bracket (*17–18*) set none.
-- Its places are detailed ones. When they are all inside, or all outside, the profile sets that
-  kind with them under it; places of both kinds set neither, and the place stays at *Tous*. A
-  profile that sets nothing this way has nothing to apply.
-- The toggle reads on while the quick filters still match the profile (places compared as a set).
+- The toggle reads on while the ages and the number of children still match the profile.
 - An empty profile is never applied.
-- Turning it off clears the quick filters, and nothing else.
+- Turning it off clears the ages and the number of children, and nothing else.
 
 ## Favourites
 

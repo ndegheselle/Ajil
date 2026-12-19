@@ -57,8 +57,6 @@ class _ActivityDetailsState extends State<ActivityDetails> {
         _Row(fields.universes, tags: [for (final tag in activity.imaginary.universes) tag.name]),
       if (pace != null) _Row(fields.childrenPace, value: t.activities.childrenPace[pace.name]),
       if (activity.supervision.hostsRequired > 0) _Row(fields.hosts, value: '${activity.supervision.hostsRequired}'),
-      if (activity.place.locations.isNotEmpty)
-        _Row(fields.locations, tags: [for (final l in activity.place.locations) t.user.location[l.name]!]),
       if (activity.place.seasons.isNotEmpty)
         _Row(fields.seasons, tags: [for (final s in activity.place.seasons) t.activities.season[s.name]!]),
       if (activity.pedagogy.goals.isNotEmpty)

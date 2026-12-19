@@ -18,7 +18,6 @@
         "open": "Filtrer les activités",
         "both": "Tous",
         "ageBrackets": "{count} tranches d'âge",
-        "locations": "{count} lieux",
         "age": {
             "from": "{min} ans et +",
             "upTo": "Jusqu'à {max} ans",
@@ -53,7 +52,6 @@
         "place": "Lieu",
         "indoor": "Intérieur",
         "outdoor": "Extérieur",
-        "locations": "Localisation détaillée",
         "seasons": "Saisons",
         "safetyInstructions": "Consignes de sécurité",
         "preparationTime": "Temps de préparation",

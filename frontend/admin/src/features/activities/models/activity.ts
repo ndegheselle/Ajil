@@ -2,7 +2,6 @@ import {
     ActivitiesChildrenPaceOptions,
     ActivitiesFormatOptions,
     ActivitiesImaginaryRuleOptions,
-    ActivitiesLocationsOptions,
     ActivitiesPracticesOptions,
     ActivitiesSeasonsOptions,
     ActivitiesStateOptions,
@@ -161,13 +160,8 @@ export interface ActivitySupervision {
 export interface ActivityPlace {
     indoor: boolean;
     outdoor: boolean;
-    /** Background detail — does not replace the two flags above. */
-    locations: ActivityLocation[];
     seasons: ActivitySeason[];
 }
-
-export const ActivityLocation = ActivitiesLocationsOptions;
-export type ActivityLocation = ActivitiesLocationsOptions;
 
 export const ActivitySeason = ActivitiesSeasonsOptions;
 export type ActivitySeason = ActivitiesSeasonsOptions;

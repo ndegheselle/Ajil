@@ -145,23 +145,6 @@ export const ActivitiesChildrenPaceOptions = {
 } as const
 export type ActivitiesChildrenPaceOptions = typeof ActivitiesChildrenPaceOptions[keyof typeof ActivitiesChildrenPaceOptions]
 
-export const ActivitiesLocationsOptions = {
-	"PARK": "PARK",
-	"HOUSE": "HOUSE",
-	"BALCONY": "BALCONY",
-	"CAR": "CAR",
-	"CITY": "CITY",
-	"CAMPAIGN": "CAMPAIGN",
-	"FOREST": "FOREST",
-	"MOUNTAIN": "MOUNTAIN",
-	"POOL": "POOL",
-	"LAKE": "LAKE",
-	"RIVER": "RIVER",
-	"BATH": "BATH",
-	"MEAL": "MEAL",
-} as const
-export type ActivitiesLocationsOptions = typeof ActivitiesLocationsOptions[keyof typeof ActivitiesLocationsOptions]
-
 export const ActivitiesSeasonsOptions = {
 	"AUTUMN": "AUTUMN",
 	"WINTER": "WINTER",
@@ -185,7 +168,6 @@ export type ActivitiesRecord = {
 	imaginary_rule?: ActivitiesImaginaryRuleOptions
 	imaginary_tags?: RecordIdString[]
 	indoor?: boolean
-	locations?: ActivitiesLocationsOptions[]
 	materials?: RecordIdString[]
 	name: string
 	notes?: HTMLString
@@ -440,29 +422,11 @@ export const UsersRoleOptions = {
 	"ADMIN": "ADMIN",
 } as const
 export type UsersRoleOptions = typeof UsersRoleOptions[keyof typeof UsersRoleOptions]
-
-export const UsersDefaultLocationsOptions = {
-	"PARK": "PARK",
-	"HOUSE": "HOUSE",
-	"BALCONY": "BALCONY",
-	"CAR": "CAR",
-	"CITY": "CITY",
-	"CAMPAIGN": "CAMPAIGN",
-	"FOREST": "FOREST",
-	"MOUNTAIN": "MOUNTAIN",
-	"POOL": "POOL",
-	"LAKE": "LAKE",
-	"RIVER": "RIVER",
-	"BATH": "BATH",
-	"MEAL": "MEAL",
-} as const
-export type UsersDefaultLocationsOptions = typeof UsersDefaultLocationsOptions[keyof typeof UsersDefaultLocationsOptions]
 export type UsersRecord = {
 	avatar?: FileNameString
 	created: IsoAutoDateString
 	defaultAgeMax?: number
 	defaultAgeMin?: number
-	defaultLocations?: UsersDefaultLocationsOptions[]
 	defaultParticipantsMax?: number
 	defaultParticipantsMin?: number
 	email: string

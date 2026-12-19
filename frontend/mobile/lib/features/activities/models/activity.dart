@@ -5,7 +5,6 @@ library;
 
 import 'package:ajil/core/data/mapper.dart';
 import 'package:ajil/features/activities/models/step.dart';
-import 'package:ajil/features/user/models/user.dart';
 
 enum ActivityState { draft, published }
 
@@ -82,11 +81,10 @@ class ActivitySupervision {
 
 /// Where and when the activity can take place.
 class ActivityPlace {
-  const ActivityPlace({this.indoor = false, this.outdoor = false, this.locations = const [], this.seasons = const []});
+  const ActivityPlace({this.indoor = false, this.outdoor = false, this.seasons = const []});
 
   final bool indoor;
   final bool outdoor;
-  final List<Location> locations;
   final List<Season> seasons;
 }
 

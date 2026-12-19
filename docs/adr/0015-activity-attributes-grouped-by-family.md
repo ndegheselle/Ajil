@@ -28,7 +28,7 @@ identifies the activity at the top — `id`, `name`, `description`, `notes`, `st
 | `imaginary` | rule, universes | `imaginary_rule`, `imaginary_tags` |
 | `audience` | ages, group size, children's pace | `age_min`, `age_max`, `participants_min`, `participants_max`, `children_pace` |
 | `supervision` | leaders needed | `recommended_hosts_numbers` |
-| `place` | indoor, outdoor, locations, seasons | `indoor`, `outdoor`, `locations`, `seasons` |
+| `place` | indoor, outdoor, seasons | `indoor`, `outdoor`, `seasons` |
 | `safety` | safety instructions | `safety_instructions` |
 | `pedagogy` | goals, ideal for | `goal_tags`, `ideal_for_tags` |
 
@@ -55,7 +55,7 @@ it.
 What the template changed besides the grouping:
 
 - `environnement` became `indoor` and `outdoor`, two independent flags, plus a `locations`
-  list for detail.
+  list for detail, which went later ([ADR 0041](0041-an-activity-keeps-only-what-is-used.md)).
 - `season` became `seasons`, the four seasons. A holiday is not a season: it moved to a THEME
   tag.
 - `weather` went. The template asks for no weather input.

@@ -38,23 +38,7 @@
         "title": "Filtres par défaut",
         "help": "Ce que le catalogue filtre en premier.",
         "age": "Âge (ans)",
-        "participants": "Nombre d'enfants",
-        "locations": "Lieux"
-    },
-    "location(map)": {
-        "park": "Parc de jeux",
-        "house": "Maison",
-        "balcony": "Balcon",
-        "car": "Voiture",
-        "city": "Ville",
-        "campaign": "Campagne",
-        "forest": "Forêt",
-        "mountain": "Montagne",
-        "pool": "Piscine",
-        "lake": "Lac",
-        "river": "Rivière",
-        "bath": "Bain",
-        "meal": "Repas"
+        "participants": "Nombre d'enfants"
     },
     "menu": {
         "title": "Mon espace",

@@ -38,23 +38,7 @@
         "title": "Default filters",
         "help": "What the catalogue filters on first.",
         "age": "Age (years)",
-        "participants": "Number of children",
-        "locations": "Places"
-    },
-    "location(map)": {
-        "park": "Playground",
-        "house": "House",
-        "balcony": "Balcony",
-        "car": "Car",
-        "city": "City",
-        "campaign": "Countryside",
-        "forest": "Forest",
-        "mountain": "Mountain",
-        "pool": "Swimming pool",
-        "lake": "Lake",
-        "river": "River",
-        "bath": "Bath",
-        "meal": "Meal"
+        "participants": "Number of children"
     },
     "menu": {
         "title": "My space",

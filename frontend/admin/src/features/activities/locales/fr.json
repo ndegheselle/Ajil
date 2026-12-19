@@ -72,7 +72,6 @@
             "hosts": "Nombre d'animateurs requis",
             "indoor": "Intérieur",
             "outdoor": "Extérieur",
-            "locations": "Localisation détaillée",
             "seasons": "Saisons",
             "safetyInstructions": "Consignes de sécurité",
             "preparationTime": "Temps de préparation",
@@ -106,21 +105,6 @@
         "childrenPace": {
             "CALM": "Calme",
             "DYNAMIC": "Dynamique"
-        },
-        "location": {
-            "PARK": "Parc de jeux",
-            "HOUSE": "Maison",
-            "BALCONY": "Balcon",
-            "CAR": "Voiture",
-            "CITY": "Ville",
-            "CAMPAIGN": "Campagne",
-            "FOREST": "Forêt",
-            "MOUNTAIN": "Montagne",
-            "POOL": "Piscine",
-            "LAKE": "Lac",
-            "RIVER": "Rivière",
-            "BATH": "Bain",
-            "MEAL": "Repas"
         },
         "season": {
             "AUTUMN": "Automne",

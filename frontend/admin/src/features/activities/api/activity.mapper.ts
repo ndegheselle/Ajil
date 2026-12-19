@@ -87,7 +87,6 @@ export const activityMapper: EntityMapper<ActivityPayload, ActivityData> = {
             place: {
                 indoor: activity.indoor,
                 outdoor: activity.outdoor,
-                locations: activity.locations ?? [],
                 seasons: activity.seasons ?? [],
             },
             safety: {
@@ -139,7 +138,6 @@ export const activityMapper: EntityMapper<ActivityPayload, ActivityData> = {
             ...(place && {
                 indoor: place.indoor,
                 outdoor: place.outdoor,
-                locations: place.locations,
                 seasons: place.seasons,
             }),
             ...(safety && { safety_instructions: toIds(safety.instructions) }),

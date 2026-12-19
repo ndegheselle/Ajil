@@ -18,7 +18,6 @@
         "open": "Filter activities",
         "both": "All",
         "ageBrackets": "{count} age brackets",
-        "locations": "{count} places",
         "age": {
             "from": "{min} years and up",
             "upTo": "Up to {max} years",
@@ -53,7 +52,6 @@
         "place": "Place",
         "indoor": "Indoor",
         "outdoor": "Outdoor",
-        "locations": "Detailed location",
         "seasons": "Seasons",
         "safetyInstructions": "Safety instructions",
         "preparationTime": "Preparation time",

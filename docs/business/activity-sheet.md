@@ -55,7 +55,7 @@ The content follows the activity sheet template that Ajil writes in the back off
 | Audience | An age range, a range of participants. |
 | Notes | Anything else worth knowing to run it, in free text: variants by age, how to supervise, what the place must offer. |
 | Supervision | How many leaders it needs. |
-| Place | Indoor or outdoor, and the places it suits: park, house, forest, lake… |
+| Place | Indoor or outdoor, and the seasons it suits. |
 | Safety | Safety instructions, picked from a shared list, each with its precautions. |
 | Pedagogy | Goals, and what it is ideal for. |
 | Steps | In order. Each has a kind (preparing the game, a free step, or the conclusion), a title, an estimated duration, a description, the actions the leader carries out in it, in order, the material and resources it uses, its tips, the stations it runs, and advice written for this activity alone. A step can also have a picture, with the brief it is drawn from. |

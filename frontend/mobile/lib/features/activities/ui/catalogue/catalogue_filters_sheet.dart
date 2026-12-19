@@ -41,8 +41,6 @@ String quickFilterText(Translations t, CatalogueFilters filters, QuickFilter qui
       RangeFilter(:final quick, :final range) => quickRangeText(t, quick, range),
       SomeAgeBrackets(:final count) => t.activities.filters.ageBrackets(count: count),
       OnePlaceKind(:final kind) => placeKindText(t, kind),
-      OneLocation(:final location) => t.user.location[location.name]!,
-      SomeLocations(:final count) => t.activities.filters.locations(count: count),
     };
 
 /// Opens the filters on a copy of [applied]: *Appliquer* resolves to the edited copy, closing the
@@ -117,23 +115,14 @@ class _Filters extends StatelessWidget {
             describe: (range) => quickRangeText(t, QuickFilter.participants, range),
             onChanged: (min, max) => onChanged(draft.copyWith(participantsMin: () => min, participantsMax: () => max)),
           ),
-        if (_shows(QuickFilter.location)) ...[
+        if (_shows(QuickFilter.location))
           _EitherOr(
             label: all ? t.activities.filters.quick['location']! : '',
             values: PlaceKind.values,
             chosen: draft.placeKind,
             labelOf: (kind) => placeKindText(t, kind),
-            onChanged: (kind) => onChanged(withPlaceKind(draft, kind)),
+            onChanged: (kind) => onChanged(draft.copyWith(placeKind: () => kind)),
           ),
-          if (draft.placeKind case final kind?)
-            _Choices(
-              label: t.activities.fields.locations,
-              values: locationsOf(kind),
-              chosen: draft.locations,
-              labelOf: (location) => t.user.location[location.name]!,
-              onChanged: (locations) => onChanged(draft.copyWith(locations: locations)),
-            ),
-        ],
         if (all) ...[
           _Choices(
             label: t.activities.fields.format,

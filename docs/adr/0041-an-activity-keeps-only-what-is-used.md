@@ -11,7 +11,7 @@ found three kinds of waste:
 - fields the author fills in and no user ever sees: the age variants, the supervision notes, the
   place's requirements;
 - fields that say again what another one says: the leader effort and the cross supervision
-  beside the number of leaders;
+  beside the number of leaders, the detailed places beside inside and outside;
 - fields nothing reads at all: the six development axes, and when a step ends.
 
 Every field costs the author time on each activity, and costs code on both apps. So the activity
@@ -34,6 +34,12 @@ six `DEVELOP_*` tag kinds and their tags, which nothing could link any more. A s
 `end_criteria` and `end_criteria_other`. An import leaves out the fiche's development axes, its
 end criteria, and a glossary's tags of a kind the app no longer keeps. Migration
 `1795200000_activities_unused_fields.go` makes the change.
+
+**Inside and outside say where an activity happens.** The detailed places (`locations`) go, and
+the catalogue's place filter is *Tous*, *Intérieur* or *Extérieur* alone. A user's default places
+(`users.defaultLocations`) go with them, since they only filtered on an activity's: the profile
+holds ages and a number of children. Migration `1795300000_activities_without_locations.go` makes
+the change.
 
 ## Consequences
 

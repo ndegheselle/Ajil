@@ -72,7 +72,6 @@
             "hosts": "Leaders needed",
             "indoor": "Indoors",
             "outdoor": "Outdoors",
-            "locations": "Detailed location",
             "seasons": "Seasons",
             "safetyInstructions": "Safety instructions",
             "preparationTime": "Preparation time",
@@ -106,21 +105,6 @@
         "childrenPace": {
             "CALM": "Calm",
             "DYNAMIC": "Lively"
-        },
-        "location": {
-            "PARK": "Playground",
-            "HOUSE": "House",
-            "BALCONY": "Balcony",
-            "CAR": "Car",
-            "CITY": "City",
-            "CAMPAIGN": "Countryside",
-            "FOREST": "Forest",
-            "MOUNTAIN": "Mountain",
-            "POOL": "Swimming pool",
-            "LAKE": "Lake",
-            "RIVER": "River",
-            "BATH": "Bath",
-            "MEAL": "Mealtime"
         },
         "season": {
             "AUTUMN": "Autumn",

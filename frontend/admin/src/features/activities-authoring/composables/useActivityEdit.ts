@@ -5,7 +5,6 @@ import { rangeLabel } from '@chapelure/ui/inputs/range';
 import { optionsFor, optionsOf, valuesOf, type Option } from '@chapelure/ui/inputs/selection';
 import { activitiesApi as activities } from '@features/activities/api/activities.api';
 import {
-    ActivityLocation,
     ActivityPractice,
     ActivitySeason,
     columnOf,
@@ -205,11 +204,6 @@ export function useActivityEdit() {
         () => activity.value.place.seasons,
         values => { activity.value.place.seasons = values; },
     );
-    const { options: locationOptions, picked: locations } = multiSelectBinding(
-        Object.values(ActivityLocation), 'activities.location',
-        () => activity.value.place.locations,
-        values => { activity.value.place.locations = values; },
-    );
 
     const timing = computed(() => timingOf(activity.value));
 
@@ -271,8 +265,6 @@ export function useActivityEdit() {
         practices,
         seasonOptions,
         seasons,
-        locationOptions,
-        locations,
         timing,
         stepTips,
         errors,

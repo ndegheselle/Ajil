@@ -1,8 +1,6 @@
 import 'package:ajil/core/range.dart';
 import 'package:ajil/features/user/models/user.dart';
 import 'package:ajil/ui/i18n/strings.g.dart';
-import 'package:ajil/ui/inputs/fields.dart';
-import 'package:ajil/ui/inputs/pills.dart';
 import 'package:ajil/ui/inputs/range_field.dart';
 import 'package:ajil/ui/theme/tokens.dart';
 import 'package:flutter/widgets.dart';
@@ -11,8 +9,8 @@ import 'package:flutter/widgets.dart';
 const ageBounds = RangeBounds(floor: 0, ceiling: 18);
 const participantsBounds = RangeBounds(floor: 1, ceiling: 10);
 
-/// The filter defaults' fields, for the onboarding and the preferences: the ages, the number of
-/// children and the places.
+/// The filter defaults' fields, for the onboarding and the preferences: the ages and the number
+/// of children.
 class FilterDefaultsFields extends StatelessWidget {
   const FilterDefaultsFields({super.key, required this.defaults, required this.onChanged});
 
@@ -40,15 +38,6 @@ class FilterDefaultsFields extends StatelessWidget {
           min: defaults.participantsMin,
           max: defaults.participantsMax,
           onChanged: (min, max) => onChanged(defaults.copyWith(participantsMin: () => min, participantsMax: () => max)),
-        ),
-        LabeledField(
-          label: t.filterDefaults.locations,
-          child: MultiPills(
-            values: Location.values,
-            selected: defaults.locations.toSet(),
-            labelOf: (location) => t.location[location.name]!,
-            onToggled: (location) => onChanged(defaults.copyWith(locations: toggled(defaults.locations, location))),
-          ),
         ),
       ],
     );

@@ -21,7 +21,6 @@ const (
 var (
 	seedFormats   = []string{"SMALL_GAME", "BIG_GAME", "WORKSHOP"}
 	seedPractices = []string{"MANUAL_CREATION", "EXPRESSION", "COOKING", "OBSERVATION", "MUSIC", "EXPERIMENTATION"}
-	seedLocations = []string{"PARK", "HOUSE", "BALCONY", "CITY", "FOREST", "LAKE"}
 	seedSeasons   = []string{"AUTUMN", "WINTER", "SPRING", "SUMMER"}
 	seedSubjects  = []string{"Chasse au trésor", "Mime", "Cuisine", "Course d'orientation", "Théâtre d'ombres", "Jeu de piste", "Atelier peinture", "Cache-cache", "Relais", "Enquête"}
 )
@@ -90,7 +89,6 @@ func seedSimpleActivity(app core.App, author *core.Record, i int) error {
 	activity.Set("description", fmt.Sprintf("<p>%s, une activité générée pour le développement.</p>", subject))
 	activity.Set("format", pick(seedFormats))
 	activity.Set("practices", pickSome(seedPractices, 3))
-	activity.Set("locations", pickSome(seedLocations, 3))
 	activity.Set("seasons", pickSome(seedSeasons, 3))
 	activity.Set("age_min", 4+rand.Intn(4))
 	activity.Set("age_max", 9+rand.Intn(6))
@@ -149,7 +147,7 @@ type seedStep struct {
 type seedActivity struct {
 	name, description, visualBrief string
 	format                         string
-	practices, locations, seasons  []string
+	practices, seasons             []string
 	imaginaryRule, childrenPace    string
 	hosts                          int
 	ageMin, ageMax                 int
@@ -179,7 +177,6 @@ var completeActivities = []seedActivity{
 		visualBrief:     "Des enfants penchés sur une carte au trésor dans un parc, un coffre en arrière-plan.",
 		format:          "BIG_GAME",
 		practices:       []string{"OBSERVATION", "EXPRESSION"},
-		locations:       []string{"PARK", "FOREST"},
 		seasons:         []string{"SPRING", "SUMMER", "AUTUMN"},
 		imaginaryRule:   "REQUIRED",
 		childrenPace:    "DYNAMIC",
@@ -266,7 +263,6 @@ var completeActivities = []seedActivity{
 		visualBrief:     "Des mains d'enfants qui découpent des bonshommes dans une pâte brune.",
 		format:          "WORKSHOP",
 		practices:       []string{"COOKING", "MANUAL_CREATION"},
-		locations:       []string{"HOUSE"},
 		seasons:         []string{"WINTER"},
 		imaginaryRule:   "ADAPTABLE",
 		childrenPace:    "CALM",
@@ -335,7 +331,6 @@ func seedCompleteActivity(app core.App, author *core.Record, data seedActivity) 
 	activity.Set("visual_brief", data.visualBrief)
 	activity.Set("format", data.format)
 	activity.Set("practices", data.practices)
-	activity.Set("locations", data.locations)
 	activity.Set("seasons", data.seasons)
 	activity.Set("imaginary_rule", data.imaginaryRule)
 	activity.Set("children_pace", data.childrenPace)

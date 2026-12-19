@@ -47,7 +47,7 @@ export function createEmptyActivity(): ActivityData {
             childrenPace: null,
         },
         supervision: { hostsRequired: 0 },
-        place: { indoor: false, outdoor: false, locations: [], seasons: [] },
+        place: { indoor: false, outdoor: false, seasons: [] },
         safety: { instructions: [] },
         pedagogy: { goals: [], idealFor: [] },
         steps: [],

@@ -3,7 +3,6 @@ import 'package:ajil/features/activities/api/activity_mapper.dart';
 import 'package:ajil/features/activities/models/activity.dart';
 import 'package:ajil/features/activities/models/catalogue_filters.dart';
 import 'package:ajil/features/activities/models/step.dart';
-import 'package:ajil/features/user/models/user.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_crud.dart';
@@ -38,7 +37,6 @@ void main() {
         'format': 'BIG_GAME',
         'children_pace': 'DYNAMIC',
         'practices': ['MANUAL_CREATION', 'MUSIC'],
-        'locations': ['PARK', 'FOREST'],
         'indoor': true,
         'recommended_hosts_numbers': 2,
       });
@@ -46,7 +44,6 @@ void main() {
       expect(activity.classification.format, ActivityFormat.bigGame);
       expect(activity.audience.childrenPace, ChildrenPace.dynamic);
       expect(activity.classification.practices, [ActivityPractice.manualCreation, ActivityPractice.music]);
-      expect(activity.place.locations, [Location.park, Location.forest]);
       expect(activity.place.indoor, isTrue);
       expect(activity.supervision.hostsRequired, 2);
     });
@@ -175,17 +172,14 @@ void main() {
 
     test('compares a multiple select value by value, and any one chosen is enough', () {
       expect(
-        expression(const CatalogueFilters(locations: [Location.park, Location.forest])),
-        "(locations:each?='PARK' || locations:each?='FOREST')",
+        expression(const CatalogueFilters(practices: [ActivityPractice.music, ActivityPractice.cooking])),
+        "(practices:each?='MUSIC' || practices:each?='COOKING')",
       );
     });
 
     test('keeps the activities inside, or outside, as chosen', () {
       expect(expression(const CatalogueFilters(placeKind: PlaceKind.indoor)), 'indoor=true');
-      expect(
-        expression(const CatalogueFilters(placeKind: PlaceKind.outdoor, locations: [Location.lake])),
-        "outdoor=true && locations:each?='LAKE'",
-      );
+      expect(expression(const CatalogueFilters(placeKind: PlaceKind.outdoor)), 'outdoor=true');
     });
 
     test("keeps the children's pace chosen, and every pace for Tous", () {

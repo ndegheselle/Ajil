@@ -45,10 +45,9 @@ type fiche struct {
 	} `json:"supervision"`
 
 	Place struct {
-		Indoor    bool     `json:"indoor"`
-		Outdoor   bool     `json:"outdoor"`
-		Locations []string `json:"locations"`
-		Seasons   []string `json:"seasons"`
+		Indoor  bool     `json:"indoor"`
+		Outdoor bool     `json:"outdoor"`
+		Seasons []string `json:"seasons"`
 	} `json:"place"`
 
 	Safety []string `json:"safety"`

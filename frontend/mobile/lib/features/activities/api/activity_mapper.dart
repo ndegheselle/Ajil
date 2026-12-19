@@ -4,7 +4,6 @@ import 'package:ajil/core/files/file_url_resolver.dart';
 import 'package:ajil/features/activities/api/step_mapper.dart';
 import 'package:ajil/features/activities/models/activity.dart';
 import 'package:ajil/features/activities/models/catalogue_filters.dart';
-import 'package:ajil/features/user/models/user.dart';
 
 int _intOf(Object? value) => (value as num?)?.toInt() ?? 0;
 
@@ -134,7 +133,6 @@ class ActivityMapper implements EntityMapper<ActivityData> {
       place: ActivityPlace(
         indoor: (payload['indoor'] as bool?) ?? false,
         outdoor: (payload['outdoor'] as bool?) ?? false,
-        locations: enumsOf(Location.values, payload['locations']),
         seasons: enumsOf(Season.values, payload['seasons']),
       ),
       safety: toEntities(payload, 'safety_instructions', _safety, files),
@@ -174,8 +172,8 @@ List<FilterNode> _anyOf(String column, FilterOperator operator, List<Enum> value
 
 /// The catalogue's search and filters as the backend reads them, every one of them required.
 ///
-/// A multiple select is compared through `:each`: `locations ?= 'PARK'` compares the whole stored
-/// list and matches nothing, where `locations:each ?= 'PARK'` matches an activity holding it.
+/// A multiple select is compared through `:each`: `seasons ?= 'SUMMER'` compares the whole stored
+/// list and matches nothing, where `seasons:each ?= 'SUMMER'` matches an activity holding it.
 FilterGroup catalogueFilterOf(CatalogueFilters filters, String search) {
   final searched = search.trim();
 
@@ -188,7 +186,6 @@ FilterGroup catalogueFilterOf(CatalogueFilters filters, String search) {
       ]),
     ..._rangesOverlap('participants_min', 'participants_max', filters.participantsMin, filters.participantsMax),
     if (filters.placeKind case final kind?) Filter(_placeKindColumns[kind]!, true, operator: FilterOperator.equals),
-    ..._anyOf('locations:each', FilterOperator.anyEquals, filters.locations),
     ..._anyOf('format', FilterOperator.equals, filters.formats),
     ..._anyOf('practices:each', FilterOperator.anyEquals, filters.practices),
     if (filters.childrenPace case final pace?)

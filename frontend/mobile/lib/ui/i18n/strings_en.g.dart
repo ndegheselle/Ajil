@@ -317,21 +317,6 @@ class _Translations$user$en extends Translations$user$fr {
 	@override late final _Translations$user$signUp$en signUp = _Translations$user$signUp$en._(_root);
 	@override late final _Translations$user$onboarding$en onboarding = _Translations$user$onboarding$en._(_root);
 	@override late final _Translations$user$filterDefaults$en filterDefaults = _Translations$user$filterDefaults$en._(_root);
-	@override Map<String, String> get location => {
-		'park': 'Playground',
-		'house': 'House',
-		'balcony': 'Balcony',
-		'car': 'Car',
-		'city': 'City',
-		'campaign': 'Countryside',
-		'forest': 'Forest',
-		'mountain': 'Mountain',
-		'pool': 'Swimming pool',
-		'lake': 'Lake',
-		'river': 'River',
-		'bath': 'Bath',
-		'meal': 'Meal',
-	};
 	@override late final _Translations$user$menu$en menu = _Translations$user$menu$en._(_root);
 	@override late final _Translations$user$preferences$en preferences = _Translations$user$preferences$en._(_root);
 	@override late final _Translations$user$account$en account = _Translations$user$account$en._(_root);
@@ -378,7 +363,6 @@ class _Translations$activities$filters$en extends Translations$activities$filter
 	@override String get open => 'Filter activities';
 	@override String get both => 'All';
 	@override String ageBrackets({required Object count}) => '${count} age brackets';
-	@override String locations({required Object count}) => '${count} places';
 	@override late final _Translations$activities$filters$age$en age = _Translations$activities$filters$age$en._(_root);
 	@override late final _Translations$activities$filters$participants$en participants = _Translations$activities$filters$participants$en._(_root);
 	@override late final _Translations$activities$filters$profile$en profile = _Translations$activities$filters$profile$en._(_root);
@@ -406,7 +390,6 @@ class _Translations$activities$fields$en extends Translations$activities$fields$
 	@override String get place => 'Place';
 	@override String get indoor => 'Indoor';
 	@override String get outdoor => 'Outdoor';
-	@override String get locations => 'Detailed location';
 	@override String get seasons => 'Seasons';
 	@override String get safetyInstructions => 'Safety instructions';
 	@override String get preparationTime => 'Preparation time';
@@ -954,7 +937,6 @@ class _Translations$user$filterDefaults$en extends Translations$user$filterDefau
 	@override String get help => 'What the catalogue filters on first.';
 	@override String get age => 'Age (years)';
 	@override String get participants => 'Number of children';
-	@override String get locations => 'Places';
 }
 
 // Path: user.menu
@@ -1103,7 +1085,6 @@ extension on TranslationsEn {
 			'activities.filters.open' => 'Filter activities',
 			'activities.filters.both' => 'All',
 			'activities.filters.ageBrackets' => ({required Object count}) => '${count} age brackets',
-			'activities.filters.locations' => ({required Object count}) => '${count} places',
 			'activities.filters.age.from' => ({required Object min}) => '${min} years and up',
 			'activities.filters.age.upTo' => ({required Object max}) => 'Up to ${max} years',
 			'activities.filters.age.between' => ({required Object min, required Object max}) => '${min}–${max} years',
@@ -1128,7 +1109,6 @@ extension on TranslationsEn {
 			'activities.fields.place' => 'Place',
 			'activities.fields.indoor' => 'Indoor',
 			'activities.fields.outdoor' => 'Outdoor',
-			'activities.fields.locations' => 'Detailed location',
 			'activities.fields.seasons' => 'Seasons',
 			'activities.fields.safetyInstructions' => 'Safety instructions',
 			'activities.fields.preparationTime' => 'Preparation time',
@@ -1405,20 +1385,6 @@ extension on TranslationsEn {
 			'user.filterDefaults.help' => 'What the catalogue filters on first.',
 			'user.filterDefaults.age' => 'Age (years)',
 			'user.filterDefaults.participants' => 'Number of children',
-			'user.filterDefaults.locations' => 'Places',
-			'user.location.park' => 'Playground',
-			'user.location.house' => 'House',
-			'user.location.balcony' => 'Balcony',
-			'user.location.car' => 'Car',
-			'user.location.city' => 'City',
-			'user.location.campaign' => 'Countryside',
-			'user.location.forest' => 'Forest',
-			'user.location.mountain' => 'Mountain',
-			'user.location.pool' => 'Swimming pool',
-			'user.location.lake' => 'Lake',
-			'user.location.river' => 'River',
-			'user.location.bath' => 'Bath',
-			'user.location.meal' => 'Meal',
 			'user.menu.title' => 'My space',
 			'user.menu.contents' => 'My content',
 			'user.menu.preferences' => 'My preferences',
