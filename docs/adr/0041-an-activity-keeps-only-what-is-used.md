@@ -2,6 +2,13 @@
 
 **Status:** Accepted
 
+**Supersedes** part of [0014](0014-activity-tags-are-one-collection.md) (the six `DEVELOP_*`
+kinds and `development_tags`), part of [0015](0015-activity-attributes-grouped-by-family.md)
+(the columns of the audience, supervision, place and pedagogy families that went), and part of
+[0026](0026-fiches-are-imported-from-a-zip-written-at-the-source.md) (the time to gather the
+material, added with the import). Those ADRs stand as they were accepted; where they disagree
+with this one, this one holds.
+
 ## Context
 
 The activity sheet template asked for some thirty fields, and the schema took them all

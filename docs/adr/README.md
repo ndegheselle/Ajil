@@ -22,8 +22,8 @@ got that shape. When the two disagree, architecture.md is wrong.
 | [0011](0011-tests-fail-on-vue-warnings.md) | Tests fail on Vue warnings, and use the real translations | Accepted |
 | [0012](0012-fakes-at-the-port-not-the-sdk.md) | Tests fake the port, never the SDK | Accepted |
 | [0013](0013-specs-live-in-a-feature-tests-folder.md) | Specs live in a feature's `tests/` folder, and fewer are written | Accepted |
-| [0014](0014-activity-tags-are-one-collection.md) | An activity's tags are one collection, told apart by `type` | Accepted |
-| [0015](0015-activity-attributes-grouped-by-family.md) | An activity's attributes are grouped by family in the model, flat in the database | Accepted |
+| [0014](0014-activity-tags-are-one-collection.md) | An activity's tags are one collection, told apart by `type` | Partly superseded by 0041 |
+| [0015](0015-activity-attributes-grouped-by-family.md) | An activity's attributes are grouped by family in the model, flat in the database | Partly superseded by 0041 |
 | [0016](0016-materials-are-a-catalogue.md) | Materials are a catalogue, and an activity links what it needs | Accepted |
 | [0017](0017-an-activity-is-saved-in-one-batch.md) | An activity is saved in one batch, everything under it included | Accepted |
 | [0018](0018-safety-instructions-and-tips-are-catalogues.md) | Safety instructions and tips are catalogues of their own | Accepted |
@@ -34,7 +34,7 @@ got that shape. When the two disagree, architecture.md is wrong.
 | [0023](0023-unbuilt-screens-throw-at-the-api-seam.md) | A screen not built yet has its route, and says *Bientôt disponible* | Accepted |
 | [0024](0024-mobile-app-uses-forui-theme.md) | The mobile app uses forui's own theme and icons | Palette superseded by 0030 |
 | [0025](0025-structures-are-managed-in-a-web-app.md) | Structures are managed in a web app of their own | Proposed |
-| [0026](0026-fiches-are-imported-from-a-zip-written-at-the-source.md) | Fiches are imported from a zip, written as JSON at the source | Accepted |
+| [0026](0026-fiches-are-imported-from-a-zip-written-at-the-source.md) | Fiches are imported from a zip, written as JSON at the source | Partly superseded by 0041 |
 | [0027](0027-a-planned-activity-is-prepared-on-its-block.md) | A planned activity is prepared on its own block, its checklist read from the activity | Accepted |
 | [0028](0028-a-planned-activity-is-done-when-a-run-from-it-is.md) | A planned activity is done when a run started from its block is finished | Accepted |
 | [0029](0029-the-planning-calendar-is-kalender.md) | The planning's calendar is kalender, and a block opens on a page of its own | Accepted |
@@ -56,6 +56,7 @@ got that shape. When the two disagree, architecture.md is wrong.
 Copy the shape of any of the above: **Context** (what forced a choice), **Decision** (what was
 chosen, in the present tense), **Consequences** (what it buys, and what it costs).
 
-Number it next in sequence. A decision that replaces an earlier one takes its place entirely —
-its number included: the new file carries over what is still true of the old reasoning, the old
-file goes, and the index only ever lists decisions that hold.
+Number it next in sequence. An accepted ADR is never edited
+([documentation standard](../../standards/writting/documentation.md)): a decision that changes
+it is a new ADR, which names what it supersedes, and the index gives the old one's status —
+*Superseded by NNNN*, or *Partly superseded by NNNN*.
