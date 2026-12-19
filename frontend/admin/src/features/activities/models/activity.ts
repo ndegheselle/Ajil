@@ -23,7 +23,9 @@ import type { ActivityWorkshopData } from "@features/activities/models/workshop"
  * sheet template reads. `api/activity.mapper.ts` is what flattens the families back into
  * columns (ADR 0015).
  *
- * `steps`, `materials`, `workshops` and `documents` are the records themselves, not their ids.
+ * `steps`, `materials`, `workshops` and `documents` are the records themselves, read from the
+ * records that point at the activity: the activity does not list them (ADR 0041). The steps are
+ * in their `order`, the others by name (`byName`).
  */
 export type ActivityData = Pick<ActivitiesResponse,
     'id' | 'created' | 'updated' | 'collectionId' | 'collectionName'
@@ -179,6 +181,14 @@ export interface ActivityPedagogy {
 }
 
 // ── What the steps add up to ────────────────────────────────────────────────────────────────
+
+/**
+ * A list of records the activity holds by name, as both apps show it: materials, stations and
+ * files have no order of their own, only steps do.
+ */
+export function byName<T extends { name: string }>(items: T[]): T[] {
+    return items.toSorted((a, b) => a.name.localeCompare(b.name));
+}
 
 /** Every resource attached to an activity's steps, each once, in first-use order. */
 export function resourcesOf(activity: ActivityData | null | undefined): ActivityResourceData[] {

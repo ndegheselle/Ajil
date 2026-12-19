@@ -155,19 +155,16 @@ export type ActivityWrite =
 
 /**
  * Every write that turns `original` into `edited`, in the one order the backend takes them —
- * each write may only point at records that exist by then:
+ * each write may only point at records that exist by then. Every record points at the one holding
+ * it, and none lists its own (ADR 0041):
  *
- * - A new activity is created bare first: everything else points at it, and it cannot list
- *   records that do not exist yet.
+ * - A new activity is created first: everything else points at it.
  * - A station comes before the steps, since a step may name it.
- * - A document is created with its file, once the activity it points at exists.
- * - A new step is created without its files, since they point at it, and lists them once they
- *   are created.
- * - The activity's own update comes last but for the deletes: its lists name every record above.
- * - A record it no longer lists is deleted only after that update. `activities.steps` cascades:
- *   PocketBase deletes the record *holding* the relation once a deleted id leaves it with none,
- *   so deleting a step still listed — the last one — would take the activity with it. A dropped
- *   document is deleted there too: nothing else would reclaim it.
+ * - A step's place in the list is its `order`: placing or moving one rewrites the order of those
+ *   after it.
+ * - A file is created with its upload, once the step or activity it points at exists.
+ * - A step deleted takes its files with it, so only the files dropped from a step that stays are
+ *   deleted: deleting one already gone would fail the whole batch.
  *
  * A record is new when `original` does not hold it, gone when `edited` does not, and updated only
  * when it changed. A file is new when it carries the picked `file`, which a read never does.
@@ -185,35 +182,41 @@ export function activityWrites(
     catalogue: CatalogueEdits = NO_CATALOGUE_EDITS,
     visual?: File,
 ): ActivityWrite[] {
-    const bare = { ...edited, steps: [], materials: [], workshops: [], documents: [] };
-    const before = original ?? bare;
+    const before = original ?? { ...edited, steps: [], materials: [], workshops: [], documents: [] };
 
     const linked = new Set(edited.materials.map(link => link.material));
-    const newSteps = added(before.steps, edited.steps);
-    const pickedFiles = edited.steps.flatMap(step => step.resources.filter(resource => resource.file));
+    const stepsBefore = before.steps.map(withoutFiles);
+    const steps = edited.steps.map((step, order) => withoutFiles({ ...step, order }));
+    const kept = new Set(steps.map(step => step.id));
+    const filesBefore = before.steps.filter(step => kept.has(step.id)).flatMap(step => step.resources);
+    const files = edited.steps.flatMap(step => step.resources);
 
     return [
         ...catalogue.created.filter(material => linked.has(material.id)).map(creating('catalogue')),
         ...catalogue.shared.filter(material => linked.has(material.id))
             .map(material => updating('catalogue')({ id: material.id, activity: '' })),
-        ...(original ? [] : [{ record: 'activity', kind: 'create', data: bare } satisfies ActivityWrite]),
+        ...(original ? [] : [{ record: 'activity', kind: 'create', data: edited } satisfies ActivityWrite]),
         ...added(before.materials, edited.materials).map(creating('material')),
         ...changed(before.materials, edited.materials).map(updating('material')),
         ...added(before.workshops, edited.workshops).map(creating('workshop')),
         ...changed(before.workshops, edited.workshops).map(updating('workshop')),
-        ...newSteps.map(step => creating('step')({ ...step, resources: [] })),
-        ...pickedFiles.map(creating('resource')),
-        ...newSteps.filter(step => step.resources.length)
-            .map(step => updating('step')({ id: step.id, resources: step.resources })),
-        ...changed(before.steps, edited.steps).map(updating('step')),
+        ...added(stepsBefore, steps).map(creating('step')),
+        ...changed(stepsBefore, steps).map(updating('step')),
+        ...files.filter(file => file.file).map(creating('resource')),
         ...added(before.documents, edited.documents).map(creating('document')),
         ...changed(before.documents, edited.documents).map(updating('document')),
         { record: 'activity', kind: 'update', id: edited.id, data: edited, ...(visual ? { visual } : {}) },
         ...dropped(before.steps, edited.steps).map(removing('step')),
+        ...dropped(filesBefore, files).map(removing('resource')),
         ...dropped(before.workshops, edited.workshops).map(removing('workshop')),
         ...dropped(before.materials, edited.materials).map(removing('material')),
         ...dropped(before.documents, edited.documents).map(removing('document')),
     ];
+}
+
+/** A step as it is written: its files point at it, and are written apart. */
+function withoutFiles(step: ActivityStepData): ActivityStepData {
+    return { ...step, resources: [] };
 }
 
 function creating<K extends RecordName>(record: K) {

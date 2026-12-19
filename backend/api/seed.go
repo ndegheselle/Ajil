@@ -383,7 +383,6 @@ func seedCompleteActivity(app core.App, author *core.Record, data seedActivity) 
 		return err
 	}
 	materialIds := map[string]string{}
-	materialList := []string{}
 	for _, material := range data.materials {
 		item, err := catalogueRecord(app, "catalog_materials", dbx.HashExp{"name": material.name}, func(r *core.Record) {
 			r.Set("name", material.name)
@@ -399,15 +398,12 @@ func seedCompleteActivity(app core.App, author *core.Record, data seedActivity) 
 			return err
 		}
 		materialIds[material.name] = record.Id
-		materialList = append(materialList, record.Id)
 	}
-	activity.Set("materials", materialList)
 
 	workshops, err := app.FindCollectionByNameOrId("activities_workshops")
 	if err != nil {
 		return err
 	}
-	workshopIds := []string{}
 	for _, workshop := range data.workshops {
 		record := core.NewRecord(workshops)
 		record.Set("activity", activity.Id)
@@ -419,14 +415,12 @@ func seedCompleteActivity(app core.App, author *core.Record, data seedActivity) 
 		if err := app.Save(record); err != nil {
 			return err
 		}
-		workshopIds = append(workshopIds, record.Id)
 	}
-	activity.Set("workshops", workshopIds)
 
 	return saveSteps(app, activity, data.steps, materialIds)
 }
 
-// saveSteps writes the steps, their tips and resources, links them to the activity and saves it.
+// saveSteps writes the activity's steps, in order, with their tips and resources.
 func saveSteps(app core.App, activity *core.Record, data []seedStep, materialIds map[string]string) error {
 	steps, err := app.FindCollectionByNameOrId(stepsCollectionName)
 	if err != nil {
@@ -437,10 +431,10 @@ func saveSteps(app core.App, activity *core.Record, data []seedStep, materialIds
 		return err
 	}
 
-	stepIds := []string{}
-	for _, item := range data {
+	for order, item := range data {
 		step := core.NewRecord(steps)
 		step.Set("activity", activity.Id)
+		step.Set("order", order)
 		step.Set("kind", item.kind)
 		step.Set("title", item.title)
 		step.Set("description", item.description)
@@ -461,40 +455,29 @@ func saveSteps(app core.App, activity *core.Record, data []seedStep, materialIds
 		}
 		step.Set("tips", tipIds)
 
-		// A resource points at its step: the step is saved first, then lists them back.
+		// A resource points at its step: the step is saved first.
 		if err := app.Save(step); err != nil {
 			return err
 		}
-		if len(item.resources) > 0 {
-			resourceIds := []string{}
-			for _, name := range item.resources {
-				file, err := filesystem.NewFileFromBytes(
-					fmt.Appendf(nil, "%s\n\n%s — document généré pour le développement.\n", name, activity.GetString("name")),
-					name+".txt",
-				)
-				if err != nil {
-					return err
-				}
-				resource := core.NewRecord(resources)
-				resource.Set("step", step.Id)
-				resource.Set("name", name)
-				resource.Set("file", file)
-				if err := app.Save(resource); err != nil {
-					return err
-				}
-				resourceIds = append(resourceIds, resource.Id)
+		for _, name := range item.resources {
+			file, err := filesystem.NewFileFromBytes(
+				fmt.Appendf(nil, "%s\n\n%s — document généré pour le développement.\n", name, activity.GetString("name")),
+				name+".txt",
+			)
+			if err != nil {
+				return err
 			}
-			step.Set("resources", resourceIds)
-			if err := app.Save(step); err != nil {
+			resource := core.NewRecord(resources)
+			resource.Set("step", step.Id)
+			resource.Set("name", name)
+			resource.Set("file", file)
+			if err := app.Save(resource); err != nil {
 				return err
 			}
 		}
-
-		stepIds = append(stepIds, step.Id)
 	}
 
-	activity.Set("steps", stepIds)
-	return app.Save(activity)
+	return nil
 }
 
 // ── Shared ──────────────────────────────────────────────────────────────────────────────────

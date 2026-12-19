@@ -3,6 +3,7 @@ import { toEntities, toIds, type EntityMapper } from "@chapelure/core";
 import { activityMaterialMapper, type ActivityMaterialPayload } from "@features/activities/api/material.mapper";
 import { tipMapper, type ActivityTipPayload } from "@features/activities/api/tip.mapper";
 import { workshopMapper, type ActivityWorkshopPayload } from "@features/activities/api/workshop.mapper";
+import { byName } from "@features/activities/models/activity";
 import type { ActivityResourceData, ActivityStepData } from "@features/activities/models/step";
 
 /**
@@ -26,7 +27,7 @@ export const resourceMapper: EntityMapper<ActivityResourcePayload, ActivityResou
  */
 export type ActivityStepPayload = Omit<ActivitiesStepsResponse<unknown, {
     materials?: ActivityMaterialPayload[];
-    resources?: ActivityResourcePayload[];
+    steps_resources_via_step?: ActivityResourcePayload[];
     tips?: ActivityTipPayload[];
     workshops?: ActivityWorkshopPayload[];
 }>, 'visual'> & { visual?: string | File };
@@ -44,12 +45,12 @@ function actionsOf(value: unknown): string[] {
         .filter(action => action !== '');
 }
 
-/** Reads and writes a step. */
+/** Reads and writes a step. Its resources point at it: it reads them, and never writes them. */
 export const stepMapper: EntityMapper<ActivityStepPayload, ActivityStepData> = {
     relations: [
         "materials",
         ...activityMaterialMapper.relations.map(relation => `materials.${relation}`),
-        "resources",
+        "steps_resources_via_step",
         "tips",
         // Shallow: a step only names its stations. Their material is read with the activity's own.
         "workshops",
@@ -60,17 +61,16 @@ export const stepMapper: EntityMapper<ActivityStepPayload, ActivityStepData> = {
         visual: (typeof visual === 'string' ? visual : '') as FileNameString,
         visualUrl: typeof visual === 'string' && visual ? files.getUrl(step, visual) : '',
         materials: toEntities(expand?.materials, activityMaterialMapper, files),
-        resources: toEntities(expand?.resources, resourceMapper, files),
+        resources: byName(toEntities(expand?.steps_resources_via_step, resourceMapper, files)),
         tips: toEntities(expand?.tips, tipMapper, files),
         workshops: toEntities(expand?.workshops, workshopMapper, files),
     }),
     // A stored picture is left as it is: only a new one, or none, is written.
-    toPayload: ({ actions, materials, resources, tips, workshops, visual, visualUrl: _url, visualFile, ...step }) => ({
+    toPayload: ({ actions, materials, resources: _resources, tips, workshops, visual, visualUrl: _url, visualFile, ...step }) => ({
         ...step,
         ...(actions && { actions: actionsOf(actions) }),
         ...(visualFile ? { visual: visualFile } : visual === '' ? { visual: '' } : {}),
         ...(materials && { materials: toIds(materials) }),
-        ...(resources && { resources: toIds(resources) }),
         ...(tips && { tips: toIds(tips) }),
         ...(workshops && { workshops: toIds(workshops) }),
     }),

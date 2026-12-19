@@ -172,7 +172,7 @@ void main() {
           'id': 'a1',
           'name': 'La quête du remède',
           'expand': {
-            'steps': [
+            'activities_steps_via_activity': [
               {'id': 's1', 'kind': 'PREPARE', 'title': 'Cacher les indices'},
             ],
           },

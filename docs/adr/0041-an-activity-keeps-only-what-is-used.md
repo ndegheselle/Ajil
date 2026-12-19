@@ -2,13 +2,21 @@
 
 **Status:** Accepted
 
-**Supersedes** part of [0014](0014-activity-tags-are-one-collection.md) (the six `DEVELOP_*`
-kinds and `development_tags`, the `IDEAL_FOR` kind, and one relation per family), part of [0015](0015-activity-attributes-grouped-by-family.md)
-(the columns of the families that went, and a family reading its tags from relations of its
-own), and part of
-[0026](0026-fiches-are-imported-from-a-zip-written-at-the-source.md) (the time to gather the
-material, added with the import). Those ADRs stand as they were accepted; where they disagree
-with this one, this one holds.
+**Supersedes** part of:
+
+- [0014](0014-activity-tags-are-one-collection.md): the six `DEVELOP_*` kinds and
+  `development_tags`, the `IDEAL_FOR` kind, and one relation per family;
+- [0015](0015-activity-attributes-grouped-by-family.md): the columns of the families that went,
+  and a family reading its tags from relations of its own;
+- [0017](0017-an-activity-is-saved-in-one-batch.md): the order of a save, which no longer lists
+  children nor waits for a cascade;
+- [0026](0026-fiches-are-imported-from-a-zip-written-at-the-source.md): the time to gather the
+  material, added with the import;
+- [0035](0035-a-step-names-the-stations-it-runs.md) and
+  [0036](0036-an-activity-has-documents-of-its-own.md): the stations and the documents in the
+  activity's order, and `activities.documents`.
+
+Those ADRs stand as they were accepted; where they disagree with this one, this one holds.
 
 ## Context
 
@@ -78,6 +86,19 @@ office writes `tags` only with the three families that share it, so a save of on
 not unlink the others' tags. The catalogue's practice filter becomes a theme filter, over the
 THEME tags. An import reads a fiche's practices as their themes, and its *ideal for* as goals.
 Migration `1795700000_activities_one_tags_relation.go` makes the change.
+
+**A relation is held by the child alone.** A step, a material, a station and a document name
+their activity, and a resource its step; the activity no longer lists them (`activities.steps`,
+`materials`, `workshops`, `documents`), nor a step its resources (`activities_steps.resources`).
+The lists said again what `activity` and `step` say, and could disagree with them. They also
+cascaded onto their holder, which is why a save had to update the activity before deleting a
+step, and why a hook deleted a step's unlinked resources: both go. The apps read the children
+through `_via_` expands. A list also kept the order: a step gets an `order`, filled from its
+place in the list, which the editor rewrites as steps are placed. Materials, stations and files
+have no order of their own: both apps list them by name. A save deletes the files dropped from
+a step that stays; deleting a step takes its files with it. An import deletes the old children
+first, then writes the new ones. Migration `1795800000_activities_one_way_relations.go` makes
+the change.
 
 ## Consequences
 

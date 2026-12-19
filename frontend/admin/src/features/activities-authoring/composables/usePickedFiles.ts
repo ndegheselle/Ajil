@@ -34,11 +34,7 @@ export function usePickedFiles<T extends PickedFile>(selected: Ref<T[]>, owner: 
         selected.value = [...selected.value, ...files];
     }
 
-    /**
-     * Unlink a file. Its record is deleted by the save — the activity's documents — or by
-     * `backend/api/hooks` — a step's resources, since `activities_steps.resources` cascades and
-     * deleting one would take the step too.
-     */
+    /** Take a file off. The save deletes its record. */
     function remove(index: number) {
         selected.value = selected.value.filter((_, i) => i !== index);
     }

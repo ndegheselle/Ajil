@@ -106,6 +106,16 @@ func exampleZip(t testing.TB, change func(fiche map[string]any)) []byte {
 	return zipOf(t, files)
 }
 
+// stepsOf is the activity's steps, in their order.
+func stepsOf(t *testing.T, app core.App, activity *core.Record) []*core.Record {
+	t.Helper()
+	steps, err := app.FindRecordsByFilter("activities_steps", "activity = {:id}", "order", 0, 0, map[string]any{"id": activity.Id})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return steps
+}
+
 func count(t *testing.T, app core.App, collection string, filter string, params map[string]any) int {
 	t.Helper()
 	records, err := app.FindRecordsByFilter(collection, filter, "", 0, 0, params)
@@ -165,12 +175,13 @@ func TestImportsTheExampleAsADraftOfTheAdminImportingIt(t *testing.T) {
 	if activity.GetString("user") != admin.Id || activity.GetString("state") != "DRAFT" {
 		t.Fatalf("expected a draft by the admin, got user=%s state=%s", activity.GetString("user"), activity.GetString("state"))
 	}
-	if n := len(activity.GetStringSlice("steps")); n != 6 {
+	steps := stepsOf(t, app, activity)
+	if n := len(steps); n != 6 {
 		t.Fatalf("expected 6 steps, got %d", n)
 	}
-	first, err := app.FindRecordById("activities_steps", activity.GetStringSlice("steps")[0])
-	if err != nil {
-		t.Fatal(err)
+	first := steps[0]
+	if first.GetString("kind") != "PREPARE" || steps[5].GetString("kind") != "CONCLUSION" {
+		t.Fatalf("expected the steps in the fiche's order, got %s first and %s last", first.GetString("kind"), steps[5].GetString("kind"))
 	}
 	var actions []string
 	if err := first.UnmarshalJSONField("actions", &actions); err != nil {
@@ -200,10 +211,7 @@ func TestImportsATitleOnAFreeStepOnlyAndNoDescriptionAsNone(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	steps, err := app.FindRecordsByIds("activities_steps", activity.GetStringSlice("steps"))
-	if err != nil {
-		t.Fatal(err)
-	}
+	steps := stepsOf(t, app, activity)
 	titles := map[string]string{}
 	for _, step := range steps {
 		titles[step.GetString("kind")+" "+step.GetString("title")] = step.GetString("description")

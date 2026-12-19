@@ -23,20 +23,20 @@ import { describe, expect, it } from 'vitest';
 const files = fakeFileUrls();
 
 describe('activityMapper', () => {
-    it('asks for the nested relations its steps, materials and workshops need, so each arrives whole', () => {
+    it('asks for the records pointing at it, and what they need, so each arrives whole', () => {
         expect(activityMapper.relations).toEqual([
-            'steps',
-            'steps.materials',
-            'steps.materials.material',
-            'steps.resources',
-            'steps.tips',
-            'steps.workshops',
-            'materials',
-            'materials.material',
-            'workshops',
-            'workshops.materials',
-            'workshops.materials.material',
-            'documents',
+            'activities_steps_via_activity',
+            'activities_steps_via_activity.materials',
+            'activities_steps_via_activity.materials.material',
+            'activities_steps_via_activity.steps_resources_via_step',
+            'activities_steps_via_activity.tips',
+            'activities_steps_via_activity.workshops',
+            'activities_materials_via_activity',
+            'activities_materials_via_activity.material',
+            'activities_workshops_via_activity',
+            'activities_workshops_via_activity.materials',
+            'activities_workshops_via_activity.materials.material',
+            'activities_documents_via_activity',
             'tags',
             'safety_instructions',
         ]);
@@ -44,15 +44,13 @@ describe('activityMapper', () => {
 
     it('inlines a relation of a relation, down to the file urls under it', () => {
         const activity = activityMapper.toEntity(anActivityPayload({
-            steps: ['stp1'],
             expand: {
-                steps: [aStepPayload({
+                activities_steps_via_activity: [aStepPayload({
                     id: 'stp1',
                     materials: ['mat1'],
-                    resources: ['res1'],
                     expand: {
                         materials: [aMaterialPayload({ name: 'Rope' })],
-                        resources: [aResourcePayload({ id: 'res1', file: 'rules.pdf' })],
+                        steps_resources_via_step: [aResourcePayload({ id: 'res1', file: 'rules.pdf' })],
                     },
                 })],
             },
@@ -65,8 +63,8 @@ describe('activityMapper', () => {
     it('inlines the materials and the workshops, and the materials a workshop recalls', () => {
         const activity = activityMapper.toEntity(anActivityPayload({
             expand: {
-                materials: [aMaterialPayload({ name: 'Rope', quantity: 'one per team' })],
-                workshops: [aWorkshopPayload({
+                activities_materials_via_activity: [aMaterialPayload({ name: 'Rope', quantity: 'one per team' })],
+                activities_workshops_via_activity: [aWorkshopPayload({
                     name: 'Knots',
                     expand: { materials: [aMaterialPayload({ name: 'Rope' })] },
                 })],
@@ -75,6 +73,28 @@ describe('activityMapper', () => {
 
         expect(activity.materials.map(material => material.quantity)).toEqual(['one per team']);
         expect(activity.workshops[0]!.materials.map(material => material.name)).toEqual(['Rope']);
+    });
+
+    it('reads the steps in their order, and the materials, stations and files by name', () => {
+        const activity = activityMapper.toEntity(anActivityPayload({
+            expand: {
+                activities_steps_via_activity: [
+                    aStepPayload({ id: 'second', order: 1 }),
+                    aStepPayload({
+                        id: 'first',
+                        order: 0,
+                        expand: { steps_resources_via_step: [aResourcePayload({ name: 'Map' }), aResourcePayload({ name: 'Clues' })] },
+                    }),
+                ],
+                activities_materials_via_activity: [aMaterialPayload({ name: 'Rope' }), aMaterialPayload({ name: 'Chalk' })],
+                activities_workshops_via_activity: [aWorkshopPayload({ name: 'Knots' }), aWorkshopPayload({ name: 'Archery' })],
+            },
+        }), files);
+
+        expect(activity.steps.map(step => step.id)).toEqual(['first', 'second']);
+        expect(activity.steps[0]!.resources.map(resource => resource.name)).toEqual(['Clues', 'Map']);
+        expect(activity.materials.map(material => material.name)).toEqual(['Chalk', 'Rope']);
+        expect(activity.workshops.map(workshop => workshop.name)).toEqual(['Archery', 'Knots']);
     });
 
     it('groups the columns by family', () => {
@@ -139,8 +159,7 @@ describe('activityMapper', () => {
     it('reads a relation the request did not expand as empty', () => {
         const activity = activityMapper.toEntity(
             anActivityPayload({
-                steps: ['stp1'], tags: ['tag1'], materials: ['mat1'], workshops: ['wks1'],
-                safety_instructions: ['sfi1'],
+                tags: ['tag1'], safety_instructions: ['sfi1'],
             }),
             files,
         );
@@ -183,7 +202,7 @@ describe('activityMapper', () => {
         expect(activityMapper.toPayload(activity)).toMatchObject({ format: '', children_pace: '' });
     });
 
-    it('writes relations as ids — saving an activity links its steps and tags, it does not save them', () => {
+    it('writes relations as ids — saving an activity links its tags, it does not save them', () => {
         const payload = activityMapper.toPayload(anActivity({
             steps: [aStep({ id: 'stp1' })],
             classification: { format: null, themes: [aTag({ id: 'tag1' })] },
@@ -192,7 +211,7 @@ describe('activityMapper', () => {
             safety: { instructions: [aSafetyInstruction({ id: 'sfi1' })] },
         }));
 
-        expect(payload.steps).toEqual(['stp1']);
+        expect(payload).not.toHaveProperty('steps');
         expect(payload.tags).toEqual(['tag1', 'tag2', 'tag3']);
         expect(payload.safety_instructions).toEqual(['sfi1']);
     });

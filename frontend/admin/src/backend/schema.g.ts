@@ -147,12 +147,10 @@ export type ActivitiesRecord = {
 	children_pace?: ActivitiesChildrenPaceOptions
 	created: IsoAutoDateString
 	description?: HTMLString
-	documents?: RecordIdString[]
 	format?: ActivitiesFormatOptions
 	id: string
 	imaginary_rule?: ActivitiesImaginaryRuleOptions
 	indoor?: boolean
-	materials?: RecordIdString[]
 	name: string
 	notes?: HTMLString
 	outdoor?: boolean
@@ -163,14 +161,12 @@ export type ActivitiesRecord = {
 	seasons?: ActivitiesSeasonsOptions[]
 	source_id?: string
 	state: ActivitiesStateOptions
-	steps?: RecordIdString[]
 	summary?: string
 	tags?: RecordIdString[]
 	updated: IsoAutoDateString
 	user: RecordIdString
 	visual?: FileNameString
 	visual_brief?: string
-	workshops?: RecordIdString[]
 }
 
 export type ActivitiesDocumentsRecord = {
@@ -207,7 +203,7 @@ export type ActivitiesStepsRecord<Tactions = unknown> = {
 	id: string
 	kind: ActivitiesStepsKindOptions
 	materials?: RecordIdString[]
-	resources?: RecordIdString[]
+	order?: number
 	tips?: RecordIdString[]
 	title?: string
 	updated: IsoAutoDateString

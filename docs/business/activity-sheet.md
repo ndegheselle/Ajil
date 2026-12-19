@@ -68,6 +68,8 @@ What the sheet derives from them:
 
 - **Preparation time** is the sum of the steps that prepare the game; **play time** is the sum
   of the others. A step with no duration counts as zero.
+- **The steps run in the order the author put them in**; the material, the stations, the
+  resources and the documents are listed by name.
 - **A free step has a title of its own**; the others are named after their kind: *Préparer le
   jeu*, *Conclusion*.
 - **The activity's resources** are those of its steps, each listed once. Its documents are

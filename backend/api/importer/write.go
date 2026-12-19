@@ -1,13 +1,12 @@
 package importer
 
 import (
-	"database/sql"
-	"errors"
 	"fmt"
 	"path"
 	"slices"
 	"strings"
 
+	"github.com/pocketbase/dbx"
 	"github.com/pocketbase/pocketbase/core"
 	"github.com/pocketbase/pocketbase/tools/filesystem"
 )
@@ -78,22 +77,23 @@ func writeGlossary(app core.App, plan *glossaryPlan) error {
 }
 
 // writeFiche writes the activity a fiche describes. A fiche imported again keeps its activity's
-// id, author, state, and cover when it gives none; its steps, materials and workshops are created
-// again, and the old ones deleted once the activity no longer lists them.
+// id, author, state, and cover when it gives none; its steps, materials and workshops are deleted
+// and created again.
 func writeFiche(app core.App, item checkedFiche, references *catalogues, author string) error {
 	file := item.fiche
 
 	var activity *core.Record
-	var previous map[string][]string
 	if item.existing != nil {
 		found, err := app.FindRecordById("activities", item.existing.Id)
 		if err != nil {
 			return err
 		}
 		activity = found
-		previous = map[string][]string{}
-		for _, list := range []string{"steps", "workshops", "materials"} {
-			previous[list] = activity.GetStringSlice(list)
+		// A step takes its files with it.
+		for _, collection := range []string{"activities_steps", "activities_workshops", "activities_materials"} {
+			if err := deleteChildren(app, collection, activity.Id); err != nil {
+				return err
+			}
 		}
 	} else {
 		collection, err := app.FindCachedCollectionByNameOrId("activities")
@@ -125,16 +125,12 @@ func writeFiche(app core.App, item checkedFiche, references *catalogues, author 
 		return unique(ids)
 	}
 
-	var steps []string
-	for _, s := range file.Steps {
-		id, err := writeStep(app, activity.Id, s, file, item.folder, references, recalled(s.Materials))
-		if err != nil {
+	for order, s := range file.Steps {
+		if err := writeStep(app, activity.Id, order, s, file, item.folder, references, recalled(s.Materials)); err != nil {
 			return err
 		}
-		steps = append(steps, id)
 	}
 
-	var workshops []string
 	for _, w := range file.Workshops {
 		record, err := newRecord(app, "activities_workshops")
 		if err != nil {
@@ -149,37 +145,14 @@ func writeFiche(app core.App, item checkedFiche, references *catalogues, author 
 		if err := app.Save(record); err != nil {
 			return fmt.Errorf("workshop %q: %w", w.Name, err)
 		}
-		workshops = append(workshops, record.Id)
 	}
 
-	var materials []string
-	for _, m := range file.Materials {
-		materials = append(materials, links[nameKey(m.Name)]...)
-	}
-	activity.Set("steps", steps)
-	activity.Set("workshops", workshops)
-	activity.Set("materials", unique(materials))
 	if cover, err := fileOf(item.folder, file.Visual.File); err != nil {
 		return err
 	} else if cover != nil {
 		activity.Set("visual", cover)
 	}
-	if err := app.Save(activity); err != nil {
-		return err
-	}
-
-	// Only now: a step or material still listed would take the activity with it.
-	for _, list := range []struct{ field, collection string }{
-		{"steps", "activities_steps"},
-		{"workshops", "activities_workshops"},
-		{"materials", "activities_materials"},
-	} {
-		if err := deleteAll(app, list.collection, previous[list.field]); err != nil {
-			return err
-		}
-	}
-
-	return nil
+	return app.Save(activity)
 }
 
 func setActivityFields(activity *core.Record, file *fiche, references *catalogues) {
@@ -280,13 +253,14 @@ func shareWith(app core.App, material string, activity string) error {
 
 // writeStep writes a step and its files. Only a free step keeps its title: the others are named
 // after their kind.
-func writeStep(app core.App, activity string, s step, file *fiche, folder folder, references *catalogues, materials []string) (string, error) {
+func writeStep(app core.App, activity string, order int, s step, file *fiche, folder folder, references *catalogues, materials []string) error {
 	record, err := newRecord(app, "activities_steps")
 	if err != nil {
-		return "", err
+		return err
 	}
 
 	record.Set("activity", activity)
+	record.Set("order", order)
 	record.Set("kind", s.Kind)
 	record.Set("title", stepTitleOf(s))
 	record.Set("duration", orZero(s.Duration))
@@ -297,16 +271,15 @@ func writeStep(app core.App, activity string, s step, file *fiche, folder folder
 	record.Set("materials", materials)
 	record.Set("tips", bySlug(references.tips, s.Tips))
 	if picture, err := fileOf(folder, s.Visual.File); err != nil {
-		return "", err
+		return err
 	} else if picture != nil {
 		record.Set("visual", picture)
 	}
 	if err := app.Save(record); err != nil {
-		return "", fmt.Errorf("step %q: %w", s.Title, err)
+		return fmt.Errorf("step %q: %w", s.Title, err)
 	}
 
-	// Its files point at it, so they come after it, and it lists them once they exist.
-	var resources []string
+	// Its files point at it, so they come after it.
 	for _, name := range s.Resources {
 		for _, resource := range file.Resources {
 			if nameKey(resource.Name) != nameKey(name) {
@@ -314,30 +287,23 @@ func writeStep(app core.App, activity string, s step, file *fiche, folder folder
 			}
 			upload, err := fileOf(folder, &resource.File)
 			if err != nil || upload == nil {
-				return "", err
+				return err
 			}
 			stored, err := newRecord(app, "steps_resources")
 			if err != nil {
-				return "", err
+				return err
 			}
 			stored.Set("step", record.Id)
 			stored.Set("name", resource.Name)
 			stored.Set("file", upload)
 			if err := app.Save(stored); err != nil {
-				return "", fmt.Errorf("resource %q: %w", resource.Name, err)
+				return fmt.Errorf("resource %q: %w", resource.Name, err)
 			}
-			resources = append(resources, stored.Id)
 			break
 		}
 	}
-	if len(resources) > 0 {
-		record.Set("resources", resources)
-		if err := app.Save(record); err != nil {
-			return "", fmt.Errorf("step %q: %w", s.Title, err)
-		}
-	}
 
-	return record.Id, nil
+	return nil
 }
 
 func newRecord(app core.App, collection string) (*core.Record, error) {
@@ -360,16 +326,14 @@ func fileOf(folder folder, name *string) (*filesystem.File, error) {
 	return filesystem.NewFileFromBytes(data, path.Base(*name))
 }
 
-func deleteAll(app core.App, collection string, ids []string) error {
-	for _, id := range ids {
-		record, err := app.FindRecordById(collection, id)
-		if errors.Is(err, sql.ErrNoRows) {
-			continue // already gone with a cascade
-		}
-		if err != nil {
-			return err
-		}
-		if err := app.Delete(record); err != nil {
+// deleteChildren deletes the records of collection that point at the activity.
+func deleteChildren(app core.App, collection string, activity string) error {
+	children, err := app.FindAllRecords(collection, dbx.HashExp{"activity": activity})
+	if err != nil {
+		return err
+	}
+	for _, child := range children {
+		if err := app.Delete(child); err != nil {
 			return err
 		}
 	}

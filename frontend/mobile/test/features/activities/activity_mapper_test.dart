@@ -13,19 +13,19 @@ ActivityData read(Map<String, dynamic> payload) => mapper.toEntity({'id': 'a1', 
 
 void main() {
   group('reading an activity', () {
-    test('asks for every nested relation its steps, materials and workshops need', () {
+    test('asks for the records pointing at it, and every nested relation they need', () {
       expect(
         mapper.relations,
         containsAll([
-          'steps',
-          'steps.materials',
-          'steps.materials.material',
-          'steps.resources',
-          'steps.tips',
-          'steps.workshops',
-          'materials.material',
-          'workshops.materials.material',
-          'documents',
+          'activities_steps_via_activity',
+          'activities_steps_via_activity.materials',
+          'activities_steps_via_activity.materials.material',
+          'activities_steps_via_activity.steps_resources_via_step',
+          'activities_steps_via_activity.tips',
+          'activities_steps_via_activity.workshops',
+          'activities_materials_via_activity.material',
+          'activities_workshops_via_activity.materials.material',
+          'activities_documents_via_activity',
           'tags',
           'safety_instructions',
         ]),
@@ -68,17 +68,15 @@ void main() {
 
     test('inlines expanded relations down to the file urls, and reads an unexpanded one as empty', () {
       final activity = read({
-        'steps': ['s1'],
         'tags': ['t1'],
         'expand': {
-          'steps': [
+          'activities_steps_via_activity': [
             {
               'id': 's1',
               'kind': 'PREPARE',
               'duration': 15,
-              'resources': ['r1'],
               'expand': {
-                'resources': [
+                'steps_resources_via_step': [
                   {'id': 'r1', 'name': 'Indices', 'file': 'indices.png'},
                 ],
                 'materials': [
@@ -121,6 +119,35 @@ void main() {
       expect([for (final tag in activity.pedagogy.goals) tag.id], ['g']);
     });
 
+    test('reads the steps in their order, and the materials, stations and files by name', () {
+      final activity = read({
+        'expand': {
+          'activities_steps_via_activity': [
+            {'id': 'second', 'kind': 'CUSTOM', 'order': 1},
+            {
+              'id': 'first',
+              'kind': 'PREPARE',
+              'order': 0,
+              'expand': {
+                'steps_resources_via_step': [
+                  {'id': 'r1', 'name': 'Plan'},
+                  {'id': 'r2', 'name': 'indices'},
+                ],
+              },
+            },
+          ],
+          'activities_workshops_via_activity': [
+            {'id': 'w1', 'name': 'Le laboratoire'},
+            {'id': 'w2', 'name': 'La forge'},
+          ],
+        },
+      });
+
+      expect([for (final step in activity.steps) step.id], ['first', 'second']);
+      expect([for (final file in activity.steps.first.resources) file.name], ['indices', 'Plan']);
+      expect([for (final workshop in activity.workshops) workshop.name], ['La forge', 'Le laboratoire']);
+    });
+
     test('reads the cover as its url, and no cover as no url', () {
       expect(read({'id': 'a1', 'visual': 'cover.png'}).visualUrl, 'files/a1/cover.png');
       expect(read({'id': 'a1', 'visual': ''}).visualUrl, isEmpty);
@@ -129,7 +156,7 @@ void main() {
     test('reads a step\'s picture as its url and its own advice', () {
       final activity = read({
         'expand': {
-          'steps': [
+          'activities_steps_via_activity': [
             {'id': 's1', 'kind': 'CUSTOM', 'visual': 'lancer.png', 'advice': '<p>Renvoyer lettre par lettre.</p>'},
             {'id': 's2', 'kind': 'CUSTOM', 'visual': ''},
           ],
@@ -144,7 +171,7 @@ void main() {
     test("reads a step's actions as text only, trimmed, and none when the column holds no list", () {
       final activity = read({
         'expand': {
-          'steps': [
+          'activities_steps_via_activity': [
             {
               'id': 's1',
               'kind': 'CUSTOM',

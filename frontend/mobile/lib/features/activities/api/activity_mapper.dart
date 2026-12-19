@@ -4,6 +4,7 @@ import 'package:ajil/core/files/file_url_resolver.dart';
 import 'package:ajil/features/activities/api/step_mapper.dart';
 import 'package:ajil/features/activities/models/activity.dart';
 import 'package:ajil/features/activities/models/catalogue_filters.dart';
+import 'package:ajil/features/activities/models/step.dart';
 
 int _intOf(Object? value) => (value as num?)?.toInt() ?? 0;
 
@@ -83,15 +84,21 @@ class ActivityMapper implements EntityMapper<ActivityData> {
   static const _tags = ActivityTagMapper();
   static const _safety = SafetyInstructionMapper();
 
+  // Its steps, materials, stations and documents point at it: they are read through `_via_`.
+  static const _stepsVia = 'activities_steps_via_activity';
+  static const _materialsVia = 'activities_materials_via_activity';
+  static const _workshopsVia = 'activities_workshops_via_activity';
+  static const _documentsVia = 'activities_documents_via_activity';
+
   @override
   List<String> get relations => [
-    'steps',
-    for (final relation in _steps.relations) 'steps.$relation',
-    'materials',
-    for (final relation in _materials.relations) 'materials.$relation',
-    'workshops',
-    for (final relation in _workshops.relations) 'workshops.$relation',
-    'documents',
+    _stepsVia,
+    for (final relation in _steps.relations) '$_stepsVia.$relation',
+    _materialsVia,
+    for (final relation in _materials.relations) '$_materialsVia.$relation',
+    _workshopsVia,
+    for (final relation in _workshops.relations) '$_workshopsVia.$relation',
+    _documentsVia,
     'tags',
     'safety_instructions',
   ];
@@ -134,10 +141,10 @@ class ActivityMapper implements EntityMapper<ActivityData> {
       ),
       safety: toEntities(payload, 'safety_instructions', _safety, files),
       pedagogy: ActivityPedagogy(goals: tags(TagType.goal)),
-      steps: toEntities(payload, 'steps', _steps, files),
-      materials: toEntities(payload, 'materials', _materials, files),
-      workshops: toEntities(payload, 'workshops', _workshops, files),
-      documents: toEntities(payload, 'documents', _documents, files),
+      steps: inStepOrder(toEntities(payload, _stepsVia, _steps, files)),
+      materials: byName(toEntities(payload, _materialsVia, _materials, files), (material) => material.name),
+      workshops: byName(toEntities(payload, _workshopsVia, _workshops, files), (workshop) => workshop.name),
+      documents: byName(toEntities(payload, _documentsVia, _documents, files), (document) => document.name),
     );
   }
 

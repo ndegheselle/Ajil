@@ -35,6 +35,11 @@ export type ActivityStepData = Entity<ActivitiesStepsResponse, {
 export const StepKind = ActivitiesStepsKindOptions;
 export type StepKind = ActivitiesStepsKindOptions;
 
+/** The steps in the order the activity runs them. */
+export function inStepOrder<T extends Pick<ActivityStepData, 'order'>>(steps: T[]): T[] {
+    return steps.toSorted((a, b) => (a.order ?? 0) - (b.order ?? 0));
+}
+
 /** A step's position as the list shows it: `01`, `02`… from its zero-based index. */
 export function stepNumber(index: number): string {
     return String(index + 1).padStart(2, '0');

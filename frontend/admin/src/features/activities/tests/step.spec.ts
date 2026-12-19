@@ -54,7 +54,7 @@ describe('stepMapper', () => {
         expect(step.tips).toEqual([]);
     });
 
-    it('writes relations back as ids — saving a step links its materials, it does not save them', () => {
+    it('writes relations back as ids, and not its files, which point at it', () => {
         const payload = stepMapper.toPayload({
             description: '<p>Hide.</p>',
             materials: [aMaterial({ id: 'mat1' })],
@@ -65,7 +65,6 @@ describe('stepMapper', () => {
         expect(payload).toEqual({
             description: '<p>Hide.</p>',
             materials: ['mat1'],
-            resources: ['res1'],
             tips: ['tip1'],
         });
     });

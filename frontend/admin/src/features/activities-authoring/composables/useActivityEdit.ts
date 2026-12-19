@@ -120,7 +120,7 @@ export function useActivityEdit() {
         activity.value.steps = placeStep(activity.value.steps, step);
     }
 
-    /** Take a step off. The save deletes it, once the activity no longer lists it. */
+    /** Take a step off. The save deletes it, and its files with it. */
     function removeStep(step: ActivityStepData) {
         activity.value.steps = activity.value.steps.filter(current => current.id !== step.id);
     }

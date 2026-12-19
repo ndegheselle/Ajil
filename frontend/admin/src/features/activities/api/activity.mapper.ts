@@ -6,15 +6,19 @@ import { safetyInstructionMapper, type SafetyInstructionPayload } from "@feature
 import { stepMapper, type ActivityStepPayload } from "@features/activities/api/step.mapper";
 import { tagMapper, type ActivityTagPayload } from "@features/activities/api/tag.mapper";
 import { workshopMapper, type ActivityWorkshopPayload } from "@features/activities/api/workshop.mapper";
-import type { ActivityData } from "@features/activities/models/activity";
+import { byName, type ActivityData } from "@features/activities/models/activity";
+import { inStepOrder } from "@features/activities/models/step";
 import { ActivityTagType } from "@features/activities/models/tag";
 
-/** An activity as the backend stores it, with what an expanded read carries alongside. */
+/**
+ * An activity as the backend stores it, with what an expanded read carries alongside: its steps,
+ * materials, stations and documents are the records pointing at it.
+ */
 export type ActivityPayload = ActivitiesResponse<{
-    steps?: ActivityStepPayload[];
-    materials?: ActivityMaterialPayload[];
-    workshops?: ActivityWorkshopPayload[];
-    documents?: ActivityDocumentPayload[];
+    activities_steps_via_activity?: ActivityStepPayload[];
+    activities_materials_via_activity?: ActivityMaterialPayload[];
+    activities_workshops_via_activity?: ActivityWorkshopPayload[];
+    activities_documents_via_activity?: ActivityDocumentPayload[];
     tags?: ActivityTagPayload[];
     safety_instructions?: SafetyInstructionPayload[];
 }>;
@@ -26,13 +30,13 @@ export type ActivityPayload = ActivitiesResponse<{
  */
 export const activityMapper: EntityMapper<ActivityPayload, ActivityData> = {
     relations: [
-        "steps",
-        ...stepMapper.relations.map(relation => `steps.${relation}`),
-        "materials",
-        ...activityMaterialMapper.relations.map(relation => `materials.${relation}`),
-        "workshops",
-        ...workshopMapper.relations.map(relation => `workshops.${relation}`),
-        "documents",
+        "activities_steps_via_activity",
+        ...stepMapper.relations.map(relation => `activities_steps_via_activity.${relation}`),
+        "activities_materials_via_activity",
+        ...activityMaterialMapper.relations.map(relation => `activities_materials_via_activity.${relation}`),
+        "activities_workshops_via_activity",
+        ...workshopMapper.relations.map(relation => `activities_workshops_via_activity.${relation}`),
+        "activities_documents_via_activity",
         "tags",
         "safety_instructions",
     ],
@@ -88,17 +92,18 @@ export const activityMapper: EntityMapper<ActivityPayload, ActivityData> = {
                 goals: tags(ActivityTagType.GOAL),
             },
 
-            steps: toEntities(expand?.steps, stepMapper, files),
-            materials: toEntities(expand?.materials, activityMaterialMapper, files),
-            workshops: toEntities(expand?.workshops, workshopMapper, files),
-            documents: toEntities(expand?.documents, documentMapper, files),
+            steps: inStepOrder(toEntities(expand?.activities_steps_via_activity, stepMapper, files)),
+            materials: byName(toEntities(expand?.activities_materials_via_activity, activityMaterialMapper, files)),
+            workshops: byName(toEntities(expand?.activities_workshops_via_activity, workshopMapper, files)),
+            documents: byName(toEntities(expand?.activities_documents_via_activity, documentMapper, files)),
         };
     },
     toPayload: (activity) => {
         const {
             visualUrl: _url, visualBrief, sourceId,
             classification, imaginary, audience, supervision, place, safety, pedagogy,
-            steps, materials, workshops, documents,
+            // Read from the records pointing at the activity: it writes none of them.
+            steps: _steps, materials: _materials, workshops: _workshops, documents: _documents,
             ...columns
         } = activity;
 
@@ -129,10 +134,6 @@ export const activityMapper: EntityMapper<ActivityPayload, ActivityData> = {
                 seasons: place.seasons,
             }),
             ...(safety && { safety_instructions: toIds(safety.instructions) }),
-            ...(steps && { steps: toIds(steps) }),
-            ...(materials && { materials: toIds(materials) }),
-            ...(workshops && { workshops: toIds(workshops) }),
-            ...(documents && { documents: toIds(documents) }),
         };
     },
 };
