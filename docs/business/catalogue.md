@@ -27,8 +27,8 @@ the card and on the sheet. The backend enforces it: a user cannot open a draft e
 - The search looks in the titles.
 - Filters drop down from the top (*Filtres ▾*). The most used ones are also quick filters, on one
   line under the search: age, number of children, place.
-- A quick filter reads as its name while unset, and as what was chosen once set: a range, a
-  place, or a count.
+- A quick filter reads as its name while unset, and as what was chosen once set: a range,
+  *Intérieur* or *Extérieur*, a place, or a count of places.
 - A filter panel edits a draft. *Appliquer* keeps it; closing the panel drops it.
 - *Réinitialiser* clears every filter in the full panel, and only its own filter in a quick
   filter's panel. Like any change there, it needs *Appliquer*.
@@ -36,6 +36,13 @@ the card and on the sheet. The backend enforces it: a user cannot open a draft e
   park *or* in the forest.
 - **Ages and number of children keep an activity whose range overlaps the one asked for.** A
   range with no upper bound has no limit.
+- **The place is *Tous*, *Intérieur* or *Extérieur*** — one of the three, *Tous* by default.
+  *Intérieur* keeps the activities that can be held inside, *Extérieur* those that can be held
+  outside; an activity can be both.
+- **The detailed places show once *Intérieur* or *Extérieur* is chosen**, and only those of that
+  kind: house, car, pool, bath, meal inside; park, balcony, city, countryside, forest, mountain,
+  lake, river outside. Changing the kind drops the places of the other one, and *Tous* drops
+  them all: a place that no longer shows does not filter either.
 - Changing the search or a filter starts the list over. Results that arrive late for the previous
   search are dropped, never mixed in.
 - More results load as the list is scrolled.
@@ -50,6 +57,9 @@ What is built uses the **user's own defaults** instead, chosen at the
 number of children, places. A toggle, *Appliquer mon profil*, sits in the filters:
 
 - The profile sets the quick filters only.
+- Its places are detailed ones. When they are all inside, or all outside, the profile sets that
+  kind with them under it; places of both kinds set neither, and the place stays at *Tous*. A
+  profile whose only choice is places of both kinds has nothing to apply.
 - The toggle reads on while the quick filters still match the profile (places compared as a set).
 - An empty profile is never applied.
 - Turning it off clears the quick filters, and nothing else.

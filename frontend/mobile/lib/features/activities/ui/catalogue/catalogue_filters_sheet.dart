@@ -29,11 +29,17 @@ String quickRangeText(Translations t, QuickFilter quick, RangeLabel range) {
   };
 }
 
+String placeKindText(Translations t, PlaceKind kind) => switch (kind) {
+  PlaceKind.indoor => t.activities.fields.indoor,
+  PlaceKind.outdoor => t.activities.fields.outdoor,
+};
+
 /// What a quick filter's pill reads.
 String quickFilterText(Translations t, CatalogueFilters filters, QuickFilter quick) =>
     switch (quickFilterLabel(filters, quick)) {
       UnsetFilter(:final quick) => t.activities.filters.quick[quick.name]!,
       RangeFilter(:final quick, :final range) => quickRangeText(t, quick, range),
+      OnePlaceKind(:final kind) => placeKindText(t, kind),
       OneLocation(:final location) => t.user.location[location.name]!,
       SomeLocations(:final count) => t.activities.filters.locations(count: count),
     };
@@ -111,14 +117,23 @@ class _Filters extends StatelessWidget {
             describe: (range) => quickRangeText(t, QuickFilter.participants, range),
             onChanged: (min, max) => onChanged(draft.copyWith(participantsMin: () => min, participantsMax: () => max)),
           ),
-        if (_shows(QuickFilter.location))
-          _Choices(
+        if (_shows(QuickFilter.location)) ...[
+          _EitherOr(
             label: all ? t.activities.filters.quick['location']! : '',
-            values: Location.values,
-            chosen: draft.locations,
-            labelOf: (location) => t.user.location[location.name]!,
-            onChanged: (locations) => onChanged(draft.copyWith(locations: locations)),
+            values: PlaceKind.values,
+            chosen: draft.placeKind,
+            labelOf: (kind) => placeKindText(t, kind),
+            onChanged: (kind) => onChanged(withPlaceKind(draft, kind)),
           ),
+          if (draft.placeKind case final kind?)
+            _Choices(
+              label: t.activities.fields.locations,
+              values: locationsOf(kind),
+              chosen: draft.locations,
+              labelOf: (location) => t.user.location[location.name]!,
+              onChanged: (locations) => onChanged(draft.copyWith(locations: locations)),
+            ),
+        ],
         if (all) ...[
           _Choices(
             label: t.activities.fields.format,
@@ -206,6 +221,36 @@ class _Choices<T extends Enum> extends StatelessWidget {
       selected: chosen.toSet(),
       labelOf: labelOf,
       onToggled: (value) => onChanged(toggled(chosen, value)),
+    );
+    return label.isEmpty ? pills : LabeledField(label: label, child: pills);
+  }
+}
+
+/// One of two values, or both: *Tous* first, then the two, exactly one of the three chosen. A
+/// null [chosen] is both. [label] empty shows the pills alone.
+class _EitherOr<T extends Enum> extends StatelessWidget {
+  const _EitherOr({
+    required this.label,
+    required this.values,
+    required this.chosen,
+    required this.labelOf,
+    required this.onChanged,
+  });
+
+  final String label;
+  final List<T> values;
+  final T? chosen;
+  final String Function(T value) labelOf;
+  final ValueChanged<T?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final both = context.t.activities.filters.both;
+    final pills = ChoicePills<T?>(
+      values: [null, ...values],
+      selected: chosen,
+      labelOf: (value) => value == null ? both : labelOf(value),
+      onSelected: onChanged,
     );
     return label.isEmpty ? pills : LabeledField(label: label, child: pills);
   }

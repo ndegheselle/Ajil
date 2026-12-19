@@ -177,6 +177,14 @@ void main() {
       );
     });
 
+    test('keeps the activities inside, or outside, as chosen', () {
+      expect(expression(const CatalogueFilters(placeKind: PlaceKind.indoor)), 'indoor=true');
+      expect(
+        expression(const CatalogueFilters(placeKind: PlaceKind.outdoor, locations: [Location.lake])),
+        "outdoor=true && locations:each?='LAKE'",
+      );
+    });
+
     test('searches the name and the description', () {
       expect(expression(const CatalogueFilters(), 'remède'), "(name~'remède' || description~'remède')");
     });

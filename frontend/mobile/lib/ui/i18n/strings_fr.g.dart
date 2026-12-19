@@ -422,6 +422,9 @@ class Translations$activities$filters$fr {
 	/// fr: 'Filtrer les activités'
 	String get open => 'Filtrer les activités';
 
+	/// fr: 'Tous'
+	String get both => 'Tous';
+
 	/// fr: '{count} lieux'
 	String locations({required Object count}) => '${count} lieux';
 
@@ -1649,6 +1652,7 @@ extension on Translations {
 			'activities.catalogue.segments.shared' => 'Partagés avec moi',
 			'activities.filters.title' => 'Filtres',
 			'activities.filters.open' => 'Filtrer les activités',
+			'activities.filters.both' => 'Tous',
 			'activities.filters.locations' => ({required Object count}) => '${count} lieux',
 			'activities.filters.age.from' => ({required Object min}) => '${min} ans et +',
 			'activities.filters.age.upTo' => ({required Object max}) => 'Jusqu\'à ${max} ans',
