@@ -4,14 +4,14 @@ import {
     ActivitiesImaginaryRuleOptions,
     ActivitiesSeasonsOptions,
     ActivitiesStateOptions,
-    type ActivitiesDocumentsResponse,
     type ActivitiesResponse,
     type HTMLString,
     type CatalogSafetyInstructionsResponse,
 } from "@/backend/schema.g";
 import { distinctById, type Entity } from "@chapelure/core";
 import type { ActivityMaterialData } from "@features/activities/models/material";
-import { StepKind, type ActivityResourceData, type ActivityStepData, type ActivityTipData } from "@features/activities/models/step";
+import type { ActivityFileData } from "@features/activities/models/file";
+import { StepKind, type ActivityStepData, type ActivityTipData } from "@features/activities/models/step";
 import type { ActivityTagData } from "@features/activities/models/tag";
 import type { ActivityWorkshopData } from "@features/activities/models/workshop";
 
@@ -52,19 +52,9 @@ export type ActivityData = Pick<ActivitiesResponse,
     steps: ActivityStepData[];
     materials: ActivityMaterialData[];
     workshops: ActivityWorkshopData[];
-    documents: ActivityDocumentData[];
+    /** Its own files, to print before running it: the files that name no step. */
+    documents: ActivityFileData[];
 };
-
-/**
- * A file of the activity's own, to print before running it, that belongs to no step. Read and
- * picked as a step's resource is: see `document.mapper.ts` for the two sides of `file`.
- */
-export type ActivityDocumentData = Entity<Omit<ActivitiesDocumentsResponse, 'file'>, {
-    /** Where the stored file can be read; a picked file's preview until the save stores it. */
-    url: string;
-    /** The picked file, on its way up. Set on a create and never after. */
-    file?: File;
-}>;
 
 /** The summary stays a pitch; the description holds the rest. The collection refuses longer. */
 export const SUMMARY_MAX_LENGTH = 300;
@@ -191,7 +181,7 @@ export function byName<T extends { name: string }>(items: T[]): T[] {
 }
 
 /** Every resource attached to an activity's steps, each once, in first-use order. */
-export function resourcesOf(activity: ActivityData | null | undefined): ActivityResourceData[] {
+export function resourcesOf(activity: ActivityData | null | undefined): ActivityFileData[] {
     return distinctById((activity?.steps ?? []).flatMap(step => step.resources ?? []));
 }
 

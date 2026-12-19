@@ -113,7 +113,7 @@ class StepMapper implements EntityMapper<ActivityStep> {
     'materials',
     for (final relation in _materials.relations) 'materials.$relation',
     // Its files point at it.
-    'steps_resources_via_step',
+    'activities_files_via_step',
     'tips',
     'workshops',
   ];
@@ -130,7 +130,7 @@ class StepMapper implements EntityMapper<ActivityStep> {
     advice: (payload['advice'] as String?) ?? '',
     order: _intOf(payload['order']),
     materials: toEntities(payload, 'materials', _materials, files),
-    resources: byName(toEntities(payload, 'steps_resources_via_step', _resources, files), (file) => file.name),
+    resources: byName(toEntities(payload, 'activities_files_via_step', _resources, files), (file) => file.name),
     tips: toEntities(payload, 'tips', _tips, files),
     stations: toEntities(payload, 'workshops', _stations, files),
   );

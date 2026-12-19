@@ -426,7 +426,7 @@ func saveSteps(app core.App, activity *core.Record, data []seedStep, materialIds
 	if err != nil {
 		return err
 	}
-	resources, err := app.FindCollectionByNameOrId("steps_resources")
+	files, err := app.FindCollectionByNameOrId("activities_files")
 	if err != nil {
 		return err
 	}
@@ -455,7 +455,7 @@ func saveSteps(app core.App, activity *core.Record, data []seedStep, materialIds
 		}
 		step.Set("tips", tipIds)
 
-		// A resource points at its step: the step is saved first.
+		// A step's file points at it: the step is saved first.
 		if err := app.Save(step); err != nil {
 			return err
 		}
@@ -467,7 +467,8 @@ func saveSteps(app core.App, activity *core.Record, data []seedStep, materialIds
 			if err != nil {
 				return err
 			}
-			resource := core.NewRecord(resources)
+			resource := core.NewRecord(files)
+			resource.Set("activity", activity.Id)
 			resource.Set("step", step.Id)
 			resource.Set("name", name)
 			resource.Set("file", file)

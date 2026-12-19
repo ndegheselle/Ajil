@@ -3,9 +3,9 @@ import { activityMapper } from '@features/activities/api/activity.mapper';
 import { StepKind } from '@features/activities/models/step';
 import { ActivityTagType } from '@features/activities/models/tag';
 import {
+    aFile,
+    aFilePayload,
     aMaterialPayload,
-    aResource,
-    aResourcePayload,
     aTip,
     aSafetyInstruction,
     aSafetyInstructionPayload,
@@ -28,7 +28,7 @@ describe('activityMapper', () => {
             'activities_steps_via_activity',
             'activities_steps_via_activity.materials',
             'activities_steps_via_activity.materials.material',
-            'activities_steps_via_activity.steps_resources_via_step',
+            'activities_steps_via_activity.activities_files_via_step',
             'activities_steps_via_activity.tips',
             'activities_steps_via_activity.workshops',
             'activities_materials_via_activity',
@@ -36,7 +36,7 @@ describe('activityMapper', () => {
             'activities_workshops_via_activity',
             'activities_workshops_via_activity.materials',
             'activities_workshops_via_activity.materials.material',
-            'activities_documents_via_activity',
+            'activities_files_via_activity',
             'tags',
             'safety_instructions',
         ]);
@@ -50,7 +50,7 @@ describe('activityMapper', () => {
                     materials: ['mat1'],
                     expand: {
                         materials: [aMaterialPayload({ name: 'Rope' })],
-                        steps_resources_via_step: [aResourcePayload({ id: 'res1', file: 'rules.pdf' })],
+                        activities_files_via_step: [aFilePayload({ id: 'res1', file: 'rules.pdf' })],
                     },
                 })],
             },
@@ -83,7 +83,7 @@ describe('activityMapper', () => {
                     aStepPayload({
                         id: 'first',
                         order: 0,
-                        expand: { steps_resources_via_step: [aResourcePayload({ name: 'Map' }), aResourcePayload({ name: 'Clues' })] },
+                        expand: { activities_files_via_step: [aFilePayload({ name: 'Map' }), aFilePayload({ name: 'Clues' })] },
                     }),
                 ],
                 activities_materials_via_activity: [aMaterialPayload({ name: 'Rope' }), aMaterialPayload({ name: 'Chalk' })],
@@ -95,6 +95,19 @@ describe('activityMapper', () => {
         expect(activity.steps[0]!.resources.map(resource => resource.name)).toEqual(['Clues', 'Map']);
         expect(activity.materials.map(material => material.name)).toEqual(['Chalk', 'Rope']);
         expect(activity.workshops.map(workshop => workshop.name)).toEqual(['Archery', 'Knots']);
+    });
+
+    it('keeps as its documents the files naming no step', () => {
+        const activity = activityMapper.toEntity(anActivityPayload({
+            expand: {
+                activities_files_via_activity: [
+                    aFilePayload({ name: 'Score sheet', step: 'stp1' }),
+                    aFilePayload({ name: 'Map', step: '' }),
+                ],
+            },
+        }), files);
+
+        expect(activity.documents.map(document => document.name)).toEqual(['Map']);
     });
 
     it('groups the columns by family', () => {
@@ -251,7 +264,7 @@ describe('tipsOf', () => {
 
 describe('resourcesOf', () => {
     it('gathers the files attached to the steps, deduplicated by id', () => {
-        const sheet = aResource({ name: 'Rules' });
+        const sheet = aFile({ name: 'Rules' });
         const activity = anActivity({
             steps: [aStep({ resources: [sheet] }), aStep({ resources: [{ ...sheet }] })],
         });

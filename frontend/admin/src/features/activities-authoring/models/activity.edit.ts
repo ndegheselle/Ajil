@@ -7,10 +7,11 @@ import {
     type FieldErrors,
     type FilterGroup,
 } from "@chapelure/core";
-import { ActivityState, type ActivityData, type ActivityDocumentData } from "@features/activities/models/activity";
+import { ActivityState, type ActivityData } from "@features/activities/models/activity";
+import type { ActivityFileData } from "@features/activities/models/file";
 import type { ActivityMaterialData, MaterialData } from "@features/activities/models/material";
 import { NO_CATALOGUE_EDITS, type CatalogueEdits } from "@features/activities-authoring/models/material.edit";
-import type { ActivityResourceData, ActivityStepData } from "@features/activities/models/step";
+import type { ActivityStepData } from "@features/activities/models/step";
 import type { ActivityWorkshopData } from "@features/activities/models/workshop";
 
 /**
@@ -131,9 +132,9 @@ export interface ActivityRecords {
     activity: ActivityData;
     material: ActivityMaterialData;
     step: ActivityStepData;
-    resource: ActivityResourceData;
+    /** A step's resource, or the activity's document. */
+    file: ActivityFileData;
     workshop: ActivityWorkshopData;
-    document: ActivityDocumentData;
 }
 
 type RecordName = keyof ActivityRecords;
@@ -148,9 +149,8 @@ export type ActivityWrite =
     | Write<'catalogue'>
     | Write<'material'>
     | Write<'step'>
-    | Write<'resource'>
+    | Write<'file'>
     | Write<'workshop'>
-    | Write<'document'>
     | (Write<'activity'> & { visual?: File });
 
 /**
@@ -162,12 +162,13 @@ export type ActivityWrite =
  * - A station comes before the steps, since a step may name it.
  * - A step's place in the list is its `order`: placing or moving one rewrites the order of those
  *   after it.
- * - A file is created with its upload, once the step or activity it points at exists.
- * - A step deleted takes its files with it, so only the files dropped from a step that stays are
- *   deleted: deleting one already gone would fail the whole batch.
+ * - A file points at the activity, and at the step whose list holds it, or at none when it is
+ *   one of the activity's documents: it is written once they exist, with its upload when new.
+ * - A step deleted takes its files with it, so only the files dropped from a step that stays, or
+ *   from the documents, are deleted: deleting one already gone would fail the whole batch.
  *
  * A record is new when `original` does not hold it, gone when `edited` does not, and updated only
- * when it changed. A file is new when it carries the picked `file`, which a read never does.
+ * when it changed.
  *
  * @param original the activity as it was read, or null for one never saved
  * @param edited the activity as the form holds it, each new record under the id to create it with
@@ -188,8 +189,8 @@ export function activityWrites(
     const stepsBefore = before.steps.map(withoutFiles);
     const steps = edited.steps.map((step, order) => withoutFiles({ ...step, order }));
     const kept = new Set(steps.map(step => step.id));
-    const filesBefore = before.steps.filter(step => kept.has(step.id)).flatMap(step => step.resources);
-    const files = edited.steps.flatMap(step => step.resources);
+    const filesBefore = filesOf({ ...before, steps: before.steps.filter(step => kept.has(step.id)) });
+    const files = filesOf(edited);
 
     return [
         ...catalogue.created.filter(material => linked.has(material.id)).map(creating('catalogue')),
@@ -202,16 +203,21 @@ export function activityWrites(
         ...changed(before.workshops, edited.workshops).map(updating('workshop')),
         ...added(stepsBefore, steps).map(creating('step')),
         ...changed(stepsBefore, steps).map(updating('step')),
-        ...files.filter(file => file.file).map(creating('resource')),
-        ...added(before.documents, edited.documents).map(creating('document')),
-        ...changed(before.documents, edited.documents).map(updating('document')),
+        ...added(filesBefore, files).map(creating('file')),
+        ...changed(filesBefore, files).map(updating('file')),
         { record: 'activity', kind: 'update', id: edited.id, data: edited, ...(visual ? { visual } : {}) },
         ...dropped(before.steps, edited.steps).map(removing('step')),
-        ...dropped(filesBefore, files).map(removing('resource')),
+        ...dropped(filesBefore, files).map(removing('file')),
         ...dropped(before.workshops, edited.workshops).map(removing('workshop')),
         ...dropped(before.materials, edited.materials).map(removing('material')),
-        ...dropped(before.documents, edited.documents).map(removing('document')),
     ];
+}
+
+/** Every file of the activity, each naming what holds it: a step, or none for a document. */
+function filesOf(activity: ActivityData): ActivityFileData[] {
+    const documents = activity.documents.map(file => ({ ...file, activity: activity.id, step: '' }));
+    const resources = activity.steps.flatMap(step => step.resources.map(file => ({ ...file, activity: activity.id, step: step.id })));
+    return [...documents, ...resources];
 }
 
 /** A step as it is written: its files point at it, and are written apart. */
@@ -253,14 +259,18 @@ function dropped<T extends BaseEntity>(before: T[], after: T[]): string[] {
 }
 
 /** The list a record shows under on the form. */
-const LIST_OF: Record<Exclude<RecordName, 'activity'>, 'materials' | 'steps' | 'workshops' | 'documents'> = {
+const LIST_OF: Record<Exclude<RecordName, 'activity' | 'file'>, 'materials' | 'steps' | 'workshops'> = {
     catalogue: 'materials',
     material: 'materials',
     step: 'steps',
-    resource: 'steps',
     workshop: 'workshops',
-    document: 'documents',
 };
+
+/** The list a write's record shows under. A file shows under its step, or the documents when it names none. */
+function listOf(write: Exclude<ActivityWrite, { record: 'activity' }>): string {
+    if (write.record !== 'file') return LIST_OF[write.record];
+    return write.kind !== 'remove' && !write.data.step ? 'documents' : 'steps';
+}
 
 /**
  * Where a refused save shows its errors. The activity's own go to its fields. Any other record's
@@ -274,5 +284,5 @@ export function saveErrors(write: ActivityWrite | undefined, fields: FieldErrors
     if (!write || write.record === 'activity') return fields;
 
     const [first] = Object.values(fields);
-    return { [LIST_OF[write.record]]: first ?? {} };
+    return { [listOf(write)]: first ?? {} };
 }

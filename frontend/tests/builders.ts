@@ -8,23 +8,20 @@ import { UsersRoleOptions, UsersTypeOptions } from '@/backend/schema.g';
 import {
     ActivityState,
     type ActivityData,
-    type ActivityDocumentData,
     type SafetyInstructionData,
 } from '@features/activities/models/activity';
 import type { ActivityPayload } from '@features/activities/api/activity.mapper';
 import type { ActivityMaterialData, MaterialData } from '@features/activities/models/material';
 import {
     StepKind,
-    type ActivityResourceData,
     type ActivityStepData,
     type ActivityTipData,
 } from '@features/activities/models/step';
 import type { ActivityWorkshopData } from '@features/activities/models/workshop';
 import type { ActivityMaterialPayload, MaterialPayload } from '@features/activities/api/material.mapper';
-import type {
-    ActivityResourcePayload,
-    ActivityStepPayload,
-} from '@features/activities/api/step.mapper';
+import type { ActivityFilePayload } from '@features/activities/api/file.mapper';
+import type { ActivityFileData } from '@features/activities/models/file';
+import type { ActivityStepPayload } from '@features/activities/api/step.mapper';
 import type { SafetyInstructionPayload } from '@features/activities/api/safety.mapper';
 import type { ActivityTagPayload } from '@features/activities/api/tag.mapper';
 import type { ActivityTipPayload } from '@features/activities/api/tip.mapper';
@@ -60,26 +57,17 @@ export function aCatalogueMaterial(overrides: Partial<MaterialData> = {}): Mater
     return { ...SYSTEM, id: nextId('mat'), name: 'Rope', category: null, management: null, activity: '', ...overrides } as MaterialData;
 }
 
-export function aResource(overrides: Partial<ActivityResourceData> = {}): ActivityResourceData {
+/** A file of an activity: a document, unless `step` names the step it is a resource of. */
+export function aFile(overrides: Partial<ActivityFileData> = {}): ActivityFileData {
     return {
         ...SYSTEM,
-        id: nextId('res'),
+        id: nextId('fil'),
         name: 'Rules sheet',
         url: 'https://files.test/rules.pdf',
-        step: nextId('stp'),
-        ...overrides,
-    } as ActivityResourceData;
-}
-
-export function aDocument(overrides: Partial<ActivityDocumentData> = {}): ActivityDocumentData {
-    return {
-        ...SYSTEM,
-        id: nextId('doc'),
-        name: 'Map to print',
-        url: 'https://files.test/map.pdf',
         activity: nextId('act'),
+        step: '',
         ...overrides,
-    } as ActivityDocumentData;
+    } as ActivityFileData;
 }
 
 export function aStep(overrides: Partial<ActivityStepData> = {}): ActivityStepData {
@@ -225,15 +213,16 @@ export function aCatalogueMaterialPayload(overrides: Partial<MaterialPayload> = 
     return { ...SYSTEM, id: nextId('mat'), name: 'Rope', category: '', management: '', activity: '', ...overrides } as MaterialPayload;
 }
 
-export function aResourcePayload(overrides: Partial<ActivityResourcePayload> = {}): ActivityResourcePayload {
+export function aFilePayload(overrides: Partial<ActivityFilePayload> = {}): ActivityFilePayload {
     return {
         ...SYSTEM,
-        id: nextId('res'),
+        id: nextId('fil'),
         name: 'Rules sheet',
         file: 'rules.pdf',
-        step: nextId('stp'),
+        activity: nextId('act'),
+        step: '',
         ...overrides,
-    } as ActivityResourcePayload;
+    } as ActivityFilePayload;
 }
 
 export function aStepPayload(overrides: Partial<ActivityStepPayload> = {}): ActivityStepPayload {

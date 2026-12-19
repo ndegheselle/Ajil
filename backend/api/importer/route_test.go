@@ -194,7 +194,7 @@ func TestImportsTheExampleAsADraftOfTheAdminImportingIt(t *testing.T) {
 	if n := len(activity.GetStringSlice("tags")); n != 8 {
 		t.Fatalf("expected 8 tags linked, got %d", n)
 	}
-	if n := count(t, app, "steps_resources", "step.activity = {:id}", map[string]any{"id": activity.Id}); n != 3 {
+	if n := count(t, app, "activities_files", "activity = {:id} && step != ''", map[string]any{"id": activity.Id}); n != 3 {
 		t.Fatalf("expected the Morse code on the 3 steps naming it, got %d", n)
 	}
 }

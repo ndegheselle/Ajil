@@ -1,11 +1,7 @@
+import type { ActivityFileData } from "@features/activities/models/file";
 import type { ActivityMaterialData } from "@features/activities/models/material";
 import type { ActivityWorkshopData } from "@features/activities/models/workshop";
-import {
-    StepKind,
-    type ActivityResourceData,
-    type ActivityStepData,
-    type ActivityTipData,
-} from "@features/activities/models/step";
+import { StepKind, type ActivityStepData, type ActivityTipData } from "@features/activities/models/step";
 
 /**
  * The step seen from its author's side: the blank one offered on add, what the collection would
@@ -30,7 +26,7 @@ export function createEmptyStep(id: string, activity: string): ActivityStepData 
         visualUrl: "",
         visual_brief: "",
         materials: [] as ActivityMaterialData[],
-        resources: [] as ActivityResourceData[],
+        resources: [] as ActivityFileData[],
         tips: [] as ActivityTipData[],
         workshops: [] as ActivityWorkshopData[],
     } as ActivityStepData;
@@ -81,19 +77,14 @@ export function joinDuration(hours: number | string, minutes: number | string): 
 /** How many files one step, or the activity's documents, may carry. The constraints line in the locales repeats it. */
 export const MAX_STEP_RESOURCES = 10;
 
-/** A stored or picked file, as the picker shows it: a step's resource or the activity's document. */
-export type PickedFile = Pick<ActivityResourceData, 'id' | 'name' | 'url' | 'file'>;
-
-/** What a picked file is stored against: the step it is a resource of, or the activity it is a document of. */
-export type FileOwner = { step: string } | { activity: string };
-
 /**
  * A picked file, as the record the activity's save will create for it. `url` previews it until
- * then; the stored file's own url replaces it on the next read.
+ * then; the stored file's own url replaces it on the next read. It names no owner yet: the save
+ * gives it the activity, and the step whose list holds it (`activityWrites`).
  */
-export function createPickedFile<T extends PickedFile>(id: string, owner: FileOwner, file: File, url: string): T {
-    const picked = { id, ...owner, name: file.name, file, url };
-    return picked as unknown as T;
+export function createPickedFile(id: string, file: File, url: string): ActivityFileData {
+    const picked = { id, activity: '', step: '', name: file.name, file, url };
+    return picked as ActivityFileData;
 }
 
 /** File types accepted for a step resource or a document, in `<input accept>` syntax. */
@@ -104,7 +95,7 @@ export type ResourcePreview = 'image' | 'pdf' | 'file';
 
 const IMAGE_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'bmp']);
 
-export function resourcePreviewOf(resource: Pick<PickedFile, 'url' | 'file'>): ResourcePreview {
+export function resourcePreviewOf(resource: Pick<ActivityFileData, 'url' | 'file'>): ResourcePreview {
     const extension = extensionOf(resource);
     if (IMAGE_EXTENSIONS.has(extension)) return 'image';
     if (extension === 'pdf') return 'pdf';
@@ -112,7 +103,7 @@ export function resourcePreviewOf(resource: Pick<PickedFile, 'url' | 'file'>): R
 }
 
 // A picked file's preview url is a `blob:` with no extension, so its own name is read instead.
-function extensionOf(resource: Pick<PickedFile, 'url' | 'file'>): string {
+function extensionOf(resource: Pick<ActivityFileData, 'url' | 'file'>): string {
     const [path = ''] = (resource.file?.name ?? resource.url).split('?');
     return path.split('.').pop()?.toLowerCase() ?? '';
 }

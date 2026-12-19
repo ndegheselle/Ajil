@@ -12,9 +12,9 @@
   children nor waits for a cascade;
 - [0026](0026-fiches-are-imported-from-a-zip-written-at-the-source.md): the time to gather the
   material, added with the import;
-- [0035](0035-a-step-names-the-stations-it-runs.md) and
-  [0036](0036-an-activity-has-documents-of-its-own.md): the stations and the documents in the
-  activity's order, and `activities.documents`.
+- [0035](0035-a-step-names-the-stations-it-runs.md): the stations in the activity's order;
+- [0036](0036-an-activity-has-documents-of-its-own.md): the documents in the activity's order,
+  `activities.documents`, and a collection for documents apart from the steps' resources.
 
 Those ADRs stand as they were accepted; where they disagree with this one, this one holds.
 
@@ -100,6 +100,18 @@ a step that stays; deleting a step takes its files with it. An import deletes th
 first, then writes the new ones. Migration `1795800000_activities_one_way_relations.go` makes
 the change.
 
+**An activity's files are one collection, `activities_files`.** A file names its activity, and
+the step it is a resource of; one naming no step is a document of the activity. Documents and
+resources were the same record, a name and a file, in two collections, and
+[0036](0036-an-activity-has-documents-of-its-own.md) kept them apart only to give each one
+owner. Now that the child holds the relation, a file holds both, and the editor writes one kind
+of record: the save gives a picked file the activity, and the step whose list it sits in. A
+stored resource renamed is saved, as a document was; before, only a new one was written. The
+activity reads its documents as the files naming no step; a step reads its own. Migration
+`1795900000_activities_one_files_table.go` renames `activities_documents`, so the documents'
+stored files stay where they are, and copies each resource into it under the same id, with its
+step's activity and its stored file. A resource with no file is not copied: nothing showed it.
+
 ## Consequences
 
 - The author has fewer fields to fill in, and the app shows everything the author writes.
@@ -108,3 +120,5 @@ the change.
   for the columns that went. It shipped in one release, with both apps.
 - What the dropped columns held is lost. A rollback is a new migration, and it brings the
   columns back empty.
+- A file still cannot move between a step and the documents in the editor: it is picked again.
+  The record could now take it, by changing its `step`.

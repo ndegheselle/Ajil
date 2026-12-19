@@ -20,12 +20,12 @@ void main() {
           'activities_steps_via_activity',
           'activities_steps_via_activity.materials',
           'activities_steps_via_activity.materials.material',
-          'activities_steps_via_activity.steps_resources_via_step',
+          'activities_steps_via_activity.activities_files_via_step',
           'activities_steps_via_activity.tips',
           'activities_steps_via_activity.workshops',
           'activities_materials_via_activity.material',
           'activities_workshops_via_activity.materials.material',
-          'activities_documents_via_activity',
+          'activities_files_via_activity',
           'tags',
           'safety_instructions',
         ]),
@@ -76,7 +76,7 @@ void main() {
               'kind': 'PREPARE',
               'duration': 15,
               'expand': {
-                'steps_resources_via_step': [
+                'activities_files_via_step': [
                   {'id': 'r1', 'name': 'Indices', 'file': 'indices.png'},
                 ],
                 'materials': [
@@ -129,7 +129,7 @@ void main() {
               'kind': 'PREPARE',
               'order': 0,
               'expand': {
-                'steps_resources_via_step': [
+                'activities_files_via_step': [
                   {'id': 'r1', 'name': 'Plan'},
                   {'id': 'r2', 'name': 'indices'},
                 ],
@@ -146,6 +146,19 @@ void main() {
       expect([for (final step in activity.steps) step.id], ['first', 'second']);
       expect([for (final file in activity.steps.first.resources) file.name], ['indices', 'Plan']);
       expect([for (final workshop in activity.workshops) workshop.name], ['La forge', 'Le laboratoire']);
+    });
+
+    test('keeps as its documents the files naming no step', () {
+      final activity = read({
+        'expand': {
+          'activities_files_via_activity': [
+            {'id': 'f1', 'name': 'Feuille de score', 'step': 's1'},
+            {'id': 'f2', 'name': 'Carte', 'step': ''},
+          ],
+        },
+      });
+
+      expect([for (final document in activity.documents) document.name], ['Carte']);
     });
 
     test('reads the cover as its url, and no cover as no url', () {

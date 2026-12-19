@@ -2,9 +2,9 @@ import { batch, newId } from "@/backend";
 import { Collections } from "@/backend/schema.g";
 import { BatchError, ValidationError, type BaseEntity, type IBatchCollection, type IDataBatch } from "@chapelure/core";
 import { activityMapper } from "@features/activities/api/activity.mapper";
-import { documentMapper } from "@features/activities/api/document.mapper";
+import { fileMapper } from "@features/activities/api/file.mapper";
 import { activityMaterialMapper, materialMapper } from "@features/activities/api/material.mapper";
-import { resourceMapper, stepMapper } from "@features/activities/api/step.mapper";
+import { stepMapper } from "@features/activities/api/step.mapper";
 import { workshopMapper } from "@features/activities/api/workshop.mapper";
 import type { ActivityData } from "@features/activities/models/activity";
 import {
@@ -20,9 +20,8 @@ function collectionsOf(pending: IDataBatch): Record<keyof ActivityRecords, IBatc
         activity: pending.collection(Collections.Activities, activityMapper),
         material: pending.collection(Collections.ActivitiesMaterials, activityMaterialMapper),
         step: pending.collection(Collections.ActivitiesSteps, stepMapper),
-        resource: pending.collection(Collections.StepsResources, resourceMapper),
+        file: pending.collection(Collections.ActivitiesFiles, fileMapper),
         workshop: pending.collection(Collections.ActivitiesWorkshops, workshopMapper),
-        document: pending.collection(Collections.ActivitiesDocuments, documentMapper),
     } as Record<keyof ActivityRecords, IBatchCollection<BaseEntity>>;
 }
 

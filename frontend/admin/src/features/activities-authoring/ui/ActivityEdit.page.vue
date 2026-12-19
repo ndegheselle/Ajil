@@ -538,7 +538,7 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
 
                             <TabsContent value="documents" class="flex flex-col gap-2 p-3">
                                 <p class="text-sm text-muted-foreground">{{ $t('activities.authoring.documents.hint') }}</p>
-                                <ResourcesSelection v-model="activity.documents" :owner="{ activity: activity.id }" />
+                                <ResourcesSelection v-model="activity.documents" />
                                 <FieldError :error="errors.get('documents')" />
                             </TabsContent>
                         </Tabs>

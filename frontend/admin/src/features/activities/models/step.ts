@@ -2,9 +2,9 @@ import {
     ActivitiesStepsKindOptions,
     type ActivitiesStepsResponse,
     type CatalogTipsResponse,
-    type StepsResourcesResponse,
 } from "@/backend/schema.g";
 import type { Entity } from "@chapelure/core";
+import type { ActivityFileData } from "@features/activities/models/file";
 import type { ActivityMaterialData } from "@features/activities/models/material";
 import type { ActivityWorkshopData } from "@features/activities/models/workshop";
 
@@ -22,7 +22,8 @@ export type ActivityStepData = Entity<ActivitiesStepsResponse, {
     /** What the leader does in the step, in order: plain text, one action each. The guided mode lists them to tick. */
     actions: string[];
     materials: ActivityMaterialData[];
-    resources: ActivityResourceData[];
+    /** Its files: the activity's files that name this step. */
+    resources: ActivityFileData[];
     tips: ActivityTipData[];
     /** The stations the step runs at, which the guided mode lets each animator open. */
     workshops: ActivityWorkshopData[];
@@ -52,21 +53,3 @@ export function stepNumber(index: number): string {
  * instructions are for activities: a step links the ones it gives, it never writes them.
  */
 export type ActivityTipData = Entity<CatalogTipsResponse>;
-
-// ── Its resources ───────────────────────────────────────────────────────────────────────────
-
-/**
- * A file uploaded for one step. A picked file is uploaded the moment it is chosen, so what the
- * app holds is always a record — see `step.mapper.ts` for the two sides of `file`.
- */
-export type ActivityResourceData = Entity<Omit<StepsResourcesResponse, 'file'>, {
-    /** Where the stored file can be read. Empty until the upload comes back. */
-    url: string;
-    /** The picked file, on its way up. Set on a create and never after. */
-    file?: File;
-}>;
-
-/** What a resource shows as its picture: its own url when it is an image, empty otherwise (a PDF). */
-export function pictureOf(resource: ActivityResourceData): string {
-    return /\.(png|jpe?g|gif|webp)(\?|$)/i.test(resource.url) ? resource.url : '';
-}

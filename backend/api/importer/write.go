@@ -289,10 +289,11 @@ func writeStep(app core.App, activity string, order int, s step, file *fiche, fo
 			if err != nil || upload == nil {
 				return err
 			}
-			stored, err := newRecord(app, "steps_resources")
+			stored, err := newRecord(app, "activities_files")
 			if err != nil {
 				return err
 			}
+			stored.Set("activity", activity)
 			stored.Set("step", record.Id)
 			stored.Set("name", resource.Name)
 			stored.Set("file", upload)

@@ -80,15 +80,15 @@ class ActivityMapper implements EntityMapper<ActivityData> {
   static const _steps = StepMapper();
   static const _materials = ActivityMaterialMapper();
   static const _workshops = ActivityWorkshopMapper();
-  static const _documents = StepResourceMapper();
+  static const _files = StepResourceMapper();
   static const _tags = ActivityTagMapper();
   static const _safety = SafetyInstructionMapper();
 
-  // Its steps, materials, stations and documents point at it: they are read through `_via_`.
+  // Its steps, materials, stations and files point at it: they are read through `_via_`.
   static const _stepsVia = 'activities_steps_via_activity';
   static const _materialsVia = 'activities_materials_via_activity';
   static const _workshopsVia = 'activities_workshops_via_activity';
-  static const _documentsVia = 'activities_documents_via_activity';
+  static const _filesVia = 'activities_files_via_activity';
 
   @override
   List<String> get relations => [
@@ -98,7 +98,7 @@ class ActivityMapper implements EntityMapper<ActivityData> {
     for (final relation in _materials.relations) '$_materialsVia.$relation',
     _workshopsVia,
     for (final relation in _workshops.relations) '$_workshopsVia.$relation',
-    _documentsVia,
+    _filesVia,
     'tags',
     'safety_instructions',
   ];
@@ -107,7 +107,10 @@ class ActivityMapper implements EntityMapper<ActivityData> {
   ActivityData toEntity(Payload payload, FileUrlResolver files) {
     // One relation holds every tag: each family takes those of its kind.
     final allTags = toEntities(payload, 'tags', _tags, files);
-    List<ActivityTag> tags(TagType type) => [for (final tag in allTags) if (tag.type == type) tag];
+    List<ActivityTag> tags(TagType type) => [
+      for (final tag in allTags)
+        if (tag.type == type) tag,
+    ];
 
     return ActivityData(
       id: payload['id'] as String,
@@ -144,8 +147,17 @@ class ActivityMapper implements EntityMapper<ActivityData> {
       steps: inStepOrder(toEntities(payload, _stepsVia, _steps, files)),
       materials: byName(toEntities(payload, _materialsVia, _materials, files), (material) => material.name),
       workshops: byName(toEntities(payload, _workshopsVia, _workshops, files), (workshop) => workshop.name),
-      documents: byName(toEntities(payload, _documentsVia, _documents, files), (document) => document.name),
+      documents: byName(_documentsOf(payload, files), (document) => document.name),
     );
+  }
+
+  /// Its own files, to print before running it: those naming no step. A step's are read with it.
+  List<StepResource> _documentsOf(Payload payload, FileUrlResolver files) {
+    final records = ((payload['expand'] as Map?)?[_filesVia] as List?) ?? const [];
+    return [
+      for (final record in records)
+        if ((((record as Map)['step'] as String?) ?? '').isEmpty) _files.toEntity(Payload.from(record), files),
+    ];
   }
 
   @override

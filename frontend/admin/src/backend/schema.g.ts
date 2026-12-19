@@ -12,7 +12,7 @@ export const Collections = {
 	Otps: "_otps",
 	Superusers: "_superusers",
 	Activities: "activities",
-	ActivitiesDocuments: "activities_documents",
+	ActivitiesFiles: "activities_files",
 	ActivitiesMaterials: "activities_materials",
 	ActivitiesSteps: "activities_steps",
 	ActivitiesWorkshops: "activities_workshops",
@@ -24,7 +24,6 @@ export const Collections = {
 	Events: "events",
 	PlannedBlocks: "planned_blocks",
 	PlannedPreparationItems: "planned_preparation_items",
-	StepsResources: "steps_resources",
 	UserActivityFeedback: "user_activity_feedback",
 	UserActivityHistory: "user_activity_history",
 	Users: "users",
@@ -169,12 +168,13 @@ export type ActivitiesRecord = {
 	visual_brief?: string
 }
 
-export type ActivitiesDocumentsRecord = {
+export type ActivitiesFilesRecord = {
 	activity: RecordIdString
 	created: IsoAutoDateString
 	file: FileNameString
 	id: string
 	name?: string
+	step?: RecordIdString
 	updated: IsoAutoDateString
 }
 
@@ -353,15 +353,6 @@ export type PlannedPreparationItemsRecord = {
 	workshop?: string
 }
 
-export type StepsResourcesRecord = {
-	created: IsoAutoDateString
-	file?: FileNameString
-	id: string
-	name: string
-	step: RecordIdString
-	updated: IsoAutoDateString
-}
-
 export type UserActivityFeedbackRecord = {
 	activity: RecordIdString
 	comment?: string
@@ -428,7 +419,7 @@ export type MfasResponse<Texpand = unknown> = Required<MfasRecord> & BaseSystemF
 export type OtpsResponse<Texpand = unknown> = Required<OtpsRecord> & BaseSystemFields<Texpand>
 export type SuperusersResponse<Texpand = unknown> = Required<SuperusersRecord> & AuthSystemFields<Texpand>
 export type ActivitiesResponse<Texpand = unknown> = Required<ActivitiesRecord> & BaseSystemFields<Texpand>
-export type ActivitiesDocumentsResponse<Texpand = unknown> = Required<ActivitiesDocumentsRecord> & BaseSystemFields<Texpand>
+export type ActivitiesFilesResponse<Texpand = unknown> = Required<ActivitiesFilesRecord> & BaseSystemFields<Texpand>
 export type ActivitiesMaterialsResponse<Texpand = unknown> = Required<ActivitiesMaterialsRecord> & BaseSystemFields<Texpand>
 export type ActivitiesStepsResponse<Tactions = unknown, Texpand = unknown> = Required<ActivitiesStepsRecord<Tactions>> & BaseSystemFields<Texpand>
 export type ActivitiesWorkshopsResponse<Texpand = unknown> = Required<ActivitiesWorkshopsRecord> & BaseSystemFields<Texpand>
@@ -440,7 +431,6 @@ export type DayTemplatesResponse<Texpand = unknown> = Required<DayTemplatesRecor
 export type EventsResponse<Texpand = unknown> = Required<EventsRecord> & BaseSystemFields<Texpand>
 export type PlannedBlocksResponse<Texpand = unknown> = Required<PlannedBlocksRecord> & BaseSystemFields<Texpand>
 export type PlannedPreparationItemsResponse<Texpand = unknown> = Required<PlannedPreparationItemsRecord> & BaseSystemFields<Texpand>
-export type StepsResourcesResponse<Texpand = unknown> = Required<StepsResourcesRecord> & BaseSystemFields<Texpand>
 export type UserActivityFeedbackResponse<Texpand = unknown> = Required<UserActivityFeedbackRecord> & BaseSystemFields<Texpand>
 export type UserActivityHistoryResponse<Texpand = unknown> = Required<UserActivityHistoryRecord> & BaseSystemFields<Texpand>
 export type UsersResponse<Texpand = unknown> = Required<UsersRecord> & AuthSystemFields<Texpand>
@@ -454,7 +444,7 @@ export type CollectionRecords = {
 	_otps: OtpsRecord
 	_superusers: SuperusersRecord
 	activities: ActivitiesRecord
-	activities_documents: ActivitiesDocumentsRecord
+	activities_files: ActivitiesFilesRecord
 	activities_materials: ActivitiesMaterialsRecord
 	activities_steps: ActivitiesStepsRecord
 	activities_workshops: ActivitiesWorkshopsRecord
@@ -466,7 +456,6 @@ export type CollectionRecords = {
 	events: EventsRecord
 	planned_blocks: PlannedBlocksRecord
 	planned_preparation_items: PlannedPreparationItemsRecord
-	steps_resources: StepsResourcesRecord
 	user_activity_feedback: UserActivityFeedbackRecord
 	user_activity_history: UserActivityHistoryRecord
 	users: UsersRecord
@@ -479,7 +468,7 @@ export type CollectionResponses = {
 	_otps: OtpsResponse
 	_superusers: SuperusersResponse
 	activities: ActivitiesResponse
-	activities_documents: ActivitiesDocumentsResponse
+	activities_files: ActivitiesFilesResponse
 	activities_materials: ActivitiesMaterialsResponse
 	activities_steps: ActivitiesStepsResponse
 	activities_workshops: ActivitiesWorkshopsResponse
@@ -491,7 +480,6 @@ export type CollectionResponses = {
 	events: EventsResponse
 	planned_blocks: PlannedBlocksResponse
 	planned_preparation_items: PlannedPreparationItemsResponse
-	steps_resources: StepsResourcesResponse
 	user_activity_feedback: UserActivityFeedbackResponse
 	user_activity_history: UserActivityHistoryResponse
 	users: UsersResponse

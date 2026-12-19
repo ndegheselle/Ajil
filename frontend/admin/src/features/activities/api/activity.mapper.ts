@@ -1,6 +1,6 @@
 import type { ActivitiesResponse } from "@/backend/schema.g";
 import { emptyIfNull, toEntities, toIds, type EntityMapper } from "@chapelure/core";
-import { documentMapper, type ActivityDocumentPayload } from "@features/activities/api/document.mapper";
+import { fileMapper, type ActivityFilePayload } from "@features/activities/api/file.mapper";
 import { activityMaterialMapper, type ActivityMaterialPayload } from "@features/activities/api/material.mapper";
 import { safetyInstructionMapper, type SafetyInstructionPayload } from "@features/activities/api/safety.mapper";
 import { stepMapper, type ActivityStepPayload } from "@features/activities/api/step.mapper";
@@ -12,13 +12,14 @@ import { ActivityTagType } from "@features/activities/models/tag";
 
 /**
  * An activity as the backend stores it, with what an expanded read carries alongside: its steps,
- * materials, stations and documents are the records pointing at it.
+ * materials, stations and files are the records pointing at it. A step's files come with the
+ * step as well: the activity keeps those that name no step, its documents.
  */
 export type ActivityPayload = ActivitiesResponse<{
     activities_steps_via_activity?: ActivityStepPayload[];
     activities_materials_via_activity?: ActivityMaterialPayload[];
     activities_workshops_via_activity?: ActivityWorkshopPayload[];
-    activities_documents_via_activity?: ActivityDocumentPayload[];
+    activities_files_via_activity?: ActivityFilePayload[];
     tags?: ActivityTagPayload[];
     safety_instructions?: SafetyInstructionPayload[];
 }>;
@@ -36,7 +37,7 @@ export const activityMapper: EntityMapper<ActivityPayload, ActivityData> = {
         ...activityMaterialMapper.relations.map(relation => `activities_materials_via_activity.${relation}`),
         "activities_workshops_via_activity",
         ...workshopMapper.relations.map(relation => `activities_workshops_via_activity.${relation}`),
-        "activities_documents_via_activity",
+        "activities_files_via_activity",
         "tags",
         "safety_instructions",
     ],
@@ -44,6 +45,8 @@ export const activityMapper: EntityMapper<ActivityPayload, ActivityData> = {
         const { expand } = activity;
         const allTags = toEntities(expand?.tags, tagMapper, files);
         const tags = (type: ActivityTagType) => allTags.filter(tag => tag.type === type);
+        // A file naming a step is that step's, and read with it.
+        const documents = expand?.activities_files_via_activity?.filter(file => !file.step);
 
         return {
             id: activity.id,
@@ -95,7 +98,7 @@ export const activityMapper: EntityMapper<ActivityPayload, ActivityData> = {
             steps: inStepOrder(toEntities(expand?.activities_steps_via_activity, stepMapper, files)),
             materials: byName(toEntities(expand?.activities_materials_via_activity, activityMaterialMapper, files)),
             workshops: byName(toEntities(expand?.activities_workshops_via_activity, workshopMapper, files)),
-            documents: byName(toEntities(expand?.activities_documents_via_activity, documentMapper, files)),
+            documents: byName(toEntities(documents, fileMapper, files)),
         };
     },
     toPayload: (activity) => {
