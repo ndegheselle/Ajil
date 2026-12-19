@@ -19,7 +19,14 @@
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="Trouver, préparer, animer et évaluer des activités pour vos groupes.">
-  <meta name="theme-color" content="#FFFFFF">
+  <!--
+    The colour Chrome paints around the app (on Android, the status bar and the task switcher's
+    bar): the app's background, light and dark. These come first, so they are the tags the
+    browser reads; once the app runs, it repaints them in the theme it shows
+    (lib/ui/theme/browser_color_web.dart).
+  -->
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1B292F">
 
   <!--
     Uncomment the tag below to lay the app out underneath the parts of the

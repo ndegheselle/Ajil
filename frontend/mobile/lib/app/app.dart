@@ -3,6 +3,7 @@ import 'package:ajil/features/user/models/preferences.dart';
 import 'package:ajil/features/user/state/preferences.dart';
 import 'package:ajil/ui/i18n/strings.g.dart';
 import 'package:ajil/ui/theme/brand.dart';
+import 'package:ajil/ui/theme/browser_color.dart';
 import 'package:ajil/ui/theme/theme.dart';
 import 'package:ajil/ui/theme/tokens.dart';
 import 'package:flutter/widgets.dart';
@@ -41,6 +42,7 @@ class AjilApp extends ConsumerWidget {
       builder: (context, child) {
         final deviceIsDark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
         final data = appTheme(isDark(theme, deviceIsDark: deviceIsDark) ? .dark : .light);
+        setBrowserColor(data.colors.background);
 
         return FTheme(
           data: data,
