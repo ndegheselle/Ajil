@@ -185,6 +185,11 @@ void main() {
       );
     });
 
+    test("keeps the children's pace chosen, and every pace for Tous", () {
+      expect(expression(const CatalogueFilters(childrenPace: ChildrenPace.calm)), "children_pace='CALM'");
+      expect(expression(const CatalogueFilters()), isEmpty);
+    });
+
     test('searches the name and the description', () {
       expect(expression(const CatalogueFilters(), 'remède'), "(name~'remède' || description~'remède')");
     });

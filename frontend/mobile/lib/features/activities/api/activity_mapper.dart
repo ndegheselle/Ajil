@@ -190,6 +190,7 @@ FilterGroup catalogueFilterOf(CatalogueFilters filters, String search) {
     ..._anyOf('locations:each', FilterOperator.anyEquals, filters.locations),
     ..._anyOf('format', FilterOperator.equals, filters.formats),
     ..._anyOf('practices:each', FilterOperator.anyEquals, filters.practices),
-    ..._anyOf('children_pace', FilterOperator.equals, filters.childrenPaces),
+    if (filters.childrenPace case final pace?)
+      Filter('children_pace', constantOf(pace), operator: FilterOperator.equals),
   ]);
 }

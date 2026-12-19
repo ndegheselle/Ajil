@@ -75,8 +75,9 @@ void main() {
       placeKind: PlaceKind.outdoor,
       locations: [Location.park, Location.lake],
       formats: [ActivityFormat.smallGame, ActivityFormat.bigGame],
+      childrenPace: ChildrenPace.calm,
     );
-    expect(activeFilterCount(filters), 3);
+    expect(activeFilterCount(filters), 4);
   });
 
   group('the profile', () {

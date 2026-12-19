@@ -43,6 +43,8 @@ the card and on the sheet. The backend enforces it: a user cannot open a draft e
   kind: house, car, pool, bath, meal inside; park, balcony, city, countryside, forest, mountain,
   lake, river outside. Changing the kind drops the places of the other one, and *Tous* drops
   them all: a place that no longer shows does not filter either.
+- **A filter with two values is *Tous* and the two**, one of the three: the place, and the
+  children's pace (*Tous*, *Calme*, *Dynamique*).
 - Changing the search or a filter starts the list over. Results that arrive late for the previous
   search are dropped, never mixed in.
 - More results load as the list is scrolled.

@@ -42,7 +42,7 @@ class CatalogueFilters {
     this.locations = const [],
     this.formats = const [],
     this.practices = const [],
-    this.childrenPaces = const [],
+    this.childrenPace,
   });
 
   final int? ageMin;
@@ -53,7 +53,7 @@ class CatalogueFilters {
   final List<Location> locations;
   final List<ActivityFormat> formats;
   final List<ActivityPractice> practices;
-  final List<ChildrenPace> childrenPaces;
+  final ChildrenPace? childrenPace;
 
   CatalogueFilters copyWith({
     int? Function()? ageMin,
@@ -64,7 +64,7 @@ class CatalogueFilters {
     List<Location>? locations,
     List<ActivityFormat>? formats,
     List<ActivityPractice>? practices,
-    List<ChildrenPace>? childrenPaces,
+    ChildrenPace? Function()? childrenPace,
   }) {
     return CatalogueFilters(
       ageMin: ageMin != null ? ageMin() : this.ageMin,
@@ -75,7 +75,7 @@ class CatalogueFilters {
       locations: locations ?? this.locations,
       formats: formats ?? this.formats,
       practices: practices ?? this.practices,
-      childrenPaces: childrenPaces ?? this.childrenPaces,
+      childrenPace: childrenPace != null ? childrenPace() : this.childrenPace,
     );
   }
 }
@@ -157,13 +157,10 @@ QuickFilterLabel quickFilterLabel(CatalogueFilters filters, QuickFilter quick) {
 /// How many filters are set: a range or a list counts once, however much of it is chosen.
 int activeFilterCount(CatalogueFilters filters) {
   final quick = QuickFilter.values.where((filter) => isQuickFilterSet(filters, filter)).length;
-  final choices = [
-    filters.formats,
-    filters.practices,
-    filters.childrenPaces,
-  ].where((chosen) => chosen.isNotEmpty).length;
+  final choices = [filters.formats, filters.practices].where((chosen) => chosen.isNotEmpty).length;
+  final pace = filters.childrenPace != null ? 1 : 0;
 
-  return quick + choices;
+  return quick + choices + pace;
 }
 
 // ── The user's profile ──────────────────────────────────────────────────────────────────────
