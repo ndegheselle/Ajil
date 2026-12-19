@@ -37,10 +37,7 @@ describe('activityMapper', () => {
             'workshops.materials',
             'workshops.materials.material',
             'documents',
-            'theme_tags',
-            'imaginary_tags',
-            'goal_tags',
-            'ideal_for_tags',
+            'tags',
             'safety_instructions',
         ]);
     });
@@ -111,15 +108,19 @@ describe('activityMapper', () => {
         expect(activityMapper.toEntity(anActivityPayload({ visual: '' as never }), files).visualUrl).toBe('');
     });
 
-    it('reads each tag relation into its family', () => {
+    it('reads each tag into the family of its kind', () => {
         const activity = activityMapper.toEntity(anActivityPayload({
             expand: {
-                theme_tags: [aTagPayload({ id: 'theme', type: ActivityTagType.THEME })],
-                goal_tags: [aTagPayload({ id: 'goal', type: ActivityTagType.GOAL })],
+                tags: [
+                    aTagPayload({ id: 'goal', type: ActivityTagType.GOAL }),
+                    aTagPayload({ id: 'theme', type: ActivityTagType.THEME }),
+                    aTagPayload({ id: 'universe', type: ActivityTagType.IMAGINARY }),
+                ],
             },
         }), files);
 
         expect(activity.classification.themes.map(tag => tag.id)).toEqual(['theme']);
+        expect(activity.imaginary.universes.map(tag => tag.id)).toEqual(['universe']);
         expect(activity.pedagogy.goals.map(tag => tag.id)).toEqual(['goal']);
         expect(activity.classification.themes[0]).not.toHaveProperty('expand');
     });
@@ -138,7 +139,7 @@ describe('activityMapper', () => {
     it('reads a relation the request did not expand as empty', () => {
         const activity = activityMapper.toEntity(
             anActivityPayload({
-                steps: ['stp1'], theme_tags: ['tag1'], materials: ['mat1'], workshops: ['wks1'],
+                steps: ['stp1'], tags: ['tag1'], materials: ['mat1'], workshops: ['wks1'],
                 safety_instructions: ['sfi1'],
             }),
             files,
@@ -185,17 +186,25 @@ describe('activityMapper', () => {
     it('writes relations as ids — saving an activity links its steps and tags, it does not save them', () => {
         const payload = activityMapper.toPayload(anActivity({
             steps: [aStep({ id: 'stp1' })],
-            classification: { format: null, practices: [], themes: [aTag({ id: 'tag1' })] },
+            classification: { format: null, themes: [aTag({ id: 'tag1' })] },
+            imaginary: { rule: null, universes: [aTag({ id: 'tag2' })] },
+            pedagogy: { goals: [aTag({ id: 'tag3' })] },
             safety: { instructions: [aSafetyInstruction({ id: 'sfi1' })] },
         }));
 
         expect(payload.steps).toEqual(['stp1']);
-        expect(payload.theme_tags).toEqual(['tag1']);
+        expect(payload.tags).toEqual(['tag1', 'tag2', 'tag3']);
         expect(payload.safety_instructions).toEqual(['sfi1']);
     });
 
     it('leaves out what the caller did not mention, so an update stays partial', () => {
         expect(activityMapper.toPayload({ state: 'PUBLISHED' })).toEqual({ state: 'PUBLISHED' });
+    });
+
+    it('writes the tags only with the three families sharing them, so one alone unlinks none of the others', () => {
+        const payload = activityMapper.toPayload({ classification: { format: null, themes: [aTag({ id: 'tag1' })] } });
+
+        expect(payload).not.toHaveProperty('tags');
     });
 
     it("writes a family's links with the family, and leaves the other families' alone", () => {

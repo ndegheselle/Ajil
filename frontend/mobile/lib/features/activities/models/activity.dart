@@ -10,8 +10,6 @@ enum ActivityState { draft, published }
 
 enum ActivityFormat { smallGame, bigGame, workshop }
 
-enum ActivityPractice { manualCreation, expression, cooking, observation, music, experimentation }
-
 /// Whether an activity's universe may change. An activity with no universe has no rule.
 enum ImaginaryRule { adaptable, required }
 
@@ -20,7 +18,7 @@ enum ChildrenPace { calm, dynamic }
 enum Season { autumn, winter, spring, summer }
 
 /// The kinds of tag, told apart by `type` in one collection (ADR 0014).
-enum TagType { theme, imaginary, goal, idealFor }
+enum TagType { theme, imaginary, goal }
 
 /// A tag an activity carries. Reference data: an activity links tags, it never writes them.
 /// Named in French whatever the locale.
@@ -46,10 +44,11 @@ class SafetyInstruction implements Identified {
 }
 
 class ActivityClassification {
-  const ActivityClassification({this.format, this.practices = const [], this.themes = const []});
+  const ActivityClassification({this.format, this.themes = const []});
 
   final ActivityFormat? format;
-  final List<ActivityPractice> practices;
+
+  /// Its subjects, a workshop's practices among them.
   final List<ActivityTag> themes;
 }
 
@@ -91,10 +90,9 @@ class ActivityPlace {
 
 /// What the activity is good for, as the animator would say it.
 class ActivityPedagogy {
-  const ActivityPedagogy({this.goals = const [], this.idealFor = const []});
+  const ActivityPedagogy({this.goals = const []});
 
   final List<ActivityTag> goals;
-  final List<ActivityTag> idealFor;
 }
 
 class ActivityData implements Identified {

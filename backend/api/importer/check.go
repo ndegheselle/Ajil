@@ -26,9 +26,34 @@ type catalogueEntry struct {
 	description string
 }
 
-// tagKinds are the kinds of tag an activity links. A glossary may list tags of a kind the app no
-// longer keeps — the six development axes —: nothing could link them, so they are left out.
-var tagKinds = map[string]bool{"THEME": true, "IMAGINARY": true, "GOAL": true, "IDEAL_FOR": true}
+// tagKinds are the kinds of tag a fiche names, by the kind the app keeps them as: what an
+// activity is ideal for is one of its goals. A glossary may list tags of a kind the app no longer
+// keeps — the six development axes —: nothing could link them, so they are left out.
+var tagKinds = map[string]string{"THEME": "THEME", "IMAGINARY": "IMAGINARY", "GOAL": "GOAL", "IDEAL_FOR": "GOAL"}
+
+// practiceThemes are the THEME tags a workshop's practices are kept as, by slug.
+var practiceThemes = map[string]string{
+	"MANUAL_CREATION": "creation-manuelle",
+	"EXPRESSION":      "expression",
+	"COOKING":         "cuisine",
+	"OBSERVATION":     "observation",
+	"MUSIC":           "musique",
+	"EXPERIMENTATION": "experimentation",
+}
+
+// themesOfPractices are the slugs of the themes a fiche's practices are kept as. A practice the
+// app does not know stays as it is written, so the check names it.
+func themesOfPractices(practices []string) []string {
+	slugs := make([]string, len(practices))
+	for index, practice := range practices {
+		if slug, ok := practiceThemes[practice]; ok {
+			slugs[index] = slug
+		} else {
+			slugs[index] = practice
+		}
+	}
+	return slugs
+}
 
 func tagKey(kind string, slug string) string {
 	return kind + ":" + slug
@@ -113,14 +138,15 @@ func planGlossary(file *glossary, known *catalogues) glossaryPlan {
 	}
 
 	for _, tag := range file.Tags {
-		if !tagKinds[tag.Kind] {
+		kind, kept := tagKinds[tag.Kind]
+		if !kept {
 			continue
 		}
-		key := tagKey(tag.Kind, tag.ID)
+		key := tagKey(kind, tag.ID)
 		if !firstTime(key) {
 			continue
 		}
-		write := glossaryWrite{collection: "catalog_tags", kind: tag.Kind, slug: tag.ID, name: tag.Name}
+		write := glossaryWrite{collection: "catalog_tags", kind: kind, slug: tag.ID, name: tag.Name}
 		if entry, ok := known.tags[key]; !ok {
 			plan.creates = append(plan.creates, write)
 		} else if entry.name != tag.Name {
@@ -312,9 +338,10 @@ func ficheProblems(file *fiche, folder folder, references *catalogues) []problem
 	}
 
 	checkTags(file.Classification.Themes, "classification.themes", "THEME")
+	checkTags(themesOfPractices(file.Classification.Practices), "classification.practices", "THEME")
 	checkTags(file.Imaginary.Universes, "imaginary.universes", "IMAGINARY")
 	checkTags(file.Pedagogy.Goals, "pedagogy.goals", "GOAL")
-	checkTags(file.Pedagogy.IdealFor, "pedagogy.idealFor", "IDEAL_FOR")
+	checkTags(file.Pedagogy.IdealFor, "pedagogy.idealFor", "GOAL")
 	checkIds(file.Safety, "safety", "activities.fields.safetyInstructions", inCatalogue(references.safety))
 
 	checkFile := func(path *string, at string) {

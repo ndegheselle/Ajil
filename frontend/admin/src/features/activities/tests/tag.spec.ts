@@ -17,7 +17,7 @@ describe('tagOptions', () => {
     it('has an empty list for a kind with no tag, so every picker can read its own', () => {
         const options = tagOptions([aTag({ type: ActivityTagType.IMAGINARY })]);
 
-        expect(options.IDEAL_FOR).toEqual([]);
+        expect(options.GOAL).toEqual([]);
         expect(Object.keys(options)).toEqual(Object.values(ActivityTagType));
     });
 

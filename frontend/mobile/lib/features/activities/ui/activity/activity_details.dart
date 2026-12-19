@@ -45,11 +45,6 @@ class _ActivityDetailsState extends State<ActivityDetails> {
     final pace = activity.audience.childrenPace;
     final more = [
       if (format != null) _Row(fields.format, value: t.activities.format[format.name]),
-      if (activity.classification.practices.isNotEmpty)
-        _Row(
-          fields.practices,
-          tags: [for (final p in activity.classification.practices) t.activities.practice[p.name]!],
-        ),
       if (activity.classification.themes.isNotEmpty)
         _Row(fields.themes, tags: [for (final tag in activity.classification.themes) tag.name]),
       if (rule != null) _Row(fields.imaginaryRule, value: t.activities.imaginaryRule[rule.name]),
@@ -61,8 +56,6 @@ class _ActivityDetailsState extends State<ActivityDetails> {
         _Row(fields.seasons, tags: [for (final s in activity.place.seasons) t.activities.season[s.name]!]),
       if (activity.pedagogy.goals.isNotEmpty)
         _Row(fields.goals, tags: [for (final tag in activity.pedagogy.goals) tag.name]),
-      if (activity.pedagogy.idealFor.isNotEmpty)
-        _Row(fields.idealFor, tags: [for (final tag in activity.pedagogy.idealFor) tag.name]),
     ];
 
     return Column(

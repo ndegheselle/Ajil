@@ -8,7 +8,10 @@ import (
 	"github.com/pocketbase/pocketbase/core"
 )
 
-const stepsCollection = "activities_steps"
+const (
+	activitiesCollection = "activities"
+	stepsCollection      = "activities_steps"
+)
 
 // What a step owns: the field listing them, and the collection they live in. The editor keeps
 // them as a list on the step, so dropping an id from that list is what says it is unneeded.
@@ -20,7 +23,6 @@ var stepChildren = map[string]string{
 // Register binds every application hook. Called once from main.
 func Register(app core.App) {
 	registerStepChildrenCleanup(app)
-	registerTagKindsCheck(app)
 	registerDefaultRole(app)
 	registerSignUpWithoutPassword(app)
 	registerVerifiedOnly(app)

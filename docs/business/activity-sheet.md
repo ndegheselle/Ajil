@@ -50,14 +50,14 @@ The content follows the activity sheet template that Ajil writes in the back off
 | Part | Holds |
 |---|---|
 | Identity | Name, a summary of 300 characters at most shown under the title, a description, notes, a picture, a state (draft or published). |
-| Classification | The format (*Petit jeu*, *Grand jeu*, *Atelier*, *Sortie*), the themes. |
+| Classification | The format (*Petit jeu*, *Grand jeu*, *Atelier*, *Sortie*), the themes — a workshop's practices are themes too: *Cuisine*, *Musique*. |
 | Imaginary world | The universes, each a family and a sub-family. |
 | Audience | An age range, a range of participants. |
 | Notes | Anything else worth knowing to run it, in free text: variants by age, how to supervise, what the place must offer. |
 | Supervision | How many leaders it needs. |
 | Place | Indoor or outdoor, and the seasons it suits. |
 | Safety | Safety instructions, picked from a shared list, each with its precautions. |
-| Pedagogy | Goals, and what it is ideal for. |
+| Pedagogy | Goals, what it is ideal for among them: *Un petit groupe*. |
 | Steps | In order. Each has a kind (preparing the game, a free step, or the conclusion), an estimated duration, a description if it needs one, the actions the leader carries out in it, in order, the material and resources it uses, its tips, the stations it runs, and advice written for this activity alone. A step can also have a picture, with the brief it is drawn from. |
 | Material | Picked from a shared list, each with a quantity in words: *un par équipe* is a quantity too. The list gives each material a category and a management mode: used up, kept, gathered for recycling, or borrowed. |
 | Stations | Posts run at the same time: a name, a theme, challenges, the material each uses, the adults each needs. A station is run by none, one or several steps, and deleting it takes it off every step. |

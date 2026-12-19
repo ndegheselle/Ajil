@@ -3,8 +3,9 @@
 **Status:** Accepted
 
 **Supersedes** part of [0014](0014-activity-tags-are-one-collection.md) (the six `DEVELOP_*`
-kinds and `development_tags`), part of [0015](0015-activity-attributes-grouped-by-family.md)
-(the columns of the audience, supervision, place and pedagogy families that went), and part of
+kinds and `development_tags`, the `IDEAL_FOR` kind, and one relation per family), part of [0015](0015-activity-attributes-grouped-by-family.md)
+(the columns of the families that went, and a family reading its tags from relations of its
+own), and part of
 [0026](0026-fiches-are-imported-from-a-zip-written-at-the-source.md) (the time to gather the
 material, added with the import). Those ADRs stand as they were accepted; where they disagree
 with this one, this one holds.
@@ -66,6 +67,17 @@ actions alone left the author writing a filler, and the import copying the title
 set-up and the conclusion are named after their kind, which their title only repeated: the
 editor asks the title of a free step alone, and the titles of the others are cleared. Migration
 `1795600000_steps_titled_when_free.go` makes the change.
+
+**An activity links its tags through one relation, `tags`.** Three kinds are left: themes,
+universes and goals. A workshop's practices were a fixed list beside the themes, and say the
+same: each becomes a THEME tag (*Cuisine*, *Musique*…). What an activity is ideal for is one of
+its goals: the `IDEAL_FOR` tags turn GOAL, or merge into the GOAL tag of the same slug. With
+one relation per family gone, the kind of a tag is its own `type` alone, and the hook that
+checked each relation against its kinds goes. A family takes the tags of its kind; the back
+office writes `tags` only with the three families that share it, so a save of one family does
+not unlink the others' tags. The catalogue's practice filter becomes a theme filter, over the
+THEME tags. An import reads a fiche's practices as their themes, and its *ideal for* as goals.
+Migration `1795700000_activities_one_tags_relation.go` makes the change.
 
 ## Consequences
 

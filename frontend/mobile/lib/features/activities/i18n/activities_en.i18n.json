@@ -43,7 +43,6 @@
     },
     "fields": {
         "format": "Format",
-        "practices": "Practice (workshop)",
         "imaginaryRule": "Imaginary rule",
         "age": "Age",
         "participants": "Recommended group size",
@@ -59,21 +58,12 @@
         "totalTime": "Total time",
         "themes": "Theme",
         "universes": "Imaginary",
-        "goals": "Pedagogical tags",
-        "idealFor": "Ideal for…"
+        "goals": "Pedagogical tags"
     },
     "format(map)": {
         "smallGame": "Small game",
         "bigGame": "Big game",
         "workshop": "Workshop"
-    },
-    "practice(map)": {
-        "manualCreation": "Crafts",
-        "expression": "Expression",
-        "cooking": "Cooking",
-        "observation": "Observation",
-        "music": "Music",
-        "experimentation": "Experimentation"
     },
     "imaginaryRule(map)": {
         "adaptable": "Adaptable setting",

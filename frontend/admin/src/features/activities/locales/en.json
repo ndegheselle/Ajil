@@ -64,7 +64,6 @@
             "visualBrief": "Cover visual brief",
             "notes": "Notes",
             "format": "Format",
-            "practices": "Practice (workshop)",
             "imaginaryRule": "Imaginary world rule",
             "age": "Age",
             "participants": "Recommended group size",
@@ -88,14 +87,6 @@
             "BIG_GAME": "Big game",
             "WORKSHOP": "Workshop"
         },
-        "practice": {
-            "MANUAL_CREATION": "Crafts",
-            "EXPRESSION": "Expression",
-            "COOKING": "Cooking",
-            "OBSERVATION": "Observation",
-            "MUSIC": "Music",
-            "EXPERIMENTATION": "Experiments"
-        },
         "imaginaryRule": {
             "ADAPTABLE": "Adaptable theme",
             "REQUIRED": "Imaginary world required"
@@ -113,8 +104,7 @@
         "tagType": {
             "THEME": "Theme",
             "IMAGINARY": "Imaginary world",
-            "GOAL": "Pedagogical goals",
-            "IDEAL_FOR": "Ideal for…"
+            "GOAL": "Pedagogical goals"
         }
     }
 }

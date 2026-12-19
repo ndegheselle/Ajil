@@ -33,7 +33,7 @@ class CatalogueFilters {
     this.participantsMax,
     this.placeKind,
     this.formats = const [],
-    this.practices = const [],
+    this.themes = const [],
     this.childrenPace,
   });
 
@@ -42,7 +42,9 @@ class CatalogueFilters {
   final int? participantsMax;
   final PlaceKind? placeKind;
   final List<ActivityFormat> formats;
-  final List<ActivityPractice> practices;
+
+  /// The ids of the theme tags chosen.
+  final List<String> themes;
   final ChildrenPace? childrenPace;
 
   CatalogueFilters copyWith({
@@ -51,7 +53,7 @@ class CatalogueFilters {
     int? Function()? participantsMax,
     PlaceKind? Function()? placeKind,
     List<ActivityFormat>? formats,
-    List<ActivityPractice>? practices,
+    List<String>? themes,
     ChildrenPace? Function()? childrenPace,
   }) {
     return CatalogueFilters(
@@ -60,7 +62,7 @@ class CatalogueFilters {
       participantsMax: participantsMax != null ? participantsMax() : this.participantsMax,
       placeKind: placeKind != null ? placeKind() : this.placeKind,
       formats: formats ?? this.formats,
-      practices: practices ?? this.practices,
+      themes: themes ?? this.themes,
       childrenPace: childrenPace != null ? childrenPace() : this.childrenPace,
     );
   }
@@ -134,7 +136,7 @@ QuickFilterLabel _ageLabel(List<AgeBracket> chosen) {
 /// How many filters are set: a range or a list counts once, however much of it is chosen.
 int activeFilterCount(CatalogueFilters filters) {
   final quick = QuickFilter.values.where((filter) => isQuickFilterSet(filters, filter)).length;
-  final choices = [filters.formats, filters.practices].where((chosen) => chosen.isNotEmpty).length;
+  final choices = [filters.formats, filters.themes].where((chosen) => chosen.isNotEmpty).length;
   final pace = filters.childrenPace != null ? 1 : 0;
 
   return quick + choices + pace;

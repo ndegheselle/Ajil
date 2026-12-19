@@ -122,16 +122,6 @@ export const ActivitiesFormatOptions = {
 } as const
 export type ActivitiesFormatOptions = typeof ActivitiesFormatOptions[keyof typeof ActivitiesFormatOptions]
 
-export const ActivitiesPracticesOptions = {
-	"MANUAL_CREATION": "MANUAL_CREATION",
-	"EXPRESSION": "EXPRESSION",
-	"COOKING": "COOKING",
-	"OBSERVATION": "OBSERVATION",
-	"MUSIC": "MUSIC",
-	"EXPERIMENTATION": "EXPERIMENTATION",
-} as const
-export type ActivitiesPracticesOptions = typeof ActivitiesPracticesOptions[keyof typeof ActivitiesPracticesOptions]
-
 export const ActivitiesImaginaryRuleOptions = {
 	"ADAPTABLE": "ADAPTABLE",
 	"REQUIRED": "REQUIRED",
@@ -159,11 +149,8 @@ export type ActivitiesRecord = {
 	description?: HTMLString
 	documents?: RecordIdString[]
 	format?: ActivitiesFormatOptions
-	goal_tags?: RecordIdString[]
 	id: string
-	ideal_for_tags?: RecordIdString[]
 	imaginary_rule?: ActivitiesImaginaryRuleOptions
-	imaginary_tags?: RecordIdString[]
 	indoor?: boolean
 	materials?: RecordIdString[]
 	name: string
@@ -171,7 +158,6 @@ export type ActivitiesRecord = {
 	outdoor?: boolean
 	participants_max?: number
 	participants_min?: number
-	practices?: ActivitiesPracticesOptions[]
 	recommended_hosts_numbers?: number
 	safety_instructions?: RecordIdString[]
 	seasons?: ActivitiesSeasonsOptions[]
@@ -179,7 +165,7 @@ export type ActivitiesRecord = {
 	state: ActivitiesStateOptions
 	steps?: RecordIdString[]
 	summary?: string
-	theme_tags?: RecordIdString[]
+	tags?: RecordIdString[]
 	updated: IsoAutoDateString
 	user: RecordIdString
 	visual?: FileNameString
@@ -285,7 +271,6 @@ export const CatalogTagsTypeOptions = {
 	"THEME": "THEME",
 	"IMAGINARY": "IMAGINARY",
 	"GOAL": "GOAL",
-	"IDEAL_FOR": "IDEAL_FOR",
 } as const
 export type CatalogTagsTypeOptions = typeof CatalogTagsTypeOptions[keyof typeof CatalogTagsTypeOptions]
 export type CatalogTagsRecord = {

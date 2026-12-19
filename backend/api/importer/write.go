@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"path"
+	"slices"
 	"strings"
 
 	"github.com/pocketbase/pocketbase/core"
@@ -182,15 +183,22 @@ func writeFiche(app core.App, item checkedFiche, references *catalogues, author 
 }
 
 func setActivityFields(activity *core.Record, file *fiche, references *catalogues) {
-	tags := func(kind string, slugs []string) []string {
-		var ids []string
+	// One relation holds every kind: a tag the fiche names twice — a practice also given as a
+	// theme — is linked once.
+	var tags []string
+	link := func(kind string, slugs []string) {
 		for _, slug := range slugs {
-			if entry, ok := references.tags[tagKey(kind, slug)]; ok {
-				ids = append(ids, entry.id)
+			entry, ok := references.tags[tagKey(kind, slug)]
+			if ok && !slices.Contains(tags, entry.id) {
+				tags = append(tags, entry.id)
 			}
 		}
-		return ids
 	}
+	link("THEME", file.Classification.Themes)
+	link("THEME", themesOfPractices(file.Classification.Practices))
+	link("IMAGINARY", file.Imaginary.Universes)
+	link("GOAL", file.Pedagogy.Goals)
+	link("GOAL", file.Pedagogy.IdealFor)
 
 	activity.Set("source_id", file.ID)
 	activity.Set("name", file.Name)
@@ -198,10 +206,8 @@ func setActivityFields(activity *core.Record, file *fiche, references *catalogue
 	activity.Set("description", file.Description)
 	activity.Set("visual_brief", file.Visual.Brief)
 	activity.Set("format", textOf(file.Classification.Format))
-	activity.Set("practices", file.Classification.Practices)
-	activity.Set("theme_tags", tags("THEME", file.Classification.Themes))
+	activity.Set("tags", tags)
 	activity.Set("imaginary_rule", imaginaryRuleOf(file.Imaginary.Rule))
-	activity.Set("imaginary_tags", tags("IMAGINARY", file.Imaginary.Universes))
 	activity.Set("age_min", orZero(file.Audience.AgeMin))
 	activity.Set("age_max", orZero(file.Audience.AgeMax))
 	activity.Set("participants_min", orZero(file.Audience.ParticipantsMin))
@@ -213,8 +219,6 @@ func setActivityFields(activity *core.Record, file *fiche, references *catalogue
 	activity.Set("outdoor", file.Place.Outdoor)
 	activity.Set("seasons", file.Place.Seasons)
 	activity.Set("safety_instructions", bySlug(references.safety, file.Safety))
-	activity.Set("goal_tags", tags("GOAL", file.Pedagogy.Goals))
-	activity.Set("ideal_for_tags", tags("IDEAL_FOR", file.Pedagogy.IdealFor))
 }
 
 // writeMaterials links the fiche's materials to the activity, adding to the catalogue the names

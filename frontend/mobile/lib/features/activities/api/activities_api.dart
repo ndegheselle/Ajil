@@ -32,6 +32,22 @@ class ActivitiesApi {
       _activities.filter(catalogueFilterOf(filters, search), page);
 }
 
+/// The themes the catalogue filters on. Tags are reference data, which every user reads.
+class ThemesApi {
+  const ThemesApi(this._tags);
+
+  final DataCrud<ActivityTag> _tags;
+
+  /// Every theme, by name. A few dozen at most: one page holds them.
+  Future<List<ActivityTag>> all() async {
+    final found = await _tags.filter(
+      FilterGroup([Filter('type', 'THEME', operator: FilterOperator.equals)]),
+      const PageRequest(page: 1, perPage: 500, sort: 'name'),
+    );
+    return found.items;
+  }
+}
+
 /// The favorites are a field of the user record. The `users` rules keep it to its owner.
 class FavoritesApi {
   const FavoritesApi(this._users);
@@ -72,6 +88,10 @@ class FeedbackApi {
 
 final activitiesApiProvider = Provider(
   (ref) => ActivitiesApi(ref.watch(crudFactoryProvider).of('activities', const ActivityMapper())),
+);
+
+final themesApiProvider = Provider(
+  (ref) => ThemesApi(ref.watch(crudFactoryProvider).of('catalog_tags', const ActivityTagMapper())),
 );
 
 final favoritesApiProvider = Provider(

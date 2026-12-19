@@ -19,10 +19,9 @@ const (
 )
 
 var (
-	seedFormats   = []string{"SMALL_GAME", "BIG_GAME", "WORKSHOP"}
-	seedPractices = []string{"MANUAL_CREATION", "EXPRESSION", "COOKING", "OBSERVATION", "MUSIC", "EXPERIMENTATION"}
-	seedSeasons   = []string{"AUTUMN", "WINTER", "SPRING", "SUMMER"}
-	seedSubjects  = []string{"Chasse au trésor", "Mime", "Cuisine", "Course d'orientation", "Théâtre d'ombres", "Jeu de piste", "Atelier peinture", "Cache-cache", "Relais", "Enquête"}
+	seedFormats  = []string{"SMALL_GAME", "BIG_GAME", "WORKSHOP"}
+	seedSeasons  = []string{"AUTUMN", "WINTER", "SPRING", "SUMMER"}
+	seedSubjects = []string{"Chasse au trésor", "Mime", "Cuisine", "Course d'orientation", "Théâtre d'ombres", "Jeu de piste", "Atelier peinture", "Cache-cache", "Relais", "Enquête"}
 )
 
 // registerSeedCommand adds `seed` to the CLI: `go run . seed [--count 20]`. It writes straight
@@ -86,9 +85,16 @@ func seedSimpleActivity(app core.App, author *core.Record, i int) error {
 	if err != nil {
 		return err
 	}
+	// The themes there are: those the workshops' practices became, and the complete activities'.
+	var themes []string
+	if err := app.DB().Select("id").From("catalog_tags").Where(dbx.HashExp{"type": "THEME"}).Column(&themes); err != nil {
+		return err
+	}
 	activity.Set("description", fmt.Sprintf("<p>%s, une activité générée pour le développement.</p>", subject))
 	activity.Set("format", pick(seedFormats))
-	activity.Set("practices", pickSome(seedPractices, 3))
+	if len(themes) > 0 {
+		activity.Set("tags", pickSome(themes, 3))
+	}
 	activity.Set("seasons", pickSome(seedSeasons, 3))
 	activity.Set("age_min", 4+rand.Intn(4))
 	activity.Set("age_max", 9+rand.Intn(6))
@@ -149,7 +155,7 @@ type seedStep struct {
 type seedActivity struct {
 	name, description, visualBrief string
 	format                         string
-	practices, seasons             []string
+	seasons                        []string
 	imaginaryRule, childrenPace    string
 	hosts                          int
 	ageMin, ageMax                 int
@@ -164,21 +170,12 @@ type seedActivity struct {
 	steps                          []seedStep
 }
 
-// The relation each tag kind is linked through.
-var tagFieldByKind = map[string]string{
-	"THEME":     "theme_tags",
-	"IMAGINARY": "imaginary_tags",
-	"GOAL":      "goal_tags",
-	"IDEAL_FOR": "ideal_for_tags",
-}
-
 var completeActivities = []seedActivity{
 	{
 		name:            "Le trésor du capitaine Barbe-Grise",
 		description:     "<p>Un grand jeu de piste où les équipes suivent les indices laissés par un vieux pirate pour retrouver son trésor avant la marée.</p>",
 		visualBrief:     "Des enfants penchés sur une carte au trésor dans un parc, un coffre en arrière-plan.",
 		format:          "BIG_GAME",
-		practices:       []string{"OBSERVATION", "EXPRESSION"},
 		seasons:         []string{"SPRING", "SUMMER", "AUTUMN"},
 		imaginaryRule:   "REQUIRED",
 		childrenPace:    "DYNAMIC",
@@ -191,9 +188,11 @@ var completeActivities = []seedActivity{
 		notes:           "<p>Un animateur par équipe, et un au point d'arrivée. Les équipes ne quittent jamais la zone balisée.</p>",
 		tags: []seedTag{
 			{"THEME", "pirates", "Pirates"},
+			{"THEME", "observation", "Observation"},
+			{"THEME", "expression", "Expression"},
 			{"IMAGINARY", "chasse-au-tresor", "Chasse au trésor"},
 			{"GOAL", "cooperer", "Coopérer en équipe"},
-			{"IDEAL_FOR", "grand-groupe", "Un grand groupe"},
+			{"GOAL", "grand-groupe", "Un grand groupe"},
 		},
 		safety: []seedNamed{
 			{"terrain-delimite", "Terrain délimité", "<p>Baliser la zone de jeu et la montrer aux enfants avant de commencer.</p>"},
@@ -264,7 +263,6 @@ var completeActivities = []seedActivity{
 		description:     "<p>Les enfants préparent, façonnent et décorent leurs biscuits de pain d'épices.</p>",
 		visualBrief:     "Des mains d'enfants qui découpent des bonshommes dans une pâte brune.",
 		format:          "WORKSHOP",
-		practices:       []string{"COOKING", "MANUAL_CREATION"},
 		seasons:         []string{"WINTER"},
 		imaginaryRule:   "ADAPTABLE",
 		childrenPace:    "CALM",
@@ -277,8 +275,10 @@ var completeActivities = []seedActivity{
 		notes:           "<p>Un adulte reste en permanence près du four.</p>",
 		tags: []seedTag{
 			{"THEME", "noel", "Noël"},
+			{"THEME", "cuisine", "Cuisine"},
+			{"THEME", "creation-manuelle", "Création manuelle"},
 			{"GOAL", "autonomie", "Gagner en autonomie"},
-			{"IDEAL_FOR", "petit-groupe", "Un petit groupe"},
+			{"GOAL", "petit-groupe", "Un petit groupe"},
 		},
 		safety: []seedNamed{
 			{"four-chaud", "Four chaud", "<p>Seul un adulte ouvre le four et sort les plaques.</p>"},
@@ -332,7 +332,6 @@ func seedCompleteActivity(app core.App, author *core.Record, data seedActivity) 
 	activity.Set("description", data.description)
 	activity.Set("visual_brief", data.visualBrief)
 	activity.Set("format", data.format)
-	activity.Set("practices", data.practices)
 	activity.Set("seasons", data.seasons)
 	activity.Set("imaginary_rule", data.imaginaryRule)
 	activity.Set("children_pace", data.childrenPace)
@@ -345,7 +344,7 @@ func seedCompleteActivity(app core.App, author *core.Record, data seedActivity) 
 	activity.Set("outdoor", data.outdoor)
 	activity.Set("notes", data.notes)
 
-	tagIds := map[string][]string{}
+	tagIds := []string{}
 	for _, tag := range data.tags {
 		record, err := catalogueRecord(app, "catalog_tags", dbx.HashExp{"type": tag.kind, "slug": tag.slug}, func(r *core.Record) {
 			r.Set("type", tag.kind)
@@ -355,12 +354,9 @@ func seedCompleteActivity(app core.App, author *core.Record, data seedActivity) 
 		if err != nil {
 			return err
 		}
-		field := tagFieldByKind[tag.kind]
-		tagIds[field] = append(tagIds[field], record.Id)
+		tagIds = append(tagIds, record.Id)
 	}
-	for field, ids := range tagIds {
-		activity.Set(field, ids)
-	}
+	activity.Set("tags", tagIds)
 
 	safetyIds := []string{}
 	for _, instruction := range data.safety {

@@ -1,6 +1,7 @@
 import 'package:ajil/core/range.dart';
 import 'package:ajil/features/activities/models/activity.dart';
 import 'package:ajil/features/activities/models/catalogue_filters.dart';
+import 'package:ajil/features/activities/state/catalogue.dart';
 import 'package:ajil/features/user/models/user.dart';
 import 'package:ajil/features/user/ui/me/prefs/filter_defaults_fields.dart';
 import 'package:ajil/ui/i18n/strings.g.dart';
@@ -11,6 +12,7 @@ import 'package:ajil/ui/overlays/sheet.dart';
 import 'package:ajil/ui/theme/text.dart';
 import 'package:ajil/ui/theme/tokens.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
 /// A range with its unit: "8–11 ans", "Jusqu'à 6 enfants".
@@ -131,12 +133,9 @@ class _Filters extends StatelessWidget {
             labelOf: (format) => t.activities.format[format.name]!,
             onChanged: (formats) => onChanged(draft.copyWith(formats: formats)),
           ),
-          _Choices(
-            label: t.activities.fields.practices,
-            values: ActivityPractice.values,
-            chosen: draft.practices,
-            labelOf: (practice) => t.activities.practice[practice.name]!,
-            onChanged: (practices) => onChanged(draft.copyWith(practices: practices)),
+          _ThemeChoices(
+            chosen: draft.themes,
+            onChanged: (themes) => onChanged(draft.copyWith(themes: themes)),
           ),
           _EitherOr(
             label: t.activities.fields.childrenPace,
@@ -187,8 +186,31 @@ class _FiltersActions extends StatelessWidget {
   }
 }
 
+/// The themes, as [_Choices]: they come from the backend, so nothing shows until they are read.
+class _ThemeChoices extends ConsumerWidget {
+  const _ThemeChoices({required this.chosen, required this.onChanged});
+
+  final List<String> chosen;
+  final ValueChanged<List<String>> onChanged;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final themes = ref.watch(themesProvider).value ?? const [];
+    if (themes.isEmpty) return const SizedBox.shrink();
+
+    final names = {for (final theme in themes) theme.id: theme.name};
+    return _Choices(
+      label: context.t.activities.fields.themes,
+      values: [for (final theme in themes) theme.id],
+      chosen: chosen,
+      labelOf: (id) => names[id] ?? '',
+      onChanged: onChanged,
+    );
+  }
+}
+
 /// Any number of values of one list, as pills. [label] empty shows the pills alone.
-class _Choices<T extends Enum> extends StatelessWidget {
+class _Choices<T> extends StatelessWidget {
   const _Choices({
     required this.label,
     required this.values,

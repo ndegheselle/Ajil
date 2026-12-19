@@ -179,8 +179,9 @@ func TestImportsTheExampleAsADraftOfTheAdminImportingIt(t *testing.T) {
 	if len(actions) != 5 || strings.Contains(first.GetString("description"), "<ol>") {
 		t.Fatalf("expected the 5 actions of the first step in its own field, got %q and %q", actions, first.GetString("description"))
 	}
-	if n := len(activity.GetStringSlice("theme_tags")); n != 2 {
-		t.Fatalf("expected 2 themes linked, got %d", n)
+	// 2 themes, 1 universe, 4 goals and what it is ideal for, a goal too.
+	if n := len(activity.GetStringSlice("tags")); n != 8 {
+		t.Fatalf("expected 8 tags linked, got %d", n)
 	}
 	if n := count(t, app, "steps_resources", "step.activity = {:id}", map[string]any{"id": activity.Id}); n != 3 {
 		t.Fatalf("expected the Morse code on the 3 steps naming it, got %d", n)

@@ -26,7 +26,7 @@ void main() {
           'materials.material',
           'workshops.materials.material',
           'documents',
-          'theme_tags',
+          'tags',
           'safety_instructions',
         ]),
       );
@@ -36,14 +36,12 @@ void main() {
       final activity = read({
         'format': 'BIG_GAME',
         'children_pace': 'DYNAMIC',
-        'practices': ['MANUAL_CREATION', 'MUSIC'],
         'indoor': true,
         'recommended_hosts_numbers': 2,
       });
 
       expect(activity.classification.format, ActivityFormat.bigGame);
       expect(activity.audience.childrenPace, ChildrenPace.dynamic);
-      expect(activity.classification.practices, [ActivityPractice.manualCreation, ActivityPractice.music]);
       expect(activity.place.indoor, isTrue);
       expect(activity.supervision.hostsRequired, 2);
     });
@@ -71,7 +69,7 @@ void main() {
     test('inlines expanded relations down to the file urls, and reads an unexpanded one as empty', () {
       final activity = read({
         'steps': ['s1'],
-        'theme_tags': ['t1'],
+        'tags': ['t1'],
         'expand': {
           'steps': [
             {
@@ -104,7 +102,23 @@ void main() {
       expect(step.materials.single.name, 'Foulard');
       expect(step.materials.single.management, MaterialManagement.borrowed);
       expect(step.materials.single.quantity, 'un par équipe');
-      expect(activity.classification.themes, isEmpty, reason: 'theme_tags holds ids but was not expanded');
+      expect(activity.classification.themes, isEmpty, reason: 'tags holds ids but was not expanded');
+    });
+
+    test('reads each tag into the family of its kind', () {
+      final activity = read({
+        'expand': {
+          'tags': [
+            {'id': 'g', 'name': 'Coopérer', 'type': 'GOAL'},
+            {'id': 't', 'name': 'Cuisine', 'type': 'THEME'},
+            {'id': 'u', 'name': 'Pirates', 'type': 'IMAGINARY'},
+          ],
+        },
+      });
+
+      expect([for (final tag in activity.classification.themes) tag.id], ['t']);
+      expect([for (final tag in activity.imaginary.universes) tag.id], ['u']);
+      expect([for (final tag in activity.pedagogy.goals) tag.id], ['g']);
     });
 
     test('reads the cover as its url, and no cover as no url', () {
@@ -168,11 +182,8 @@ void main() {
       );
     });
 
-    test('compares a multiple select value by value, and any one chosen is enough', () {
-      expect(
-        expression(const CatalogueFilters(practices: [ActivityPractice.music, ActivityPractice.cooking])),
-        "(practices:each?='MUSIC' || practices:each?='COOKING')",
-      );
+    test('compares the tags one by one, and any one theme chosen is enough', () {
+      expect(expression(const CatalogueFilters(themes: ['t1', 't2'])), "(tags:each?='t1' || tags:each?='t2')");
     });
 
     test('keeps the activities inside, or outside, as chosen', () {

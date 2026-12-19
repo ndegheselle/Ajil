@@ -64,7 +64,6 @@
             "visualBrief": "Brief du visuel principal",
             "notes": "Notes",
             "format": "Format",
-            "practices": "Pratique (atelier)",
             "imaginaryRule": "Règle d'imaginaire",
             "age": "Âge",
             "participants": "Effectif recommandé",
@@ -88,14 +87,6 @@
             "BIG_GAME": "Grand jeu",
             "WORKSHOP": "Atelier"
         },
-        "practice": {
-            "MANUAL_CREATION": "Création manuelle",
-            "EXPRESSION": "Expression",
-            "COOKING": "Cuisine",
-            "OBSERVATION": "Observation",
-            "MUSIC": "Musique",
-            "EXPERIMENTATION": "Expérimentation"
-        },
         "imaginaryRule": {
             "ADAPTABLE": "Habillage adaptable",
             "REQUIRED": "Imaginaire imposé"
@@ -113,8 +104,7 @@
         "tagType": {
             "THEME": "Thème",
             "IMAGINARY": "Imaginaire",
-            "GOAL": "Tags pédagogiques",
-            "IDEAL_FOR": "Idéal pour…"
+            "GOAL": "Tags pédagogiques"
         }
     }
 }

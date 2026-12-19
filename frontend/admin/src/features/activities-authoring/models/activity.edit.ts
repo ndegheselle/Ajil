@@ -36,7 +36,7 @@ export function createEmptyActivity(): ActivityData {
         visualBrief: "",
         sourceId: "",
         notes: "",
-        classification: { format: null, practices: [], themes: [] },
+        classification: { format: null, themes: [] },
         imaginary: { rule: null, universes: [] },
         audience: {
             ageMin: 0,
@@ -48,7 +48,7 @@ export function createEmptyActivity(): ActivityData {
         supervision: { hostsRequired: 0 },
         place: { indoor: false, outdoor: false, seasons: [] },
         safety: { instructions: [] },
-        pedagogy: { goals: [], idealFor: [] },
+        pedagogy: { goals: [] },
         steps: [],
         materials: [],
         workshops: [],

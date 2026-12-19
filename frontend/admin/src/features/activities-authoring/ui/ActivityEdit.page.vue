@@ -89,8 +89,6 @@ const {
     participantsMin,
     participantsMax,
     participantsLabel,
-    practiceOptions,
-    practices,
     seasonOptions,
     seasons,
     timing,
@@ -390,15 +388,11 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
                                             </NativeSelectOption>
                                         </NativeSelect>
                                     </Field>
-                                    <Field label="activities.tagType.THEME" :error="errors.get('theme_tags')">
+                                    <Field label="activities.tagType.THEME" :error="errors.get('tags')">
                                         <TagSelect :items="tagOptions.THEME" displayKey="name" keyBy="id"
                                             v-model="activity.classification.themes" />
                                     </Field>
                                 </div>
-                                <Field label="activities.fields.practices" :error="errors.get('practices')">
-                                    <MultiSelect :items="practiceOptions" displayKey="label" keyBy="value"
-                                        v-model="practices" />
-                                </Field>
                             </TabsContent>
 
                             <TabsContent value="imaginary" class="flex flex-col gap-4 p-3">
@@ -411,7 +405,7 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
                                             </NativeSelectOption>
                                         </NativeSelect>
                                     </Field>
-                                    <Field label="activities.tagType.IMAGINARY" :error="errors.get('imaginary_tags')">
+                                    <Field label="activities.tagType.IMAGINARY">
                                         <TagSelect :items="tagOptions.IMAGINARY" displayKey="name" keyBy="id"
                                             v-model="activity.imaginary.universes" />
                                     </Field>
@@ -472,16 +466,10 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
                             </TabsContent>
 
                             <TabsContent value="pedagogy" class="flex flex-col gap-4 p-3">
-                                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                                    <Field label="activities.tagType.GOAL" :error="errors.get('goal_tags')">
-                                        <TagSelect :items="tagOptions.GOAL" displayKey="name" keyBy="id"
-                                            v-model="activity.pedagogy.goals" />
-                                    </Field>
-                                    <Field label="activities.tagType.IDEAL_FOR" :error="errors.get('ideal_for_tags')">
-                                        <TagSelect :items="tagOptions.IDEAL_FOR" displayKey="name" keyBy="id"
-                                            v-model="activity.pedagogy.idealFor" />
-                                    </Field>
-                                </div>
+                                <Field label="activities.tagType.GOAL">
+                                    <TagSelect :items="tagOptions.GOAL" displayKey="name" keyBy="id"
+                                        v-model="activity.pedagogy.goals" />
+                                </Field>
                             </TabsContent>
                         </Tabs>
                     </Panel>

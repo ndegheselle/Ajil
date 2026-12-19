@@ -43,6 +43,8 @@ the card and on the sheet. The backend enforces it: a user cannot open a draft e
 - **The place is *Tous*, *Intérieur* or *Extérieur*** — one of the three, *Tous* by default.
   *Intérieur* keeps the activities that can be held inside, *Extérieur* those that can be held
   outside; an activity can be both.
+- **The themes are those of the back office**, a workshop's practices among them (*Cuisine*,
+  *Musique*…): any number of them, and an activity with any one of them is kept.
 - **A filter with two values is *Tous* and the two**, one of the three: the place, and the
   children's pace (*Tous*, *Calme*, *Dynamique*).
 - Changing the search or a filter starts the list over. Results that arrive late for the previous

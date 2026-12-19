@@ -92,16 +92,15 @@ class ActivityMapper implements EntityMapper<ActivityData> {
     'workshops',
     for (final relation in _workshops.relations) 'workshops.$relation',
     'documents',
-    'theme_tags',
-    'imaginary_tags',
-    'goal_tags',
-    'ideal_for_tags',
+    'tags',
     'safety_instructions',
   ];
 
   @override
   ActivityData toEntity(Payload payload, FileUrlResolver files) {
-    List<ActivityTag> tags(String relation) => toEntities(payload, relation, _tags, files);
+    // One relation holds every tag: each family takes those of its kind.
+    final allTags = toEntities(payload, 'tags', _tags, files);
+    List<ActivityTag> tags(TagType type) => [for (final tag in allTags) if (tag.type == type) tag];
 
     return ActivityData(
       id: payload['id'] as String,
@@ -114,12 +113,11 @@ class ActivityMapper implements EntityMapper<ActivityData> {
       visualUrl: urlOfColumn(payload, 'visual', files),
       classification: ActivityClassification(
         format: enumOf(ActivityFormat.values, payload['format']),
-        practices: enumsOf(ActivityPractice.values, payload['practices']),
-        themes: tags('theme_tags'),
+        themes: tags(TagType.theme),
       ),
       imaginary: ActivityImaginary(
         rule: enumOf(ImaginaryRule.values, payload['imaginary_rule']),
-        universes: tags('imaginary_tags'),
+        universes: tags(TagType.imaginary),
       ),
       audience: ActivityAudience(
         ageMin: rangeEndOf(payload['age_min']),
@@ -135,7 +133,7 @@ class ActivityMapper implements EntityMapper<ActivityData> {
         seasons: enumsOf(Season.values, payload['seasons']),
       ),
       safety: toEntities(payload, 'safety_instructions', _safety, files),
-      pedagogy: ActivityPedagogy(goals: tags('goal_tags'), idealFor: tags('ideal_for_tags')),
+      pedagogy: ActivityPedagogy(goals: tags(TagType.goal)),
       steps: toEntities(payload, 'steps', _steps, files),
       materials: toEntities(payload, 'materials', _materials, files),
       workshops: toEntities(payload, 'workshops', _workshops, files),
@@ -186,7 +184,7 @@ FilterGroup catalogueFilterOf(CatalogueFilters filters, String search) {
     ..._rangesOverlap('participants_min', 'participants_max', filters.participantsMin, filters.participantsMax),
     if (filters.placeKind case final kind?) Filter(_placeKindColumns[kind]!, true, operator: FilterOperator.equals),
     ..._anyOf('format', FilterOperator.equals, filters.formats),
-    ..._anyOf('practices:each', FilterOperator.anyEquals, filters.practices),
+    if (filters.themes.isNotEmpty) Filter('tags:each', filters.themes, operator: FilterOperator.anyEquals),
     if (filters.childrenPace case final pace?)
       Filter('children_pace', constantOf(pace), operator: FilterOperator.equals),
   ]);

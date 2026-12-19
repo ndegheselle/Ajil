@@ -76,14 +76,6 @@ class _Translations$activities$en extends Translations$activities$fr {
 		'bigGame': 'Big game',
 		'workshop': 'Workshop',
 	};
-	@override Map<String, String> get practice => {
-		'manualCreation': 'Crafts',
-		'expression': 'Expression',
-		'cooking': 'Cooking',
-		'observation': 'Observation',
-		'music': 'Music',
-		'experimentation': 'Experimentation',
-	};
 	@override Map<String, String> get imaginaryRule => {
 		'adaptable': 'Adaptable setting',
 		'required': 'Imaginary required',
@@ -380,7 +372,6 @@ class _Translations$activities$fields$en extends Translations$activities$fields$
 
 	// Translations
 	@override String get format => 'Format';
-	@override String get practices => 'Practice (workshop)';
 	@override String get imaginaryRule => 'Imaginary rule';
 	@override String get age => 'Age';
 	@override String get participants => 'Recommended group size';
@@ -397,7 +388,6 @@ class _Translations$activities$fields$en extends Translations$activities$fields$
 	@override String get themes => 'Theme';
 	@override String get universes => 'Imaginary';
 	@override String get goals => 'Pedagogical tags';
-	@override String get idealFor => 'Ideal for…';
 }
 
 // Path: activities.sheet
@@ -1099,7 +1089,6 @@ extension on TranslationsEn {
 			'activities.filters.quick.participants' => 'Children',
 			'activities.filters.quick.location' => 'Place',
 			'activities.fields.format' => 'Format',
-			'activities.fields.practices' => 'Practice (workshop)',
 			'activities.fields.imaginaryRule' => 'Imaginary rule',
 			'activities.fields.age' => 'Age',
 			'activities.fields.participants' => 'Recommended group size',
@@ -1116,16 +1105,9 @@ extension on TranslationsEn {
 			'activities.fields.themes' => 'Theme',
 			'activities.fields.universes' => 'Imaginary',
 			'activities.fields.goals' => 'Pedagogical tags',
-			'activities.fields.idealFor' => 'Ideal for…',
 			'activities.format.smallGame' => 'Small game',
 			'activities.format.bigGame' => 'Big game',
 			'activities.format.workshop' => 'Workshop',
-			'activities.practice.manualCreation' => 'Crafts',
-			'activities.practice.expression' => 'Expression',
-			'activities.practice.cooking' => 'Cooking',
-			'activities.practice.observation' => 'Observation',
-			'activities.practice.music' => 'Music',
-			'activities.practice.experimentation' => 'Experimentation',
 			'activities.imaginaryRule.adaptable' => 'Adaptable setting',
 			'activities.imaginaryRule.required' => 'Imaginary required',
 			'activities.childrenPace.calm' => 'Calm',

@@ -2,7 +2,6 @@ import {
     ActivitiesChildrenPaceOptions,
     ActivitiesFormatOptions,
     ActivitiesImaginaryRuleOptions,
-    ActivitiesPracticesOptions,
     ActivitiesSeasonsOptions,
     ActivitiesStateOptions,
     type ActivitiesDocumentsResponse,
@@ -73,18 +72,14 @@ export type ActivityState = ActivitiesStateOptions;
 
 // ── Classification ──────────────────────────────────────────────────────────────────────────
 
-/** What sorts an activity: its format, the practices of a workshop, and its stable subject. */
+/** What sorts an activity: its format, and its subjects — a workshop's practices among them. */
 export interface ActivityClassification {
     format: ActivityFormat | null;
-    practices: ActivityPractice[];
     themes: ActivityTagData[];
 }
 
 export const ActivityFormat = ActivitiesFormatOptions;
 export type ActivityFormat = ActivitiesFormatOptions;
-
-export const ActivityPractice = ActivitiesPracticesOptions;
-export type ActivityPractice = ActivitiesPracticesOptions;
 
 // ── Imaginary ───────────────────────────────────────────────────────────────────────────────
 
@@ -181,7 +176,6 @@ export type SafetyInstructionData = Entity<CatalogSafetyInstructionsResponse>;
 /** What the activity is good for, as the animator would say it. */
 export interface ActivityPedagogy {
     goals: ActivityTagData[];
-    idealFor: ActivityTagData[];
 }
 
 // ── What the steps add up to ────────────────────────────────────────────────────────────────

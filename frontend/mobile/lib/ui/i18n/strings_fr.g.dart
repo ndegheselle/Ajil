@@ -83,14 +83,6 @@ class Translations$activities$fr {
 		'bigGame': 'Grand jeu',
 		'workshop': 'Atelier',
 	};
-	Map<String, String> get practice => {
-		'manualCreation': 'Création manuelle',
-		'expression': 'Expression',
-		'cooking': 'Cuisine',
-		'observation': 'Observation',
-		'music': 'Musique',
-		'experimentation': 'Expérimentation',
-	};
 	Map<String, String> get imaginaryRule => {
 		'adaptable': 'Habillage adaptable',
 		'required': 'Imaginaire imposé',
@@ -428,9 +420,6 @@ class Translations$activities$fields$fr {
 	/// fr: 'Format'
 	String get format => 'Format';
 
-	/// fr: 'Pratique (atelier)'
-	String get practices => 'Pratique (atelier)';
-
 	/// fr: 'Règle d'imaginaire'
 	String get imaginaryRule => 'Règle d\'imaginaire';
 
@@ -478,9 +467,6 @@ class Translations$activities$fields$fr {
 
 	/// fr: 'Tags pédagogiques'
 	String get goals => 'Tags pédagogiques';
-
-	/// fr: 'Idéal pour…'
-	String get idealFor => 'Idéal pour…';
 }
 
 // Path: activities.sheet
@@ -1633,7 +1619,6 @@ extension on Translations {
 			'activities.filters.quick.participants' => 'Enfants',
 			'activities.filters.quick.location' => 'Lieu',
 			'activities.fields.format' => 'Format',
-			'activities.fields.practices' => 'Pratique (atelier)',
 			'activities.fields.imaginaryRule' => 'Règle d\'imaginaire',
 			'activities.fields.age' => 'Âge',
 			'activities.fields.participants' => 'Effectif recommandé',
@@ -1650,16 +1635,9 @@ extension on Translations {
 			'activities.fields.themes' => 'Thème',
 			'activities.fields.universes' => 'Imaginaire',
 			'activities.fields.goals' => 'Tags pédagogiques',
-			'activities.fields.idealFor' => 'Idéal pour…',
 			'activities.format.smallGame' => 'Petit jeu',
 			'activities.format.bigGame' => 'Grand jeu',
 			'activities.format.workshop' => 'Atelier',
-			'activities.practice.manualCreation' => 'Création manuelle',
-			'activities.practice.expression' => 'Expression',
-			'activities.practice.cooking' => 'Cuisine',
-			'activities.practice.observation' => 'Observation',
-			'activities.practice.music' => 'Musique',
-			'activities.practice.experimentation' => 'Expérimentation',
 			'activities.imaginaryRule.adaptable' => 'Habillage adaptable',
 			'activities.imaginaryRule.required' => 'Imaginaire imposé',
 			'activities.childrenPace.calm' => 'Calme',

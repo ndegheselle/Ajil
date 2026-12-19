@@ -208,6 +208,29 @@ func TestGlossaryFindsATagByItsKindAndIdentifier(t *testing.T) {
 	}
 }
 
+func TestGlossaryKeepsWhatAnActivityIsIdealForAsAGoal(t *testing.T) {
+	file := &glossary{}
+	file.Tags = append(file.Tags, struct {
+		Kind string `json:"kind"`
+		ID   string `json:"id"`
+		Name string `json:"name"`
+	}{"IDEAL_FOR", "petit-groupe", "Un petit groupe"})
+
+	plan := planGlossary(file, &catalogues{tags: map[string]catalogueEntry{}})
+
+	if len(plan.creates) != 1 || plan.creates[0].kind != "GOAL" {
+		t.Fatalf("expected a GOAL tag created, got %+v", plan.creates)
+	}
+}
+
+func TestReadsAPracticeAsItsThemeAndNamesOneTheAppDoesNotKnow(t *testing.T) {
+	got := themesOfPractices([]string{"COOKING", "JUGGLING"})
+
+	if !reflect.DeepEqual(got, []string{"cuisine", "JUGGLING"}) {
+		t.Fatalf("expected the cooking theme and the unknown practice as written, got %v", got)
+	}
+}
+
 func TestGlossaryLeavesOutATagOfAKindTheAppNoLongerKeeps(t *testing.T) {
 	file := &glossary{}
 	file.Tags = append(file.Tags, struct {
