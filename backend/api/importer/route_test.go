@@ -187,6 +187,34 @@ func TestImportsTheExampleAsADraftOfTheAdminImportingIt(t *testing.T) {
 	}
 }
 
+// The example's set-up is titled « Préparer le jeu », its kind again, and its fourth step has no
+// description.
+func TestImportsATitleOnAFreeStepOnlyAndNoDescriptionAsNone(t *testing.T) {
+	app := newTestApp(t)
+	defer app.Cleanup()
+
+	importAs(t, app, "admin@test.local", http.StatusOK, exampleZip(t, nil))
+
+	activity, err := app.FindFirstRecordByData("activities", "source_id", "130973697")
+	if err != nil {
+		t.Fatal(err)
+	}
+	steps, err := app.FindRecordsByIds("activities_steps", activity.GetStringSlice("steps"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	titles := map[string]string{}
+	for _, step := range steps {
+		titles[step.GetString("kind")+" "+step.GetString("title")] = step.GetString("description")
+	}
+	if _, ok := titles["PREPARE "]; !ok {
+		t.Fatalf("expected the set-up untitled, got %v", titles)
+	}
+	if description, ok := titles["CUSTOM Constituer les équipes"]; !ok || description != "" {
+		t.Fatalf("expected the free step titled and without description, got %v", titles)
+	}
+}
+
 func TestImportingAgainReplacesTheActivityAndKeepsItsState(t *testing.T) {
 	app := newTestApp(t)
 	defer app.Cleanup()

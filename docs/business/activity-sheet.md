@@ -58,7 +58,7 @@ The content follows the activity sheet template that Ajil writes in the back off
 | Place | Indoor or outdoor, and the seasons it suits. |
 | Safety | Safety instructions, picked from a shared list, each with its precautions. |
 | Pedagogy | Goals, and what it is ideal for. |
-| Steps | In order. Each has a kind (preparing the game, a free step, or the conclusion), a title, an estimated duration, a description, the actions the leader carries out in it, in order, the material and resources it uses, its tips, the stations it runs, and advice written for this activity alone. A step can also have a picture, with the brief it is drawn from. |
+| Steps | In order. Each has a kind (preparing the game, a free step, or the conclusion), an estimated duration, a description if it needs one, the actions the leader carries out in it, in order, the material and resources it uses, its tips, the stations it runs, and advice written for this activity alone. A step can also have a picture, with the brief it is drawn from. |
 | Material | Picked from a shared list, each with a quantity in words: *un par équipe* is a quantity too. The list gives each material a category and a management mode: used up, kept, gathered for recycling, or borrowed. |
 | Stations | Posts run at the same time: a name, a theme, challenges, the material each uses, the adults each needs. A station is run by none, one or several steps, and deleting it takes it off every step. |
 | Resources | Files, pictures and documents, attached to the steps. |
@@ -68,6 +68,8 @@ What the sheet derives from them:
 
 - **Preparation time** is the sum of the steps that prepare the game; **play time** is the sum
   of the others. A step with no duration counts as zero.
+- **A free step has a title of its own**; the others are named after their kind: *Préparer le
+  jeu*, *Conclusion*.
 - **The activity's resources** are those of its steps, each listed once. Its documents are
   listed apart.
 - **A range with no bound** on one side has no limit on that side.

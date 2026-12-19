@@ -112,9 +112,11 @@ func seedSimpleActivity(app core.App, author *core.Record, i int) error {
 	for n, kind := range kinds {
 		steps[n] = seedStep{
 			kind:        kind,
-			title:       fmt.Sprintf("Étape %d", n+1),
 			description: "<p>Description de l'étape.</p>",
 			duration:    5 + rand.Intn(20),
+		}
+		if kind == "CUSTOM" {
+			steps[n].title = fmt.Sprintf("Étape %d", n+1)
 		}
 	}
 
@@ -211,7 +213,7 @@ var completeActivities = []seedActivity{
 		},
 		steps: []seedStep{
 			{
-				kind: "PREPARE", title: "Cacher les indices", duration: 30,
+				kind: "PREPARE", duration: 30,
 				description: "<p>Disposer les ateliers et cacher le coffre au point d'arrivée.</p>",
 				actions: []string{
 					"Cacher le coffre au point d'arrivée.",
@@ -245,7 +247,7 @@ var completeActivities = []seedActivity{
 				},
 			},
 			{
-				kind: "CONCLUSION", title: "Le partage du butin", duration: 15,
+				kind: "CONCLUSION", duration: 15,
 				description: "<p>Ouvrir le coffre ensemble et revenir sur l'aventure.</p>",
 				actions: []string{
 					"Réunir les équipages autour du coffre.",
@@ -295,7 +297,7 @@ var completeActivities = []seedActivity{
 		},
 		steps: []seedStep{
 			{
-				kind: "PREPARE", title: "Préparer le plan de travail", duration: 15,
+				kind: "PREPARE", duration: 15,
 				description: "<p>Installer les ingrédients et préchauffer le four à 180 °C.</p>",
 				actions: []string{
 					"Préchauffer le four à 180 °C.",
@@ -314,7 +316,7 @@ var completeActivities = []seedActivity{
 				},
 			},
 			{
-				kind: "CONCLUSION", title: "Décorer et goûter", duration: 20,
+				kind: "CONCLUSION", duration: 20,
 				description: "<p>Décorer les biscuits refroidis puis les partager.</p>",
 				materials:   []string{"Glaçage"},
 			},

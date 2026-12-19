@@ -20,7 +20,10 @@ export function createEmptyWorkshop(id: string, activity: string, name: string):
     } as ActivityWorkshopData;
 }
 
-/** What the collection would refuse in a workshop, checked as the modal closes — see `stepProblems`. */
+/**
+ * What the collection would refuse in a workshop, keyed as its errors are. Checked as the modal
+ * closes: a refusal at save time would point at the whole save rather than at the field.
+ */
 export function workshopProblems(workshop: Pick<ActivityWorkshopData, 'name'>): FieldErrors {
     return workshop.name?.trim() ? {} : { name: { code: 'validation_required' } };
 }

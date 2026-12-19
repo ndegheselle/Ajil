@@ -94,7 +94,8 @@ class _Instructions extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpaces.spacing,
       children: [
-        HtmlText(step.description, style: context.bodyText.copyWith(fontSize: context.headingText.fontSize)),
+        if (!isBlankHtml(step.description))
+          HtmlText(step.description, style: context.bodyText.copyWith(fontSize: context.headingText.fontSize)),
         if (step.actions.isNotEmpty)
           FTileGroup(
             label: Text(context.t.activities.run.actions),

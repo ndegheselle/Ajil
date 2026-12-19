@@ -54,6 +54,12 @@ added with the import) goes too: the steps that prepare the game say how long pr
 and an import leaves the fiche's `gatherDuration` out. Migration
 `1795500000_activities_without_durations.go` makes the change.
 
+**A step's description is optional, and only a free step has a title.** A step that is its
+actions alone left the author writing a filler, and the import copying the title into it. The
+set-up and the conclusion are named after their kind, which their title only repeated: the
+editor asks the title of a free step alone, and the titles of the others are cleared. Migration
+`1795600000_steps_titled_when_free.go` makes the change.
+
 ## Consequences
 
 - The author has fewer fields to fill in, and the app shows everything the author writes.

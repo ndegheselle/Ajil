@@ -216,7 +216,7 @@ export type ActivitiesStepsRecord<Tactions = unknown> = {
 	activity: RecordIdString
 	advice?: HTMLString
 	created: IsoAutoDateString
-	description: HTMLString
+	description?: HTMLString
 	duration?: number
 	id: string
 	kind: ActivitiesStepsKindOptions

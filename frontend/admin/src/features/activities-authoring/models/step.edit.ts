@@ -1,4 +1,3 @@
-import type { FieldErrors } from "@chapelure/core";
 import type { ActivityMaterialData } from "@features/activities/models/material";
 import type { ActivityWorkshopData } from "@features/activities/models/workshop";
 import {
@@ -40,9 +39,11 @@ export function createEmptyStep(id: string, activity: string): ActivityStepData 
 /**
  * The steps with `step` in them: in place of the one sharing its id, or added. A new step
  * preparing the game joins the set-up, after its last step — or first, when there is none, since
- * the set-up comes before the game; any other new step goes at the end.
+ * the set-up comes before the game; any other new step goes at the end. Only a free step keeps
+ * its title: the others are named after their kind.
  */
-export function placeStep(steps: ActivityStepData[], step: ActivityStepData): ActivityStepData[] {
+export function placeStep(steps: ActivityStepData[], edited: ActivityStepData): ActivityStepData[] {
+    const step = edited.kind === StepKind.CUSTOM ? edited : { ...edited, title: "" };
     if (steps.some(current => current.id === step.id))
         return steps.map(current => current.id === step.id ? step : current);
     if (step.kind !== StepKind.PREPARE)
@@ -52,18 +53,6 @@ export function placeStep(steps: ActivityStepData[], step: ActivityStepData): Ac
     return steps.toSpliced(lastSetup + 1, 0, step);
 }
 
-/**
- * What the collection would refuse in a step, keyed as its errors are. Checked as the modal
- * closes: a refusal at save time would point at the whole save rather than at the field.
- */
-export function stepProblems(step: Pick<ActivityStepData, 'description'>): FieldErrors {
-    return isBlankHtml(step.description) ? { description: { code: 'validation_required' } } : {};
-}
-
-/** Whether rich text holds no text: an editor emptied by hand leaves `<p></p>` behind. */
-export function isBlankHtml(html: string | undefined): boolean {
-    return !(html ?? "").replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim();
-}
 
 // ── Its duration ────────────────────────────────────────────────────────────────────────────
 

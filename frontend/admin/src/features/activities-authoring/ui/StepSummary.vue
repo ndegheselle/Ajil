@@ -29,7 +29,7 @@ const KIND_ICONS: Record<StepKind, Component> = {
         <TooltipContent>{{ $t(`activities.steps.kind.${step.kind}`) }}</TooltipContent>
     </Tooltip>
     <div class="flex-1">
-        <b v-if="step.title">{{ step.title }}</b>
+        <b>{{ step.title || $t(`activities.steps.kind.${step.kind}`) }}</b>
         <span v-if="step.duration" class="ms-2 text-xs text-muted-foreground">{{ $t('activities.minutes', { minutes: step.duration }) }}</span>
         <p class="text-xs" v-html="step.description"></p>
         <div v-if="step.workshops.length" class="mt-1 flex flex-wrap gap-1">

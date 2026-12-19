@@ -274,24 +274,19 @@ func shareWith(app core.App, material string, activity string) error {
 	return app.Save(record)
 }
 
-// writeStep writes a step and its files. The collection refuses a blank description, so the title
-// stands in for one when the fiche gives none.
+// writeStep writes a step and its files. Only a free step keeps its title: the others are named
+// after their kind.
 func writeStep(app core.App, activity string, s step, file *fiche, folder folder, references *catalogues, materials []string) (string, error) {
 	record, err := newRecord(app, "activities_steps")
 	if err != nil {
 		return "", err
 	}
 
-	description := s.Description
-	if isBlankHTML(description) {
-		description = "<p>" + escape(s.Title) + "</p>"
-	}
-
 	record.Set("activity", activity)
 	record.Set("kind", s.Kind)
-	record.Set("title", s.Title)
+	record.Set("title", stepTitleOf(s))
 	record.Set("duration", orZero(s.Duration))
-	record.Set("description", description)
+	record.Set("description", s.Description)
 	record.Set("actions", actionsOf(s.Actions))
 	record.Set("advice", s.Advice)
 	record.Set("visual_brief", s.Visual.Brief)
@@ -422,7 +417,6 @@ func imaginaryRuleOf(rule *string) string {
 	return ""
 }
 
-// escape writes text into HTML. Quotes are left as they are: the text sits between tags.
 // actionsOf is a step's actions as they are stored: trimmed, without the blank ones, and an empty
 // list rather than none.
 func actionsOf(actions []string) []string {
@@ -435,6 +429,10 @@ func actionsOf(actions []string) []string {
 	return kept
 }
 
-func escape(text string) string {
-	return strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;").Replace(text)
+// stepTitleOf is the title a step is written with: its own for a free step, none for the others.
+func stepTitleOf(s step) string {
+	if s.Kind != "CUSTOM" {
+		return ""
+	}
+	return s.Title
 }
