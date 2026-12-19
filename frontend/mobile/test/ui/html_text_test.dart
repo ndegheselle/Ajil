@@ -17,6 +17,45 @@ void main() {
     });
   });
 
+  group('rich text in lines of runs', () {
+    test('keeps bold, italics and struck text, nested or not', () {
+      expect(richLinesOf('<p>Un <strong>jeu <em>calme</em></strong> <s>bruyant</s></p>'), [
+        [
+          const TextRun('Un '),
+          const TextRun('jeu ', bold: true),
+          const TextRun('calme', bold: true, italic: true),
+          const TextRun(' '),
+          const TextRun('bruyant', struck: true),
+        ],
+      ]);
+    });
+
+    test('sets a heading in bold, and ends the style with its tag', () {
+      expect(richLinesOf('<h2>But</h2><p>Gagner</p>'), [
+        [const TextRun('But', bold: true)],
+        [const TextRun('Gagner')],
+      ]);
+    });
+
+    test('bullets a list item without its style', () {
+      expect(richLinesOf('<ul><li><p><strong>Foulards</strong></p></li></ul>'), [
+        [const TextRun('• '), const TextRun('Foulards', bold: true)],
+      ]);
+    });
+
+    test('trims a line across its runs', () {
+      expect(richLinesOf('<p> <b>Foulards</b> </p>'), [
+        [const TextRun('Foulards', bold: true)],
+      ]);
+    });
+
+    test('merges runs of one style that a dropped tag split', () {
+      expect(richLinesOf('<p>Voir <a href="x">le plan</a></p>'), [
+        [const TextRun('Voir le plan')],
+      ]);
+    });
+  });
+
   group('a range', () {
     const bounds = RangeBounds(floor: 0, ceiling: 18);
 

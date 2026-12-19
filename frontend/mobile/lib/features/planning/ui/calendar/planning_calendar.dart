@@ -217,7 +217,7 @@ class _PlanningCalendarState extends ConsumerState<PlanningCalendar> {
             tileComponents: tiles,
             configuration: MultiDayBodyConfiguration(minimumTileHeight: defaultActivityMinutes * _heightPerMinute),
             snapping: const KalenderSnapping(
-              snapIntervalMinutes: blockStepMinutes,
+              snapIntervalMinutes: blockMoveMinutes,
               snapToOtherEvents: false,
               snapToTimeIndicator: false,
             ),
