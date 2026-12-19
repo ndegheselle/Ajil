@@ -18,7 +18,6 @@
         "open": "Filtrer les activités",
         "both": "Tous",
         "ageBrackets": "{count} tranches d'âge",
-        "locations": "{count} lieux",
         "age": {
             "from": "{min} ans et +",
             "upTo": "Jusqu'à {max} ans",
@@ -44,18 +43,14 @@
     },
     "fields": {
         "format": "Format",
-        "practices": "Pratique (atelier)",
         "imaginaryRule": "Règle d'imaginaire",
         "age": "Âge",
         "participants": "Effectif recommandé",
         "childrenPace": "Rythme des enfants",
-        "hostEffort": "Mobilisation de l'animateur",
         "hosts": "Nombre d'animateurs requis",
-        "crossSupervision": "Surveillance transversale des stations",
         "place": "Lieu",
         "indoor": "Intérieur",
         "outdoor": "Extérieur",
-        "locations": "Localisation détaillée",
         "seasons": "Saisons",
         "safetyInstructions": "Consignes de sécurité",
         "preparationTime": "Temps de préparation",
@@ -63,36 +58,20 @@
         "totalTime": "Durée totale",
         "themes": "Thème",
         "universes": "Imaginaire",
-        "goals": "Tags pédagogiques",
-        "idealFor": "Idéal pour…",
-        "yes": "Oui"
+        "goals": "Tags pédagogiques"
     },
     "format(map)": {
         "smallGame": "Petit jeu",
         "bigGame": "Grand jeu",
         "workshop": "Atelier"
     },
-    "practice(map)": {
-        "manualCreation": "Création manuelle",
-        "expression": "Expression",
-        "cooking": "Cuisine",
-        "observation": "Observation",
-        "music": "Musique",
-        "experimentation": "Expérimentation"
-    },
     "imaginaryRule(map)": {
-        "none": "Aucun imaginaire nécessaire",
         "adaptable": "Habillage adaptable",
         "required": "Imaginaire imposé"
     },
     "childrenPace(map)": {
         "calm": "Calme",
         "dynamic": "Dynamique"
-    },
-    "hostEffort(map)": {
-        "low": "Faible",
-        "medium": "Moyenne",
-        "high": "Importante"
     },
     "season(map)": {
         "autumn": "Automne",
@@ -118,6 +97,7 @@
         "preparation": "Préparation et matériel",
         "preparationHint": "Matériel, installation et ressources",
         "details": "Caractéristiques",
+        "notes": "Notes",
         "more": "Voir plus",
         "less": "Voir moins",
         "steps": "Déroulé",
@@ -125,7 +105,6 @@
         "documents": "Documents à imprimer",
         "adults": "{count} adulte(s)",
         "workshopIndex": "Station {current} / {total}",
-        "workshopMaterials": "Matériel de la station",
         "workshopMaterials": "Matériel de la station",
         "quantity": "Quantité",
         "openResource": "Ouvrir la ressource"

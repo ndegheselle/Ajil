@@ -43,31 +43,19 @@ class _ActivityDetailsState extends State<ActivityDetails> {
     final format = activity.classification.format;
     final rule = activity.imaginary.rule;
     final pace = activity.audience.childrenPace;
-    final effort = activity.supervision.hostEffort;
     final more = [
       if (format != null) _Row(fields.format, value: t.activities.format[format.name]),
-      if (activity.classification.practices.isNotEmpty)
-        _Row(
-          fields.practices,
-          tags: [for (final p in activity.classification.practices) t.activities.practice[p.name]!],
-        ),
       if (activity.classification.themes.isNotEmpty)
         _Row(fields.themes, tags: [for (final tag in activity.classification.themes) tag.name]),
       if (rule != null) _Row(fields.imaginaryRule, value: t.activities.imaginaryRule[rule.name]),
       if (activity.imaginary.universes.isNotEmpty)
         _Row(fields.universes, tags: [for (final tag in activity.imaginary.universes) tag.name]),
       if (pace != null) _Row(fields.childrenPace, value: t.activities.childrenPace[pace.name]),
-      if (effort != null) _Row(fields.hostEffort, value: t.activities.hostEffort[effort.name]),
       if (activity.supervision.hostsRequired > 0) _Row(fields.hosts, value: '${activity.supervision.hostsRequired}'),
-      if (activity.supervision.crossSupervision) _Row(fields.crossSupervision, value: fields.yes),
-      if (activity.place.locations.isNotEmpty)
-        _Row(fields.locations, tags: [for (final l in activity.place.locations) t.user.location[l.name]!]),
       if (activity.place.seasons.isNotEmpty)
         _Row(fields.seasons, tags: [for (final s in activity.place.seasons) t.activities.season[s.name]!]),
       if (activity.pedagogy.goals.isNotEmpty)
         _Row(fields.goals, tags: [for (final tag in activity.pedagogy.goals) tag.name]),
-      if (activity.pedagogy.idealFor.isNotEmpty)
-        _Row(fields.idealFor, tags: [for (final tag in activity.pedagogy.idealFor) tag.name]),
     ];
 
     return Column(

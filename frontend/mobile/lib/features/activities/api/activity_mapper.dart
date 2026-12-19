@@ -4,7 +4,7 @@ import 'package:ajil/core/files/file_url_resolver.dart';
 import 'package:ajil/features/activities/api/step_mapper.dart';
 import 'package:ajil/features/activities/models/activity.dart';
 import 'package:ajil/features/activities/models/catalogue_filters.dart';
-import 'package:ajil/features/user/models/user.dart';
+import 'package:ajil/features/activities/models/step.dart';
 
 int _intOf(Object? value) => (value as num?)?.toInt() ?? 0;
 
@@ -80,47 +80,54 @@ class ActivityMapper implements EntityMapper<ActivityData> {
   static const _steps = StepMapper();
   static const _materials = ActivityMaterialMapper();
   static const _workshops = ActivityWorkshopMapper();
-  static const _documents = StepResourceMapper();
+  static const _files = StepResourceMapper();
   static const _tags = ActivityTagMapper();
   static const _safety = SafetyInstructionMapper();
 
+  // Its steps, materials, stations and files point at it: they are read through `_via_`.
+  static const _stepsVia = 'activities_steps_via_activity';
+  static const _materialsVia = 'activities_materials_via_activity';
+  static const _workshopsVia = 'activities_workshops_via_activity';
+  static const _filesVia = 'activities_files_via_activity';
+
   @override
   List<String> get relations => [
-    'steps',
-    for (final relation in _steps.relations) 'steps.$relation',
-    'materials',
-    for (final relation in _materials.relations) 'materials.$relation',
-    'workshops',
-    for (final relation in _workshops.relations) 'workshops.$relation',
-    'documents',
-    'theme_tags',
-    'imaginary_tags',
-    'goal_tags',
-    'ideal_for_tags',
+    _stepsVia,
+    for (final relation in _steps.relations) '$_stepsVia.$relation',
+    _materialsVia,
+    for (final relation in _materials.relations) '$_materialsVia.$relation',
+    _workshopsVia,
+    for (final relation in _workshops.relations) '$_workshopsVia.$relation',
+    _filesVia,
+    'tags',
     'safety_instructions',
   ];
 
   @override
   ActivityData toEntity(Payload payload, FileUrlResolver files) {
-    List<ActivityTag> tags(String relation) => toEntities(payload, relation, _tags, files);
+    // One relation holds every tag: each family takes those of its kind.
+    final allTags = toEntities(payload, 'tags', _tags, files);
+    List<ActivityTag> tags(TagType type) => [
+      for (final tag in allTags)
+        if (tag.type == type) tag,
+    ];
 
     return ActivityData(
       id: payload['id'] as String,
       name: (payload['name'] as String?) ?? '',
       summary: (payload['summary'] as String?) ?? '',
       description: (payload['description'] as String?) ?? '',
+      notes: (payload['notes'] as String?) ?? '',
       state: enumOf(ActivityState.values, payload['state']) ?? ActivityState.draft,
       user: (payload['user'] as String?) ?? '',
       visualUrl: urlOfColumn(payload, 'visual', files),
-      gatherDuration: _intOf(payload['gather_duration']),
       classification: ActivityClassification(
         format: enumOf(ActivityFormat.values, payload['format']),
-        practices: enumsOf(ActivityPractice.values, payload['practices']),
-        themes: tags('theme_tags'),
+        themes: tags(TagType.theme),
       ),
       imaginary: ActivityImaginary(
         rule: enumOf(ImaginaryRule.values, payload['imaginary_rule']),
-        universes: tags('imaginary_tags'),
+        universes: tags(TagType.imaginary),
       ),
       audience: ActivityAudience(
         ageMin: rangeEndOf(payload['age_min']),
@@ -129,24 +136,28 @@ class ActivityMapper implements EntityMapper<ActivityData> {
         participantsMax: rangeEndOf(payload['participants_max']),
         childrenPace: enumOf(ChildrenPace.values, payload['children_pace']),
       ),
-      supervision: ActivitySupervision(
-        hostEffort: enumOf(HostEffort.values, payload['host_effort']),
-        hostsRequired: _intOf(payload['recommended_hosts_numbers']),
-        crossSupervision: (payload['cross_supervision'] as bool?) ?? false,
-      ),
+      supervision: ActivitySupervision(hostsRequired: _intOf(payload['recommended_hosts_numbers'])),
       place: ActivityPlace(
         indoor: (payload['indoor'] as bool?) ?? false,
         outdoor: (payload['outdoor'] as bool?) ?? false,
-        locations: enumsOf(Location.values, payload['locations']),
         seasons: enumsOf(Season.values, payload['seasons']),
       ),
       safety: toEntities(payload, 'safety_instructions', _safety, files),
-      pedagogy: ActivityPedagogy(goals: tags('goal_tags'), idealFor: tags('ideal_for_tags')),
-      steps: toEntities(payload, 'steps', _steps, files),
-      materials: toEntities(payload, 'materials', _materials, files),
-      workshops: toEntities(payload, 'workshops', _workshops, files),
-      documents: toEntities(payload, 'documents', _documents, files),
+      pedagogy: ActivityPedagogy(goals: tags(TagType.goal)),
+      steps: inStepOrder(toEntities(payload, _stepsVia, _steps, files)),
+      materials: byName(toEntities(payload, _materialsVia, _materials, files), (material) => material.name),
+      workshops: byName(toEntities(payload, _workshopsVia, _workshops, files), (workshop) => workshop.name),
+      documents: byName(_documentsOf(payload, files), (document) => document.name),
     );
+  }
+
+  /// Its own files, to print before running it: those naming no step. A step's are read with it.
+  List<StepResource> _documentsOf(Payload payload, FileUrlResolver files) {
+    final records = ((payload['expand'] as Map?)?[_filesVia] as List?) ?? const [];
+    return [
+      for (final record in records)
+        if ((((record as Map)['step'] as String?) ?? '').isEmpty) _files.toEntity(Payload.from(record), files),
+    ];
   }
 
   @override
@@ -177,8 +188,8 @@ List<FilterNode> _anyOf(String column, FilterOperator operator, List<Enum> value
 
 /// The catalogue's search and filters as the backend reads them, every one of them required.
 ///
-/// A multiple select is compared through `:each`: `locations ?= 'PARK'` compares the whole stored
-/// list and matches nothing, where `locations:each ?= 'PARK'` matches an activity holding it.
+/// A multiple select is compared through `:each`: `seasons ?= 'SUMMER'` compares the whole stored
+/// list and matches nothing, where `seasons:each ?= 'SUMMER'` matches an activity holding it.
 FilterGroup catalogueFilterOf(CatalogueFilters filters, String search) {
   final searched = search.trim();
 
@@ -191,9 +202,8 @@ FilterGroup catalogueFilterOf(CatalogueFilters filters, String search) {
       ]),
     ..._rangesOverlap('participants_min', 'participants_max', filters.participantsMin, filters.participantsMax),
     if (filters.placeKind case final kind?) Filter(_placeKindColumns[kind]!, true, operator: FilterOperator.equals),
-    ..._anyOf('locations:each', FilterOperator.anyEquals, filters.locations),
     ..._anyOf('format', FilterOperator.equals, filters.formats),
-    ..._anyOf('practices:each', FilterOperator.anyEquals, filters.practices),
+    if (filters.themes.isNotEmpty) Filter('tags:each', filters.themes, operator: FilterOperator.anyEquals),
     if (filters.childrenPace case final pace?)
       Filter('children_pace', constantOf(pace), operator: FilterOperator.equals),
   ]);

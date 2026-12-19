@@ -98,6 +98,7 @@ class ActivityStep implements Identified {
     this.duration = 0,
     this.visualUrl = '',
     this.advice = '',
+    this.order = 0,
     this.materials = const [],
     this.resources = const [],
     this.tips = const [],
@@ -125,12 +126,31 @@ class ActivityStep implements Identified {
   /// Rich text: advice written for this activity, where [tips] are the catalogue's.
   final String advice;
 
+  /// Its place in the activity, from 0.
+  final int order;
+
   /// The activity's own, recalled here.
   final List<ActivityMaterial> materials;
   final List<StepResource> resources;
   final List<StepTip> tips;
   final List<StepStation> stations;
 }
+
+/// The steps in the order the activity runs them; two of the same order keep the order they came in.
+List<ActivityStep> inStepOrder(List<ActivityStep> steps) {
+  // `List.sort` is not stable: the place each came in settles a tie.
+  final placed = steps.indexed.toList()
+    ..sort((a, b) {
+      final byOrder = a.$2.order.compareTo(b.$2.order);
+      return byOrder != 0 ? byOrder : a.$1.compareTo(b.$1);
+    });
+  return [for (final (_, step) in placed) step];
+}
+
+/// A list of records the activity holds, by name: materials, stations and files have no order of
+/// their own, only steps do.
+List<T> byName<T>(List<T> items, String Function(T item) nameOf) =>
+    [...items]..sort((a, b) => nameOf(a).toLowerCase().compareTo(nameOf(b).toLowerCase()));
 
 /// Whether a step has advice to show: the catalogue's tips, or its own.
 bool hasAdvice(ActivityStep step) => step.tips.isNotEmpty || !isBlankHtml(step.advice);

@@ -1,21 +1,18 @@
 import {
     ActivitiesChildrenPaceOptions,
     ActivitiesFormatOptions,
-    ActivitiesHostEffortOptions,
     ActivitiesImaginaryRuleOptions,
-    ActivitiesLocationsOptions,
-    ActivitiesPracticesOptions,
     ActivitiesSeasonsOptions,
     ActivitiesStateOptions,
-    type ActivitiesDocumentsResponse,
     type ActivitiesResponse,
     type HTMLString,
     type CatalogSafetyInstructionsResponse,
 } from "@/backend/schema.g";
 import { distinctById, type Entity } from "@chapelure/core";
 import type { ActivityMaterialData } from "@features/activities/models/material";
-import { StepKind, type ActivityResourceData, type ActivityStepData, type ActivityTipData } from "@features/activities/models/step";
-import { ActivityTagType, type ActivityTagData } from "@features/activities/models/tag";
+import type { ActivityFileData } from "@features/activities/models/file";
+import { StepKind, type ActivityStepData, type ActivityTipData } from "@features/activities/models/step";
+import type { ActivityTagData } from "@features/activities/models/tag";
 import type { ActivityWorkshopData } from "@features/activities/models/workshop";
 
 // ── The activity ────────────────────────────────────────────────────────────────────────────
@@ -26,7 +23,9 @@ import type { ActivityWorkshopData } from "@features/activities/models/workshop"
  * sheet template reads. `api/activity.mapper.ts` is what flattens the families back into
  * columns (ADR 0015).
  *
- * `steps`, `materials`, `workshops` and `documents` are the records themselves, not their ids.
+ * `steps`, `materials`, `workshops` and `documents` are the records themselves, read from the
+ * records that point at the activity: the activity does not list them (ADR 0041). The steps are
+ * in their `order`, the others by name (`byName`).
  */
 export type ActivityData = Pick<ActivitiesResponse,
     'id' | 'created' | 'updated' | 'collectionId' | 'collectionName'
@@ -39,8 +38,8 @@ export type ActivityData = Pick<ActivitiesResponse,
     visualBrief: string;
     /** The Confluence page id of the fiche it was imported from; empty when written here. */
     sourceId: string;
-    /** Minutes of « Rassembler le matériel », the step the app makes from the material list. */
-    gatherDuration: number;
+    /** Anything else worth knowing to run it, in free text: variants, supervision, requirements. */
+    notes: HTMLString;
 
     classification: ActivityClassification;
     imaginary: ActivityImaginary;
@@ -53,19 +52,9 @@ export type ActivityData = Pick<ActivitiesResponse,
     steps: ActivityStepData[];
     materials: ActivityMaterialData[];
     workshops: ActivityWorkshopData[];
-    documents: ActivityDocumentData[];
+    /** Its own files, to print before running it: the files that name no step. */
+    documents: ActivityFileData[];
 };
-
-/**
- * A file of the activity's own, to print before running it, that belongs to no step. Read and
- * picked as a step's resource is: see `document.mapper.ts` for the two sides of `file`.
- */
-export type ActivityDocumentData = Entity<Omit<ActivitiesDocumentsResponse, 'file'>, {
-    /** Where the stored file can be read; a picked file's preview until the save stores it. */
-    url: string;
-    /** The picked file, on its way up. Set on a create and never after. */
-    file?: File;
-}>;
 
 /** The summary stays a pitch; the description holds the rest. The collection refuses longer. */
 export const SUMMARY_MAX_LENGTH = 300;
@@ -75,18 +64,14 @@ export type ActivityState = ActivitiesStateOptions;
 
 // ── Classification ──────────────────────────────────────────────────────────────────────────
 
-/** What sorts an activity: its format, the practices of a workshop, and its stable subject. */
+/** What sorts an activity: its format, and its subjects — a workshop's practices among them. */
 export interface ActivityClassification {
     format: ActivityFormat | null;
-    practices: ActivityPractice[];
     themes: ActivityTagData[];
 }
 
 export const ActivityFormat = ActivitiesFormatOptions;
 export type ActivityFormat = ActivitiesFormatOptions;
-
-export const ActivityPractice = ActivitiesPracticesOptions;
-export type ActivityPractice = ActivitiesPracticesOptions;
 
 // ── Imaginary ───────────────────────────────────────────────────────────────────────────────
 
@@ -108,8 +93,6 @@ export interface ActivityAudience {
     participantsMin: number;
     participantsMax: number;
     childrenPace: ChildrenPace | null;
-    /** How durations and rules adapt to each age range. */
-    ageVariants: HTMLString;
 }
 
 export const ChildrenPace = ActivitiesChildrenPaceOptions;
@@ -150,18 +133,11 @@ export function columnOf(value: RangeEnd | undefined): number {
 
 // ── Supervision ─────────────────────────────────────────────────────────────────────────────
 
-/** What running the activity asks of the adults. */
+/** What running the activity asks of the adults. Anything finer than a count goes in the notes. */
 export interface ActivitySupervision {
-    hostEffort: HostEffort | null;
     /** Entered by the author until the supervision referential can compute it. */
     hostsRequired: number;
-    /** Whether an adult has to watch over every workshop, beyond those holding one. */
-    crossSupervision: boolean;
-    notes: HTMLString;
 }
-
-export const HostEffort = ActivitiesHostEffortOptions;
-export type HostEffort = ActivitiesHostEffortOptions;
 
 // ── Place ───────────────────────────────────────────────────────────────────────────────────
 
@@ -169,15 +145,8 @@ export type HostEffort = ActivitiesHostEffortOptions;
 export interface ActivityPlace {
     indoor: boolean;
     outdoor: boolean;
-    /** Background detail — does not replace the two flags above. */
-    locations: ActivityLocation[];
-    /** What is indispensable: space, ground, water, accessibility… */
-    conditions: HTMLString;
     seasons: ActivitySeason[];
 }
-
-export const ActivityLocation = ActivitiesLocationsOptions;
-export type ActivityLocation = ActivitiesLocationsOptions;
 
 export const ActivitySeason = ActivitiesSeasonsOptions;
 export type ActivitySeason = ActivitiesSeasonsOptions;
@@ -196,35 +165,23 @@ export type SafetyInstructionData = Entity<CatalogSafetyInstructionsResponse>;
 
 // ── Pedagogy ────────────────────────────────────────────────────────────────────────────────
 
-/** What the activity is good for, as the animator would say it, and what it develops. */
+/** What the activity is good for, as the animator would say it. */
 export interface ActivityPedagogy {
     goals: ActivityTagData[];
-    idealFor: ActivityTagData[];
-    development: Record<DevelopmentAxis, ActivityTagData[]>;
-}
-
-/** The six developmental axes, each a kind of tag. */
-export const DEVELOPMENT_AXES = [
-    ActivityTagType.DEVELOP_PHYSICAL,
-    ActivityTagType.DEVELOP_INTELLECTUAL,
-    ActivityTagType.DEVELOP_AFFECT,
-    ActivityTagType.DEVELOP_SOCIAL,
-    ActivityTagType.DEVELOP_MORAL,
-    ActivityTagType.DEVELOP_SPIRITUAL,
-] as const;
-export type DevelopmentAxis = typeof DEVELOPMENT_AXES[number];
-
-/** Every axis, with no tag yet. */
-export function emptyDevelopment(): Record<DevelopmentAxis, ActivityTagData[]> {
-    return Object.fromEntries(
-        DEVELOPMENT_AXES.map(axis => [axis, [] as ActivityTagData[]]),
-    ) as Record<DevelopmentAxis, ActivityTagData[]>;
 }
 
 // ── What the steps add up to ────────────────────────────────────────────────────────────────
 
+/**
+ * A list of records the activity holds by name, as both apps show it: materials, stations and
+ * files have no order of their own, only steps do.
+ */
+export function byName<T extends { name: string }>(items: T[]): T[] {
+    return items.toSorted((a, b) => a.name.localeCompare(b.name));
+}
+
 /** Every resource attached to an activity's steps, each once, in first-use order. */
-export function resourcesOf(activity: ActivityData | null | undefined): ActivityResourceData[] {
+export function resourcesOf(activity: ActivityData | null | undefined): ActivityFileData[] {
     return distinctById((activity?.steps ?? []).flatMap(step => step.resources ?? []));
 }
 
@@ -235,7 +192,7 @@ export function tipsOf(activity: ActivityData | null | undefined): ActivityTipDa
 
 /** The durations the sheet shows, in minutes. */
 export interface ActivityTiming {
-    /** Before the children arrive: gathering the material, then the steps preparing the game. */
+    /** Before the children arrive: the steps preparing the game. */
     preparation: number;
     /** Every other step, from gathering the children to the conclusion. */
     play: number;
@@ -243,12 +200,9 @@ export interface ActivityTiming {
     total: number;
 }
 
-/**
- * The activity's durations, as the sum of its steps' own. Gathering the material is a step the
- * app generates rather than one the author writes, so its duration is the activity's own.
- */
-export function timingOf(activity: Pick<ActivityData, 'steps' | 'gatherDuration'> | null | undefined): ActivityTiming {
-    const timing: ActivityTiming = { preparation: activity?.gatherDuration || 0, play: 0, total: 0 };
+/** The activity's durations, as the sum of its steps' own. */
+export function timingOf(activity: Pick<ActivityData, 'steps'> | null | undefined): ActivityTiming {
+    const timing: ActivityTiming = { preparation: 0, play: 0, total: 0 };
 
     for (const step of activity?.steps ?? []) {
         const minutes = step.duration || 0;

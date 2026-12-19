@@ -18,7 +18,6 @@
         "open": "Filter activities",
         "both": "All",
         "ageBrackets": "{count} age brackets",
-        "locations": "{count} places",
         "age": {
             "from": "{min} years and up",
             "upTo": "Up to {max} years",
@@ -44,18 +43,14 @@
     },
     "fields": {
         "format": "Format",
-        "practices": "Practice (workshop)",
         "imaginaryRule": "Imaginary rule",
         "age": "Age",
         "participants": "Recommended group size",
         "childrenPace": "Children's pace",
-        "hostEffort": "Leader involvement",
         "hosts": "Leaders required",
-        "crossSupervision": "Supervision across stations",
         "place": "Place",
         "indoor": "Indoor",
         "outdoor": "Outdoor",
-        "locations": "Detailed location",
         "seasons": "Seasons",
         "safetyInstructions": "Safety instructions",
         "preparationTime": "Preparation time",
@@ -63,36 +58,20 @@
         "totalTime": "Total time",
         "themes": "Theme",
         "universes": "Imaginary",
-        "goals": "Pedagogical tags",
-        "idealFor": "Ideal for…",
-        "yes": "Yes"
+        "goals": "Pedagogical tags"
     },
     "format(map)": {
         "smallGame": "Small game",
         "bigGame": "Big game",
         "workshop": "Workshop"
     },
-    "practice(map)": {
-        "manualCreation": "Crafts",
-        "expression": "Expression",
-        "cooking": "Cooking",
-        "observation": "Observation",
-        "music": "Music",
-        "experimentation": "Experimentation"
-    },
     "imaginaryRule(map)": {
-        "none": "No imaginary needed",
         "adaptable": "Adaptable setting",
         "required": "Imaginary required"
     },
     "childrenPace(map)": {
         "calm": "Calm",
         "dynamic": "Lively"
-    },
-    "hostEffort(map)": {
-        "low": "Low",
-        "medium": "Medium",
-        "high": "High"
     },
     "season(map)": {
         "autumn": "Autumn",
@@ -118,6 +97,7 @@
         "preparation": "Preparation and materials",
         "preparationHint": "Materials, set-up and resources",
         "details": "Details",
+        "notes": "Notes",
         "more": "Show more",
         "less": "Show less",
         "steps": "Steps",
@@ -125,7 +105,6 @@
         "documents": "Documents to print",
         "adults": "{count} adult(s)",
         "workshopIndex": "Station {current} / {total}",
-        "workshopMaterials": "Station materials",
         "workshopMaterials": "Station materials",
         "quantity": "Quantity",
         "openResource": "Open the resource"

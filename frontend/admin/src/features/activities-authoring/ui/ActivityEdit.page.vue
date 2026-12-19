@@ -17,7 +17,6 @@ import { Button } from '@chapelure/ui/shadcn/button';
 import { Card, CardContent } from '@chapelure/ui/shadcn/card';
 import { Checkbox } from '@chapelure/ui/shadcn/checkbox';
 import { Input } from '@chapelure/ui/shadcn/input';
-import { InputGroup, InputGroupAddon, InputGroupInput } from '@chapelure/ui/shadcn/input-group';
 import { Label } from '@chapelure/ui/shadcn/label';
 import { NativeSelect, NativeSelectOption } from '@chapelure/ui/shadcn/native-select';
 import { Spinner } from '@chapelure/ui/shadcn/spinner';
@@ -29,8 +28,6 @@ import {
     ActivityFormat,
     ActivityState,
     ChildrenPace,
-    DEVELOPMENT_AXES,
-    HostEffort,
     ImaginaryRule,
     SUMMARY_MAX_LENGTH,
 } from '@features/activities/models/activity';
@@ -57,6 +54,7 @@ import {
     ListOrderedIcon,
     MapPinIcon,
     MessageSquareIcon,
+    NotebookPenIcon,
     PackageOpenIcon,
     PenIcon,
     PrinterIcon,
@@ -91,12 +89,8 @@ const {
     participantsMin,
     participantsMax,
     participantsLabel,
-    practiceOptions,
-    practices,
     seasonOptions,
     seasons,
-    locationOptions,
-    locations,
     timing,
     stepTips,
     errors,
@@ -140,6 +134,7 @@ function preparationEntry(key: string, label: string, icon: Component): SectionE
 const sections: SectionEntry[] = [
     { key: 'informations', label: 'activities.families.informations', icon: LibraryIcon, anchor: 'section-informations' },
     { key: 'description', label: 'activities.authoring.description', icon: ScrollTextIcon, anchor: 'section-description' },
+    { key: 'notes', label: 'activities.fields.notes', icon: NotebookPenIcon, anchor: 'section-notes' },
     {
         key: 'families',
         label: 'activities.authoring.navigation.families',
@@ -183,7 +178,6 @@ async function openSections() {
 const formats = Object.values(ActivityFormat);
 const imaginaryRules = Object.values(ImaginaryRule);
 const childrenPaces = Object.values(ChildrenPace);
-const hostEfforts = Object.values(HostEffort);
 
 // A modal edits a copy, so a new record joins the activity only once confirmed. Either way,
 // nothing is written until the activity is saved.
@@ -303,6 +297,15 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
                         <FieldError :error="errors.get('description')" />
                     </Panel>
 
+                    <Panel id="section-notes" class="scroll-mt-16">
+                        <h2 class="text-2xl flex items-center gap-2">
+                            <NotebookPenIcon class="text-muted-foreground" /> {{ $t('activities.fields.notes') }}
+                        </h2>
+                        <p class="text-sm text-muted-foreground">{{ $t('activities.authoring.notesHint') }}</p>
+                        <TextEditor v-model="activity.notes" class="min-h-32" />
+                        <FieldError :error="errors.get('notes')" />
+                    </Panel>
+
                     <!-- An optional select's "none" is null here; the mapper writes it as the empty string PocketBase stores. -->
                     <Panel id="section-families" class="scroll-mt-16">
                         <Tabs v-model="familyTab">
@@ -385,15 +388,11 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
                                             </NativeSelectOption>
                                         </NativeSelect>
                                     </Field>
-                                    <Field label="activities.tagType.THEME" :error="errors.get('theme_tags')">
+                                    <Field label="activities.tagType.THEME" :error="errors.get('tags')">
                                         <TagSelect :items="tagOptions.THEME" displayKey="name" keyBy="id"
                                             v-model="activity.classification.themes" />
                                     </Field>
                                 </div>
-                                <Field label="activities.fields.practices" :error="errors.get('practices')">
-                                    <MultiSelect :items="practiceOptions" displayKey="label" keyBy="value"
-                                        v-model="practices" />
-                                </Field>
                             </TabsContent>
 
                             <TabsContent value="imaginary" class="flex flex-col gap-4 p-3">
@@ -406,7 +405,7 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
                                             </NativeSelectOption>
                                         </NativeSelect>
                                     </Field>
-                                    <Field label="activities.tagType.IMAGINARY" :error="errors.get('imaginary_tags')">
+                                    <Field label="activities.tagType.IMAGINARY">
                                         <TagSelect :items="tagOptions.IMAGINARY" displayKey="name" keyBy="id"
                                             v-model="activity.imaginary.universes" />
                                     </Field>
@@ -439,33 +438,13 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
                                         </NativeSelect>
                                     </Field>
                                 </div>
-                                <Field label="activities.fields.ageVariants" :error="errors.get('age_variants')">
-                                    <TextEditor v-model="activity.audience.ageVariants" class="min-h-24" />
-                                </Field>
                             </TabsContent>
 
                             <TabsContent value="supervision" class="flex flex-col gap-4 p-3">
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <Field label="activities.fields.hostEffort" :error="errors.get('host_effort')">
-                                        <NativeSelect class="w-full" v-model="activity.supervision.hostEffort">
-                                            <NativeSelectOption :value="null">{{ $t('activities.fields.unset') }}</NativeSelectOption>
-                                            <NativeSelectOption v-for="value in hostEfforts" :key="value" :value="value">
-                                                {{ $t(`activities.hostEffort.${value}`) }}
-                                            </NativeSelectOption>
-                                        </NativeSelect>
-                                    </Field>
-                                    <Field label="activities.fields.hosts" :error="errors.get('recommended_hosts_numbers')">
-                                        <Input type="number" min="0"
-                                            :aria-invalid="!!errors.get('recommended_hosts_numbers') || undefined"
-                                            v-model.number="activity.supervision.hostsRequired" />
-                                    </Field>
-                                </div>
-                                <Label class="font-normal">
-                                    <Checkbox v-model="activity.supervision.crossSupervision" />
-                                    {{ $t('activities.fields.crossSupervision') }}
-                                </Label>
-                                <Field label="activities.fields.supervisionNotes" :error="errors.get('supervision_notes')">
-                                    <TextEditor v-model="activity.supervision.notes" class="min-h-24" />
+                                <Field label="activities.fields.hosts" :error="errors.get('recommended_hosts_numbers')" class="md:w-64">
+                                    <Input type="number" min="0"
+                                        :aria-invalid="!!errors.get('recommended_hosts_numbers') || undefined"
+                                        v-model.number="activity.supervision.hostsRequired" />
                                 </Field>
                             </TabsContent>
 
@@ -484,33 +463,13 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
                                     <MultiSelect :items="seasonOptions" displayKey="label" keyBy="value"
                                         v-model="seasons" />
                                 </Field>
-                                <Field label="activities.fields.locations" :error="errors.get('locations')">
-                                    <MultiSelect :items="locationOptions" displayKey="label" keyBy="value"
-                                        v-model="locations" />
-                                </Field>
-                                <Field label="activities.fields.conditions" :error="errors.get('conditions')">
-                                    <TextEditor v-model="activity.place.conditions" class="min-h-24" />
-                                </Field>
                             </TabsContent>
 
                             <TabsContent value="pedagogy" class="flex flex-col gap-4 p-3">
-                                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                                    <Field label="activities.tagType.GOAL" :error="errors.get('goal_tags')">
-                                        <TagSelect :items="tagOptions.GOAL" displayKey="name" keyBy="id"
-                                            v-model="activity.pedagogy.goals" />
-                                    </Field>
-                                    <Field label="activities.tagType.IDEAL_FOR" :error="errors.get('ideal_for_tags')">
-                                        <TagSelect :items="tagOptions.IDEAL_FOR" displayKey="name" keyBy="id"
-                                            v-model="activity.pedagogy.idealFor" />
-                                    </Field>
-                                    <Field v-for="axis in DEVELOPMENT_AXES" :key="axis"
-                                        :label="`activities.tagType.${axis}`">
-                                        <TagSelect :items="tagOptions[axis]" displayKey="name" keyBy="id"
-                                            v-model="activity.pedagogy.development[axis]" />
-                                    </Field>
-                                </div>
-                                <!-- The six axes share one relation, so its error shows once, under all of them. -->
-                                <FieldError :error="errors.get('development_tags')" />
+                                <Field label="activities.tagType.GOAL">
+                                    <TagSelect :items="tagOptions.GOAL" displayKey="name" keyBy="id"
+                                        v-model="activity.pedagogy.goals" />
+                                </Field>
                             </TabsContent>
                         </Tabs>
                     </Panel>
@@ -554,13 +513,6 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
                             </TabsList>
 
                             <TabsContent value="materials" class="flex flex-col gap-2 p-3">
-                                <!-- Gathering the material counts in the preparation time, beside the steps preparing the game. -->
-                                <Field label="activities.fields.gatherDuration" :error="errors.get('gather_duration')" class="md:w-64">
-                                    <InputGroup>
-                                        <InputGroupInput type="number" min="0" v-model.number="activity.gatherDuration" />
-                                        <InputGroupAddon align="inline-end">{{ $t('activities.authoring.steps.minutes') }}</InputGroupAddon>
-                                    </InputGroup>
-                                </Field>
                                 <MaterialsSelection v-model="activity.materials" :activity-id="activity.id" @add="addMaterial" @create="createMaterial"
                                     @remove="removeMaterial" />
                                 <FieldError :error="errors.get('materials')" />
@@ -586,7 +538,7 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
 
                             <TabsContent value="documents" class="flex flex-col gap-2 p-3">
                                 <p class="text-sm text-muted-foreground">{{ $t('activities.authoring.documents.hint') }}</p>
-                                <ResourcesSelection v-model="activity.documents" :owner="{ activity: activity.id }" />
+                                <ResourcesSelection v-model="activity.documents" />
                                 <FieldError :error="errors.get('documents')" />
                             </TabsContent>
                         </Tabs>

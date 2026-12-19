@@ -61,7 +61,7 @@ Signing in and the onboarding are not in the wireframes; they come from the earl
 ## Onboarding
 
 **Once, at the first sign-in, before anything else**: the user picks the catalogue's default
-filters — ages, number of children, places. *Enregistrer* keeps them, *Plus tard* keeps nothing.
+filters — ages and number of children. *Enregistrer* keeps them, *Plus tard* keeps nothing.
 Either way it is not shown again, and the defaults can be changed later in
 [*Mes préférences*](#my-preferences).
 

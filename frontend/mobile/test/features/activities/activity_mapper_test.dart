@@ -3,7 +3,6 @@ import 'package:ajil/features/activities/api/activity_mapper.dart';
 import 'package:ajil/features/activities/models/activity.dart';
 import 'package:ajil/features/activities/models/catalogue_filters.dart';
 import 'package:ajil/features/activities/models/step.dart';
-import 'package:ajil/features/user/models/user.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fake_crud.dart';
@@ -14,20 +13,20 @@ ActivityData read(Map<String, dynamic> payload) => mapper.toEntity({'id': 'a1', 
 
 void main() {
   group('reading an activity', () {
-    test('asks for every nested relation its steps, materials and workshops need', () {
+    test('asks for the records pointing at it, and every nested relation they need', () {
       expect(
         mapper.relations,
         containsAll([
-          'steps',
-          'steps.materials',
-          'steps.materials.material',
-          'steps.resources',
-          'steps.tips',
-          'steps.workshops',
-          'materials.material',
-          'workshops.materials.material',
-          'documents',
-          'theme_tags',
+          'activities_steps_via_activity',
+          'activities_steps_via_activity.materials',
+          'activities_steps_via_activity.materials.material',
+          'activities_steps_via_activity.activities_files_via_step',
+          'activities_steps_via_activity.tips',
+          'activities_steps_via_activity.workshops',
+          'activities_materials_via_activity.material',
+          'activities_workshops_via_activity.materials.material',
+          'activities_files_via_activity',
+          'tags',
           'safety_instructions',
         ]),
       );
@@ -37,16 +36,12 @@ void main() {
       final activity = read({
         'format': 'BIG_GAME',
         'children_pace': 'DYNAMIC',
-        'practices': ['MANUAL_CREATION', 'MUSIC'],
-        'locations': ['PARK', 'FOREST'],
         'indoor': true,
         'recommended_hosts_numbers': 2,
       });
 
       expect(activity.classification.format, ActivityFormat.bigGame);
       expect(activity.audience.childrenPace, ChildrenPace.dynamic);
-      expect(activity.classification.practices, [ActivityPractice.manualCreation, ActivityPractice.music]);
-      expect(activity.place.locations, [Location.park, Location.forest]);
       expect(activity.place.indoor, isTrue);
       expect(activity.supervision.hostsRequired, 2);
     });
@@ -54,12 +49,12 @@ void main() {
     test('reads an unset choice, and one this version does not know, as none', () {
       final activity = read({
         'format': '',
-        'host_effort': 'EXTREME',
+        'children_pace': 'FRANTIC',
         'seasons': ['SUMMER', 'MONSOON'],
       });
 
       expect(activity.classification.format, isNull);
-      expect(activity.supervision.hostEffort, isNull);
+      expect(activity.audience.childrenPace, isNull);
       expect(activity.place.seasons, [Season.summer]);
     });
 
@@ -73,17 +68,15 @@ void main() {
 
     test('inlines expanded relations down to the file urls, and reads an unexpanded one as empty', () {
       final activity = read({
-        'steps': ['s1'],
-        'theme_tags': ['t1'],
+        'tags': ['t1'],
         'expand': {
-          'steps': [
+          'activities_steps_via_activity': [
             {
               'id': 's1',
               'kind': 'PREPARE',
               'duration': 15,
-              'resources': ['r1'],
               'expand': {
-                'resources': [
+                'activities_files_via_step': [
                   {'id': 'r1', 'name': 'Indices', 'file': 'indices.png'},
                 ],
                 'materials': [
@@ -107,7 +100,65 @@ void main() {
       expect(step.materials.single.name, 'Foulard');
       expect(step.materials.single.management, MaterialManagement.borrowed);
       expect(step.materials.single.quantity, 'un par équipe');
-      expect(activity.classification.themes, isEmpty, reason: 'theme_tags holds ids but was not expanded');
+      expect(activity.classification.themes, isEmpty, reason: 'tags holds ids but was not expanded');
+    });
+
+    test('reads each tag into the family of its kind', () {
+      final activity = read({
+        'expand': {
+          'tags': [
+            {'id': 'g', 'name': 'Coopérer', 'type': 'GOAL'},
+            {'id': 't', 'name': 'Cuisine', 'type': 'THEME'},
+            {'id': 'u', 'name': 'Pirates', 'type': 'IMAGINARY'},
+          ],
+        },
+      });
+
+      expect([for (final tag in activity.classification.themes) tag.id], ['t']);
+      expect([for (final tag in activity.imaginary.universes) tag.id], ['u']);
+      expect([for (final tag in activity.pedagogy.goals) tag.id], ['g']);
+    });
+
+    test('reads the steps in their order, and the materials, stations and files by name', () {
+      final activity = read({
+        'expand': {
+          'activities_steps_via_activity': [
+            {'id': 'second', 'kind': 'CUSTOM', 'order': 1},
+            {
+              'id': 'first',
+              'kind': 'PREPARE',
+              'order': 0,
+              'expand': {
+                'activities_files_via_step': [
+                  {'id': 'r1', 'name': 'Plan'},
+                  {'id': 'r2', 'name': 'indices'},
+                ],
+              },
+            },
+          ],
+          'activities_workshops_via_activity': [
+            {'id': 'w1', 'name': 'Le laboratoire'},
+            {'id': 'w2', 'name': 'La forge'},
+          ],
+        },
+      });
+
+      expect([for (final step in activity.steps) step.id], ['first', 'second']);
+      expect([for (final file in activity.steps.first.resources) file.name], ['indices', 'Plan']);
+      expect([for (final workshop in activity.workshops) workshop.name], ['La forge', 'Le laboratoire']);
+    });
+
+    test('keeps as its documents the files naming no step', () {
+      final activity = read({
+        'expand': {
+          'activities_files_via_activity': [
+            {'id': 'f1', 'name': 'Feuille de score', 'step': 's1'},
+            {'id': 'f2', 'name': 'Carte', 'step': ''},
+          ],
+        },
+      });
+
+      expect([for (final document in activity.documents) document.name], ['Carte']);
     });
 
     test('reads the cover as its url, and no cover as no url', () {
@@ -115,18 +166,16 @@ void main() {
       expect(read({'id': 'a1', 'visual': ''}).visualUrl, isEmpty);
     });
 
-    test('reads a step\'s picture as its url, its own advice, and the time to gather the material', () {
+    test('reads a step\'s picture as its url and its own advice', () {
       final activity = read({
-        'gather_duration': 30,
         'expand': {
-          'steps': [
+          'activities_steps_via_activity': [
             {'id': 's1', 'kind': 'CUSTOM', 'visual': 'lancer.png', 'advice': '<p>Renvoyer lettre par lettre.</p>'},
             {'id': 's2', 'kind': 'CUSTOM', 'visual': ''},
           ],
         },
       });
 
-      expect(activity.gatherDuration, 30);
       expect(activity.steps.first.visualUrl, 'files/s1/lancer.png');
       expect(activity.steps.first.advice, '<p>Renvoyer lettre par lettre.</p>');
       expect(activity.steps.last.visualUrl, isEmpty);
@@ -135,7 +184,7 @@ void main() {
     test("reads a step's actions as text only, trimmed, and none when the column holds no list", () {
       final activity = read({
         'expand': {
-          'steps': [
+          'activities_steps_via_activity': [
             {
               'id': 's1',
               'kind': 'CUSTOM',
@@ -173,19 +222,13 @@ void main() {
       );
     });
 
-    test('compares a multiple select value by value, and any one chosen is enough', () {
-      expect(
-        expression(const CatalogueFilters(locations: [Location.park, Location.forest])),
-        "(locations:each?='PARK' || locations:each?='FOREST')",
-      );
+    test('compares the tags one by one, and any one theme chosen is enough', () {
+      expect(expression(const CatalogueFilters(themes: ['t1', 't2'])), "(tags:each?='t1' || tags:each?='t2')");
     });
 
     test('keeps the activities inside, or outside, as chosen', () {
       expect(expression(const CatalogueFilters(placeKind: PlaceKind.indoor)), 'indoor=true');
-      expect(
-        expression(const CatalogueFilters(placeKind: PlaceKind.outdoor, locations: [Location.lake])),
-        "outdoor=true && locations:each?='LAKE'",
-      );
+      expect(expression(const CatalogueFilters(placeKind: PlaceKind.outdoor)), 'outdoor=true');
     });
 
     test("keeps the children's pace chosen, and every pace for Tous", () {

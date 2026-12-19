@@ -2,8 +2,6 @@
 import Field from '@chapelure/ui/forms/Field.vue';
 import FieldError from '@chapelure/ui/forms/FieldError.vue';
 import TextEditor from '@chapelure/ui/forms/TextEditor.vue';
-import MultiSelect from '@chapelure/ui/inputs/MultiSelect.vue';
-import { optionsFor, optionsOf, valuesOf, type Option } from '@chapelure/ui/inputs/selection';
 import TagSelect from '@chapelure/ui/inputs/TagSelect.vue';
 import Modal from '@chapelure/ui/modals/Modal.vue';
 import { useDraftModal } from '@chapelure/ui/modals/useDraftModal';
@@ -16,12 +14,11 @@ import { NativeSelect, NativeSelectOption } from '@chapelure/ui/shadcn/native-se
 import { Textarea } from '@chapelure/ui/shadcn/textarea';
 import type { ActivityMaterialData } from '@features/activities/models/material';
 import type { ActivityWorkshopData } from '@features/activities/models/workshop';
-import { StepEndCriterion, StepKind, type ActivityStepData, type ActivityTipData } from '@features/activities/models/step';
+import { StepKind, type ActivityStepData, type ActivityTipData } from '@features/activities/models/step';
 import ResourcesSelection from '@features/activities-authoring/ui/ResourcesSelection.vue';
-import { joinDuration, splitDuration, stepProblems } from '@features/activities-authoring/models/step.edit';
+import { joinDuration, splitDuration } from '@features/activities-authoring/models/step.edit';
 import { CheckIcon, PlusIcon, TrashIcon, XIcon } from 'lucide-vue-next';
 import { computed } from 'vue';
-import { useI18n } from 'vue-i18n';
 
 /**
  * The activity's materials and stations, which a step recalls rather than owns, and the
@@ -36,18 +33,9 @@ const { materials = [], workshops = [], tips = [] } = defineProps<{
 // Writes nothing: confirming hands the edited copy back, and the activity's save writes it with
 // its files. A new step and an existing one open the same way.
 const controller = useModal<ActivityStepData>();
-const { show, confirm, cancel, data: step, errors } = useDraftModal(controller, stepProblems);
-
-const { t } = useI18n();
+const { show, confirm, cancel, data: step, errors } = useDraftModal(controller);
 
 const kinds = Object.values(StepKind);
-
-const endCriterionOptions = computed(() =>
-    optionsOf(Object.values(StepEndCriterion), value => t(`activities.steps.endCriterion.${value}`)));
-const endCriteria = computed<Option<StepEndCriterion>[]>({
-    get: () => optionsFor(endCriterionOptions.value, step.value.end_criteria ?? []),
-    set: picked => { step.value.end_criteria = valuesOf(picked); },
-});
 
 const hours = computed({
     get: () => splitDuration(step.value.duration).hours,
@@ -68,8 +56,12 @@ defineExpose<IEditModal<ActivityStepData>>({ show });
         </template>
         <div class="flex flex-col gap-4">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Field label="activities.steps.fields.title" class="md:col-span-2" :error="errors.get('title')">
-                    <Input type="text" v-model="step.title" />
+                <Field label="activities.steps.fields.kind" class="md:col-span-2" :error="errors.get('kind')">
+                    <NativeSelect class="w-full" v-model="step.kind">
+                        <NativeSelectOption v-for="value in kinds" :key="value" :value="value">
+                            {{ $t(`activities.steps.kind.${value}`) }}
+                        </NativeSelectOption>
+                    </NativeSelect>
                 </Field>
                 <Field label="activities.steps.fields.duration" :error="errors.get('duration')">
                     <ButtonGroup class="w-full">
@@ -84,12 +76,9 @@ defineExpose<IEditModal<ActivityStepData>>({ show });
                     </ButtonGroup>
                 </Field>
             </div>
-            <Field label="activities.steps.fields.kind" :error="errors.get('kind')">
-                <NativeSelect class="w-full" v-model="step.kind">
-                    <NativeSelectOption v-for="value in kinds" :key="value" :value="value">
-                        {{ $t(`activities.steps.kind.${value}`) }}
-                    </NativeSelectOption>
-                </NativeSelect>
+            <!-- The other kinds are named after their kind: confirming drops a title typed before the kind changed. -->
+            <Field v-if="step.kind === StepKind.CUSTOM" label="activities.steps.fields.title" :error="errors.get('title')">
+                <Input type="text" v-model="step.title" />
             </Field>
             <Field label="activities.steps.fields.description" :error="errors.get('description')">
                 <TextEditor v-model="step.description" class="min-h-32" />
@@ -111,14 +100,6 @@ defineExpose<IEditModal<ActivityStepData>>({ show });
                     {{ $t('activities.authoring.steps.addAction') }}
                 </Button>
             </Field>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Field label="activities.steps.fields.endCriteria" :error="errors.get('end_criteria')">
-                    <MultiSelect :items="endCriterionOptions" displayKey="label" keyBy="value" v-model="endCriteria" />
-                </Field>
-                <Field label="activities.steps.fields.endCriteriaOther" :error="errors.get('end_criteria_other')">
-                    <Input type="text" v-model="step.end_criteria_other" />
-                </Field>
-            </div>
             <Field label="activities.steps.fields.visualBrief" :error="errors.get('visual_brief')">
                 <Textarea v-model="step.visual_brief" />
             </Field>
@@ -136,7 +117,7 @@ defineExpose<IEditModal<ActivityStepData>>({ show });
                 <TagSelect :items="materials" displayKey="name" keyBy="id" v-model="step.materials" />
             </Field>
             <Field label="activities.steps.fields.resources.title">
-                <ResourcesSelection v-model="step.resources" :owner="{ step: step.id }" />
+                <ResourcesSelection v-model="step.resources" />
             </Field>
         </div>
         <FieldError :error="errors.global.value" />

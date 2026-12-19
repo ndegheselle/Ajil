@@ -2,9 +2,8 @@ import { CatalogTagsTypeOptions, type CatalogTagsResponse } from "@/backend/sche
 import type { Entity } from "@chapelure/core";
 
 /**
- * A tag an activity can carry: a theme, an imaginary universe, a pedagogical goal, a use it is
- * ideal for or a developmental keyword, told apart by `type` (ADR 0014). Tags are reference
- * data — an activity links them, it never writes them.
+ * A tag an activity can carry: a theme, an imaginary universe or a pedagogical goal, told apart
+ * by `type` (ADR 0014). Tags are reference data — an activity links them, it never writes them.
  */
 export type ActivityTagData = Entity<CatalogTagsResponse>;
 

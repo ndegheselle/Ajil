@@ -9,7 +9,7 @@ import {
     type ActivityWrite,
 } from '@features/activities-authoring/models/activity.edit';
 import { NO_CATALOGUE_EDITS } from '@features/activities-authoring/models/material.edit';
-import { aCatalogueMaterial, aDocument, aMaterial, anActivity, aPickedFile, aResource, aStep, aWorkshop } from '@tests';
+import { aCatalogueMaterial, aFile, aMaterial, anActivity, aPickedFile, aStep, aWorkshop } from '@tests';
 import { describe, expect, it } from 'vitest';
 
 /** The filters of the group, which is all this query ever builds — no nesting. */
@@ -91,7 +91,7 @@ const removing = (record: string, id: string) =>
 
 describe('activityWrites', () => {
     describe('a new activity', () => {
-        it('is created bare, before what points at it, and lists them in a last update', () => {
+        it('is created first, before every record pointing at it', () => {
             const link = aMaterial({ id: 'amt-1', activity: 'act-1' });
             const step = aStep({ id: 'stp-1', activity: 'act-1', materials: [link] });
             const workshop = aWorkshop({ id: 'wks-1', activity: 'act-1' });
@@ -106,8 +106,7 @@ describe('activityWrites', () => {
                 'create step',
                 'update activity',
             ]);
-            expect(writes[0]).toMatchObject({ data: { steps: [], materials: [], workshops: [] } });
-            expect(writes[4]).toMatchObject({ data: { steps: [step], materials: [link], workshops: [workshop] } });
+            expect(writes[3]).toMatchObject({ data: { id: 'stp-1', activity: 'act-1', order: 0 } });
         });
 
         it('creates a station before a step naming it', () => {
@@ -119,31 +118,23 @@ describe('activityWrites', () => {
             expect(summary(writes)).toEqual(['create activity', 'create workshop', 'create step', 'update activity']);
         });
 
-        it('creates a step without its files, then lists them once they are created', () => {
-            // A file points at its step, and a step can only list a file that exists.
-            const resource = aResource({ id: 'res-1', step: 'stp-1', file: aPickedFile() });
-            const step = aStep({ id: 'stp-1', resources: [resource] });
+        it('creates a file once the step it points at exists, naming the step and the activity', () => {
+            const picked = aFile({ id: 'fil-1', activity: '', step: '', file: aPickedFile() });
+            const step = aStep({ id: 'stp-1', resources: [picked] });
 
-            const writes = activityWrites(null, anActivity({ steps: [step] }));
+            const writes = activityWrites(null, anActivity({ id: 'act-1', steps: [step] }));
 
-            expect(summary(writes)).toEqual([
-                'create activity',
-                'create step',
-                'create resource',
-                'update step',
-                'update activity',
-            ]);
-            expect(writes[1]).toMatchObject({ data: { resources: [] } });
-            expect(writes[3]).toEqual({ record: 'step', kind: 'update', id: 'stp-1', data: { id: 'stp-1', resources: [resource] } });
+            expect(summary(writes)).toEqual(['create activity', 'create step', 'create file', 'update activity']);
+            expect(writes[2]).toMatchObject({ data: { id: 'fil-1', activity: 'act-1', step: 'stp-1' } });
         });
 
-        it('creates a document with its file once the activity exists, before the update listing it', () => {
-            const document = aDocument({ id: 'doc-1', activity: 'act-1', file: aPickedFile('map.pdf', 'application/pdf') });
+        it('creates a document as a file of the activity naming no step', () => {
+            const picked = aFile({ id: 'fil-1', activity: '', step: 'stale', file: aPickedFile('map.pdf', 'application/pdf') });
 
-            const writes = activityWrites(null, anActivity({ id: 'act-1', documents: [document] }));
+            const writes = activityWrites(null, anActivity({ id: 'act-1', documents: [picked] }));
 
-            expect(summary(writes)).toEqual(['create activity', 'create document', 'update activity']);
-            expect(writes[2]).toMatchObject({ data: { documents: [document] } });
+            expect(summary(writes)).toEqual(['create activity', 'create file', 'update activity']);
+            expect(writes[1]).toMatchObject({ data: { id: 'fil-1', activity: 'act-1', step: '' } });
         });
 
         it('carries a cover on its update', () => {
@@ -174,28 +165,61 @@ describe('activityWrites', () => {
             expect(writes[0]).toMatchObject({ id: 'stp-2', data: { title: 'After' } });
         });
 
-        it('uploads a file picked for an existing step before the step lists it', () => {
-            const step = aStep({ id: 'stp-1', resources: [aResource({ id: 'res-1' })] });
+        it('uploads a file picked for an existing step, and leaves the step alone', () => {
+            const step = aStep({ id: 'stp-1', resources: [aFile({ id: 'fil-1' })] });
             const original = anActivity({ steps: [step] });
-            const picked = aResource({ id: 'res-2', step: 'stp-1', file: aPickedFile() });
+            const picked = aFile({ id: 'fil-2', file: aPickedFile() });
             const edited = { ...original, steps: [{ ...step, resources: [...step.resources, picked] }] };
 
             const writes = activityWrites(original, edited);
 
-            expect(summary(writes)).toEqual(['create resource', 'update step', 'update activity']);
-            expect(writes[0]).toMatchObject({ data: { id: 'res-2' } });
+            expect(summary(writes)).toEqual(['create file', 'update activity']);
+            expect(writes[0]).toMatchObject({ data: { id: 'fil-2' } });
         });
 
-        it('deletes a step only once the activity no longer lists it', () => {
-            // activities.steps cascades: a deleted step still listed — the last one — takes the
-            // activity with it.
-            const step = aStep({ id: 'stp-1' });
+        it('renames a stored file', () => {
+            const step = aStep({ id: 'stp-1', resources: [aFile({ id: 'fil-1', name: 'Map' })] });
+            const original = anActivity({ steps: [step] });
+            const edited = { ...original, steps: [{ ...step, resources: [{ ...step.resources[0]!, name: 'Plan' }] }] };
+
+            const writes = activityWrites(original, edited);
+
+            expect(summary(writes)).toEqual(['update file', 'update activity']);
+            expect(writes[0]).toMatchObject({ id: 'fil-1', data: { name: 'Plan' } });
+        });
+
+        it('deletes a file dropped from a step that stays', () => {
+            const step = aStep({ id: 'stp-1', resources: [aFile({ id: 'fil-1' })] });
+            const original = anActivity({ steps: [step] });
+
+            const writes = activityWrites(original, { ...original, steps: [{ ...step, resources: [] }] });
+
+            expect(summary(writes)).toEqual(['update activity', 'remove file']);
+        });
+
+        it('deletes a dropped step alone: its files go with it, and deleting them too would fail the batch', () => {
+            const step = aStep({ id: 'stp-1', resources: [aFile({ id: 'fil-1' })] });
             const original = anActivity({ steps: [step] });
 
             const writes = activityWrites(original, { ...original, steps: [] });
 
             expect(summary(writes)).toEqual(['update activity', 'remove step']);
-            expect(writes[0]).toMatchObject({ data: { steps: [] } });
+        });
+
+        it('gives each step its place as its order, so a step placed before others moves them down', () => {
+            const first = aStep({ id: 'stp-1', order: 0 });
+            const second = aStep({ id: 'stp-2', order: 1 });
+            const original = anActivity({ steps: [first, second] });
+            const placed = aStep({ id: 'stp-0' });
+
+            const writes = activityWrites(original, { ...original, steps: [placed, first, second] });
+
+            const stepWrites = writes.filter(write => write.record === 'step' && write.kind !== 'remove');
+            expect(stepWrites.map(write => [write.kind, 'data' in write ? write.data : null])).toEqual([
+                ['create', expect.objectContaining({ id: 'stp-0', order: 0 })],
+                ['update', expect.objectContaining({ id: 'stp-1', order: 1 })],
+                ['update', expect.objectContaining({ id: 'stp-2', order: 2 })],
+            ]);
         });
 
         it('deletes a material link after every step and workshop has let go of it', () => {
@@ -220,14 +244,13 @@ describe('activityWrites', () => {
             expect(position(writes, removing('material', 'amt-1'))).toBeGreaterThan(unlinked);
         });
 
-        it('deletes a removed document once the activity no longer lists it', () => {
-            // Nothing reclaims a document the list let go of: the save deletes it itself.
-            const document = aDocument({ id: 'doc-1' });
+        it('deletes a removed document', () => {
+            const document = aFile({ id: 'fil-1' });
             const original = anActivity({ documents: [document] });
 
             const writes = activityWrites(original, { ...original, documents: [] });
 
-            expect(summary(writes)).toEqual(['update activity', 'remove document']);
+            expect(summary(writes)).toEqual(['update activity', 'remove file']);
         });
 
         it('deletes a removed workshop', () => {
@@ -291,11 +314,13 @@ describe('saveErrors', () => {
 
     it('puts another record\'s first error under the list holding it', () => {
         const step: ActivityWrite = { record: 'step', kind: 'create', data: aStep() };
-        const resource: ActivityWrite = { record: 'resource', kind: 'create', data: aResource() };
+        const resource: ActivityWrite = { record: 'file', kind: 'create', data: aFile({ step: 'stp-1' }) };
+        const document: ActivityWrite = { record: 'file', kind: 'create', data: aFile({ step: '' }) };
         const catalogue: ActivityWrite = { record: 'catalogue', kind: 'create', data: aCatalogueMaterial() };
 
         expect(saveErrors(step, fields)).toEqual({ steps: { code: 'validation_required' } });
         expect(saveErrors(resource, fields)).toEqual({ steps: { code: 'validation_required' } });
+        expect(saveErrors(document, fields)).toEqual({ documents: { code: 'validation_required' } });
         expect(saveErrors(catalogue, fields)).toEqual({ materials: { code: 'validation_required' } });
     });
 

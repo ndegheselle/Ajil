@@ -42,8 +42,8 @@ export function useActivitiesEditList() {
     }
 
     /**
-     * Delete an activity outright — no unlinking first, unlike a step. `activities_steps.activity`
-     * cascades, so the steps go with it, and their materials and resources with them.
+     * Delete an activity outright. Everything under it points at it and cascades: its steps go
+     * with it, and their resources with them.
      *
      * Re-queried rather than filtered in place: what refills the page has not been returned yet.
      */

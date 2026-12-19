@@ -7,6 +7,7 @@
         "authoring": {
             "title": "Modification",
             "description": "Description",
+            "notesHint": "Tout ce qui aide à animer l'activité : variantes selon l'âge, encadrement, conditions de réalisation…",
             "navigation": {
                 "title": "Sommaire",
                 "families": "Caractéristiques",

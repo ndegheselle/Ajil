@@ -42,41 +42,28 @@ PasswordProblem? passwordProblem(String password, String confirmation) {
 
 // ── Filter defaults ─────────────────────────────────────────────────────────────────────────
 
-/// A place an activity can happen in, and a user looks for activities in. The backend spells
-/// them the same on both collections.
-enum Location { park, house, balcony, car, city, campaign, forest, mountain, pool, lake, river, bath, meal }
-
-/// What the catalogue's filters start from: the ages, the number of children and the places the
-/// user looks for activities in. Chosen at onboarding, changed in the preferences. A null bound
-/// is unset: no limit on that side.
+/// What the catalogue's filters start from: the ages and the number of children the user looks
+/// for activities for. Chosen at onboarding, changed in the preferences. A null bound is unset:
+/// no limit on that side.
 class FilterDefaults {
-  const FilterDefaults({
-    this.ageMin,
-    this.ageMax,
-    this.participantsMin,
-    this.participantsMax,
-    this.locations = const [],
-  });
+  const FilterDefaults({this.ageMin, this.ageMax, this.participantsMin, this.participantsMax});
 
   final int? ageMin;
   final int? ageMax;
   final int? participantsMin;
   final int? participantsMax;
-  final List<Location> locations;
 
   FilterDefaults copyWith({
     int? Function()? ageMin,
     int? Function()? ageMax,
     int? Function()? participantsMin,
     int? Function()? participantsMax,
-    List<Location>? locations,
   }) {
     return FilterDefaults(
       ageMin: ageMin != null ? ageMin() : this.ageMin,
       ageMax: ageMax != null ? ageMax() : this.ageMax,
       participantsMin: participantsMin != null ? participantsMin() : this.participantsMin,
       participantsMax: participantsMax != null ? participantsMax() : this.participantsMax,
-      locations: locations ?? this.locations,
     );
   }
 }

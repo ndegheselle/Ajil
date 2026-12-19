@@ -49,15 +49,16 @@ The content follows the activity sheet template that Ajil writes in the back off
 
 | Part | Holds |
 |---|---|
-| Identity | Name, a summary of 300 characters at most shown under the title, a description, a picture, a state (draft or published). |
-| Classification | The format (*Petit jeu*, *Grand jeu*, *Atelier*, *Sortie*), the themes. |
+| Identity | Name, a summary of 300 characters at most shown under the title, a description, notes, a picture, a state (draft or published). |
+| Classification | The format (*Petit jeu*, *Grand jeu*, *Atelier*, *Sortie*), the themes — a workshop's practices are themes too: *Cuisine*, *Musique*. |
 | Imaginary world | The universes, each a family and a sub-family. |
 | Audience | An age range, a range of participants. |
+| Notes | Anything else worth knowing to run it, in free text: variants by age, how to supervise, what the place must offer. |
 | Supervision | How many leaders it needs. |
-| Place | Indoor or outdoor, and the places it suits: park, house, forest, lake… |
+| Place | Indoor or outdoor, and the seasons it suits. |
 | Safety | Safety instructions, picked from a shared list, each with its precautions. |
-| Pedagogy | Goals, what it is ideal for, the development axes it works on. |
-| Steps | In order. Each has a kind (preparing the game, a free step, or the conclusion), a title, an estimated duration, a description, the actions the leader carries out in it, in order, the material and resources it uses, its tips, the stations it runs, and advice written for this activity alone. A step can also say when it ends — the usual reasons (*le temps est écoulé*, *l'attention baisse*…), then any other in words — and have a picture, with the brief it is drawn from. |
+| Pedagogy | Goals, what it is ideal for among them: *Un petit groupe*. |
+| Steps | In order. Each has a kind (preparing the game, a free step, or the conclusion), an estimated duration, a description if it needs one, the actions the leader carries out in it, in order, the material and resources it uses, its tips, the stations it runs, and advice written for this activity alone. A step can also have a picture, with the brief it is drawn from. |
 | Material | Picked from a shared list, each with a quantity in words: *un par équipe* is a quantity too. The list gives each material a category and a management mode: used up, kept, gathered for recycling, or borrowed. |
 | Stations | Posts run at the same time: a name, a theme, challenges, the material each uses, the adults each needs. A station is run by none, one or several steps, and deleting it takes it off every step. |
 | Resources | Files, pictures and documents, attached to the steps. |
@@ -65,8 +66,12 @@ The content follows the activity sheet template that Ajil writes in the back off
 
 What the sheet derives from them:
 
-- **Preparation time** is the time to gather the material, plus the steps that prepare the game;
-  **play time** is the sum of the others. A step with no duration counts as zero.
+- **Preparation time** is the sum of the steps that prepare the game; **play time** is the sum
+  of the others. A step with no duration counts as zero.
+- **The steps run in the order the author put them in**; the material, the stations, the
+  resources and the documents are listed by name.
+- **A free step has a title of its own**; the others are named after their kind: *Préparer le
+  jeu*, *Conclusion*.
 - **The activity's resources** are those of its steps, each listed once. Its documents are
   listed apart.
 - **A range with no bound** on one side has no limit on that side.
@@ -96,10 +101,10 @@ preparation become the event's [tasks](preparation.md).
   in *Préparation* alone.
 - **Rich text shows as paragraphs and bullets**, with its bold, italics and struck text, but
   without links: a link shows as its text.
+- **The leaders show as a number only**: *2 animateurs*, without how much it asks of them.
 - **The sheet shows no cover picture**: only the catalogue's cards show it.
-- **A step's end criteria and the brief of its picture are written in the back office only**: the
-  app does not show them. Its picture and its own advice show in the guided mode, and the time to
-  gather the material counts in the preparation time.
+- **The brief of a step's picture is written in the back office only**: the app does not show
+  it. Its picture and its own advice show in the guided mode.
 - ***Partager* and *Modifier* only say they are not available yet.**
 - **In *Préparation*:**
   - a material shows its name, and under it its quantity and what becomes of it once the
@@ -109,6 +114,7 @@ preparation become the event's [tasks](preparation.md).
     activity's documents to print first, then the files the steps use;
   - *Installation* is the steps that prepare the game, each with its duration;
   - *Conseils* is the safety instructions and the tips of every step. The other variant's advice
-    (*Variante intérieure*) is not there: an activity does not describe its variants;
+    (*Variante intérieure*) is not there: an activity's variants are written in its notes, which
+    the sheet shows under its details;
   - **nothing is ticked**: the design draws a checklist of the material, which the activity's
     block on the planning holds instead.

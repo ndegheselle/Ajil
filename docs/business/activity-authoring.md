@@ -32,7 +32,7 @@ edited one:
 - the duration and the number of players;
 - the pedagogical objectives;
 - the imaginary world and the theme;
-- the preparation: its material and the time to gather it, its advice, and its documents to print;
+- the preparation: its material, its advice, and its documents to print;
 - the steps, with their instructions, their resources and the stations each runs. Each shows its
   kind with an icon: *Préparer le jeu* (the set-up the app shows under *Installation*), *Étape
   libre*, *Conclusion*.

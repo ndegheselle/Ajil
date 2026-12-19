@@ -1,32 +1,19 @@
-import type { ActivitiesStepsResponse, FileNameString, StepsResourcesResponse } from "@/backend/schema.g";
+import type { ActivitiesStepsResponse, FileNameString } from "@/backend/schema.g";
 import { toEntities, toIds, type EntityMapper } from "@chapelure/core";
+import { fileMapper, type ActivityFilePayload } from "@features/activities/api/file.mapper";
 import { activityMaterialMapper, type ActivityMaterialPayload } from "@features/activities/api/material.mapper";
 import { tipMapper, type ActivityTipPayload } from "@features/activities/api/tip.mapper";
 import { workshopMapper, type ActivityWorkshopPayload } from "@features/activities/api/workshop.mapper";
-import type { ActivityResourceData, ActivityStepData } from "@features/activities/models/step";
-
-/**
- * A resource as the backend stores it. `file` is the stored file's name coming back and the
- * upload itself going up — the asymmetry the entity's `url` exists to hide.
- */
-export type ActivityResourcePayload = Omit<StepsResourcesResponse, 'file'> & { file?: string | File };
-
-export const resourceMapper: EntityMapper<ActivityResourcePayload, ActivityResourceData> = {
-    relations: [],
-    toEntity: ({ expand: _expand, file, ...resource }, files) => ({
-        ...resource,
-        url: typeof file === 'string' && file ? files.getUrl(resource, file) : '',
-    }),
-    toPayload: ({ url: _url, ...resource }) => resource,
-};
+import { byName } from "@features/activities/models/activity";
+import type { ActivityStepData } from "@features/activities/models/step";
 
 /**
  * A step as the backend stores it, with what an expanded read carries alongside. `visual` is the
- * stored file's name coming back, and the upload going up, as a resource's `file` is.
+ * stored file's name coming back, and the upload going up, as a file's `file` is.
  */
 export type ActivityStepPayload = Omit<ActivitiesStepsResponse<unknown, {
     materials?: ActivityMaterialPayload[];
-    resources?: ActivityResourcePayload[];
+    activities_files_via_step?: ActivityFilePayload[];
     tips?: ActivityTipPayload[];
     workshops?: ActivityWorkshopPayload[];
 }>, 'visual'> & { visual?: string | File };
@@ -44,12 +31,12 @@ function actionsOf(value: unknown): string[] {
         .filter(action => action !== '');
 }
 
-/** Reads and writes a step. */
+/** Reads and writes a step. Its files point at it: it reads them, and never writes them. */
 export const stepMapper: EntityMapper<ActivityStepPayload, ActivityStepData> = {
     relations: [
         "materials",
         ...activityMaterialMapper.relations.map(relation => `materials.${relation}`),
-        "resources",
+        "activities_files_via_step",
         "tips",
         // Shallow: a step only names its stations. Their material is read with the activity's own.
         "workshops",
@@ -60,17 +47,16 @@ export const stepMapper: EntityMapper<ActivityStepPayload, ActivityStepData> = {
         visual: (typeof visual === 'string' ? visual : '') as FileNameString,
         visualUrl: typeof visual === 'string' && visual ? files.getUrl(step, visual) : '',
         materials: toEntities(expand?.materials, activityMaterialMapper, files),
-        resources: toEntities(expand?.resources, resourceMapper, files),
+        resources: byName(toEntities(expand?.activities_files_via_step, fileMapper, files)),
         tips: toEntities(expand?.tips, tipMapper, files),
         workshops: toEntities(expand?.workshops, workshopMapper, files),
     }),
     // A stored picture is left as it is: only a new one, or none, is written.
-    toPayload: ({ actions, materials, resources, tips, workshops, visual, visualUrl: _url, visualFile, ...step }) => ({
+    toPayload: ({ actions, materials, resources: _resources, tips, workshops, visual, visualUrl: _url, visualFile, ...step }) => ({
         ...step,
         ...(actions && { actions: actionsOf(actions) }),
         ...(visualFile ? { visual: visualFile } : visual === '' ? { visual: '' } : {}),
         ...(materials && { materials: toIds(materials) }),
-        ...(resources && { resources: toIds(resources) }),
         ...(tips && { tips: toIds(tips) }),
         ...(workshops && { workshops: toIds(workshops) }),
     }),

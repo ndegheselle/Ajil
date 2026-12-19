@@ -1,6 +1,6 @@
 import { StepKind } from '@features/activities/models/step';
-import { filesWithinLimit, joinDuration, placeStep, resourcePreviewOf, splitDuration, stepProblems } from '@features/activities-authoring/models/step.edit';
-import { aPickedFile, aResource, aStep } from '@tests';
+import { filesWithinLimit, joinDuration, placeStep, resourcePreviewOf, splitDuration } from '@features/activities-authoring/models/step.edit';
+import { aFile, aPickedFile, aStep } from '@tests';
 import { describe, expect, it } from 'vitest';
 
 describe('placeStep', () => {
@@ -35,6 +35,13 @@ describe('placeStep', () => {
         const steps = placeStep([setup, play], added);
 
         expect(steps.map(step => step.id)).toEqual(['setup', 'play', 'added']);
+    });
+
+    it('drops the title of a step that is not free, which its kind names', () => {
+        const titled = aStep({ id: 'play', kind: StepKind.CONCLUSION, title: 'Debrief' });
+
+        expect(placeStep([setup, play], titled).map(step => step.title)).toEqual(['', '']);
+        expect(placeStep([], aStep({ title: 'Relay' })).map(step => step.title)).toEqual(['Relay']);
     });
 });
 
@@ -85,28 +92,19 @@ describe('filesWithinLimit', () => {
     });
 });
 
-describe('stepProblems', () => {
-    it('refuses a description with no text in it, as the collection would', () => {
-        // An editor emptied by hand leaves its paragraph behind.
-        expect(stepProblems({ description: '<p></p>' })).toEqual({ description: { code: 'validation_required' } });
-        expect(stepProblems({ description: '<p>&nbsp;</p>' })).toEqual({ description: { code: 'validation_required' } });
-        expect(stepProblems({ description: '<p>Line up.</p>' })).toEqual({});
-    });
-});
-
 describe('resourcePreviewOf', () => {
     it('reads a stored file by its url, without the query string', () => {
-        expect(resourcePreviewOf(aResource({ url: 'https://files.test/map.PNG?thumb=100x100' }))).toBe('image');
-        expect(resourcePreviewOf(aResource({ url: 'https://files.test/rules.pdf' }))).toBe('pdf');
+        expect(resourcePreviewOf(aFile({ url: 'https://files.test/map.PNG?thumb=100x100' }))).toBe('image');
+        expect(resourcePreviewOf(aFile({ url: 'https://files.test/rules.pdf' }))).toBe('pdf');
     });
 
     it('reads a picked file by its name, as its blob url has no extension', () => {
-        const resource = aResource({ url: 'blob:https://app.test/1234', file: aPickedFile('rules.pdf', 'application/pdf') });
+        const resource = aFile({ url: 'blob:https://app.test/1234', file: aPickedFile('rules.pdf', 'application/pdf') });
 
         expect(resourcePreviewOf(resource)).toBe('pdf');
     });
 
     it('shows anything else as a plain file', () => {
-        expect(resourcePreviewOf(aResource({ url: 'https://files.test/notes.txt' }))).toBe('file');
+        expect(resourcePreviewOf(aFile({ url: 'https://files.test/notes.txt' }))).toBe('file');
     });
 });

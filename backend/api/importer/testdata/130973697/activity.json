@@ -51,7 +51,6 @@
             "spiritual": []
         }
     },
-    "gatherDuration": 30,
     "materials": [
         { "name": "Lampe torche à bouton poussoir", "quantity": "2 par équipe, soit 8 (ni laser ni projecteur)" },
         { "name": "Lampe frontale", "quantity": "1 par adulte" },

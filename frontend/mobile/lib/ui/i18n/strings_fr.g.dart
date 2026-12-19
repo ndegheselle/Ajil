@@ -83,27 +83,13 @@ class Translations$activities$fr {
 		'bigGame': 'Grand jeu',
 		'workshop': 'Atelier',
 	};
-	Map<String, String> get practice => {
-		'manualCreation': 'Création manuelle',
-		'expression': 'Expression',
-		'cooking': 'Cuisine',
-		'observation': 'Observation',
-		'music': 'Musique',
-		'experimentation': 'Expérimentation',
-	};
 	Map<String, String> get imaginaryRule => {
-		'none': 'Aucun imaginaire nécessaire',
 		'adaptable': 'Habillage adaptable',
 		'required': 'Imaginaire imposé',
 	};
 	Map<String, String> get childrenPace => {
 		'calm': 'Calme',
 		'dynamic': 'Dynamique',
-	};
-	Map<String, String> get hostEffort => {
-		'low': 'Faible',
-		'medium': 'Moyenne',
-		'high': 'Importante',
 	};
 	Map<String, String> get season => {
 		'autumn': 'Automne',
@@ -349,21 +335,6 @@ class Translations$user$fr {
 	late final Translations$user$signUp$fr signUp = Translations$user$signUp$fr.internal(_root);
 	late final Translations$user$onboarding$fr onboarding = Translations$user$onboarding$fr.internal(_root);
 	late final Translations$user$filterDefaults$fr filterDefaults = Translations$user$filterDefaults$fr.internal(_root);
-	Map<String, String> get location => {
-		'park': 'Parc de jeux',
-		'house': 'Maison',
-		'balcony': 'Balcon',
-		'car': 'Voiture',
-		'city': 'Ville',
-		'campaign': 'Campagne',
-		'forest': 'Forêt',
-		'mountain': 'Montagne',
-		'pool': 'Piscine',
-		'lake': 'Lac',
-		'river': 'Rivière',
-		'bath': 'Bain',
-		'meal': 'Repas',
-	};
 	late final Translations$user$menu$fr menu = Translations$user$menu$fr.internal(_root);
 	late final Translations$user$preferences$fr preferences = Translations$user$preferences$fr.internal(_root);
 	late final Translations$user$account$fr account = Translations$user$account$fr.internal(_root);
@@ -428,9 +399,6 @@ class Translations$activities$filters$fr {
 	/// fr: '{count} tranches d'âge'
 	String ageBrackets({required Object count}) => '${count} tranches d\'âge';
 
-	/// fr: '{count} lieux'
-	String locations({required Object count}) => '${count} lieux';
-
 	late final Translations$activities$filters$age$fr age = Translations$activities$filters$age$fr.internal(_root);
 	late final Translations$activities$filters$participants$fr participants = Translations$activities$filters$participants$fr.internal(_root);
 	late final Translations$activities$filters$profile$fr profile = Translations$activities$filters$profile$fr.internal(_root);
@@ -452,9 +420,6 @@ class Translations$activities$fields$fr {
 	/// fr: 'Format'
 	String get format => 'Format';
 
-	/// fr: 'Pratique (atelier)'
-	String get practices => 'Pratique (atelier)';
-
 	/// fr: 'Règle d'imaginaire'
 	String get imaginaryRule => 'Règle d\'imaginaire';
 
@@ -467,14 +432,8 @@ class Translations$activities$fields$fr {
 	/// fr: 'Rythme des enfants'
 	String get childrenPace => 'Rythme des enfants';
 
-	/// fr: 'Mobilisation de l'animateur'
-	String get hostEffort => 'Mobilisation de l\'animateur';
-
 	/// fr: 'Nombre d'animateurs requis'
 	String get hosts => 'Nombre d\'animateurs requis';
-
-	/// fr: 'Surveillance transversale des stations'
-	String get crossSupervision => 'Surveillance transversale des stations';
 
 	/// fr: 'Lieu'
 	String get place => 'Lieu';
@@ -484,9 +443,6 @@ class Translations$activities$fields$fr {
 
 	/// fr: 'Extérieur'
 	String get outdoor => 'Extérieur';
-
-	/// fr: 'Localisation détaillée'
-	String get locations => 'Localisation détaillée';
 
 	/// fr: 'Saisons'
 	String get seasons => 'Saisons';
@@ -511,12 +467,6 @@ class Translations$activities$fields$fr {
 
 	/// fr: 'Tags pédagogiques'
 	String get goals => 'Tags pédagogiques';
-
-	/// fr: 'Idéal pour…'
-	String get idealFor => 'Idéal pour…';
-
-	/// fr: 'Oui'
-	String get yes => 'Oui';
 }
 
 // Path: activities.sheet
@@ -544,6 +494,9 @@ class Translations$activities$sheet$fr {
 
 	/// fr: 'Caractéristiques'
 	String get details => 'Caractéristiques';
+
+	/// fr: 'Notes'
+	String get notes => 'Notes';
 
 	/// fr: 'Voir plus'
 	String get more => 'Voir plus';
@@ -1436,9 +1389,6 @@ class Translations$user$filterDefaults$fr {
 
 	/// fr: 'Nombre d'enfants'
 	String get participants => 'Nombre d\'enfants';
-
-	/// fr: 'Lieux'
-	String get locations => 'Lieux';
 }
 
 // Path: user.menu
@@ -1654,7 +1604,6 @@ extension on Translations {
 			'activities.filters.open' => 'Filtrer les activités',
 			'activities.filters.both' => 'Tous',
 			'activities.filters.ageBrackets' => ({required Object count}) => '${count} tranches d\'âge',
-			'activities.filters.locations' => ({required Object count}) => '${count} lieux',
 			'activities.filters.age.from' => ({required Object min}) => '${min} ans et +',
 			'activities.filters.age.upTo' => ({required Object max}) => 'Jusqu\'à ${max} ans',
 			'activities.filters.age.between' => ({required Object min, required Object max}) => '${min}–${max} ans',
@@ -1670,18 +1619,14 @@ extension on Translations {
 			'activities.filters.quick.participants' => 'Enfants',
 			'activities.filters.quick.location' => 'Lieu',
 			'activities.fields.format' => 'Format',
-			'activities.fields.practices' => 'Pratique (atelier)',
 			'activities.fields.imaginaryRule' => 'Règle d\'imaginaire',
 			'activities.fields.age' => 'Âge',
 			'activities.fields.participants' => 'Effectif recommandé',
 			'activities.fields.childrenPace' => 'Rythme des enfants',
-			'activities.fields.hostEffort' => 'Mobilisation de l\'animateur',
 			'activities.fields.hosts' => 'Nombre d\'animateurs requis',
-			'activities.fields.crossSupervision' => 'Surveillance transversale des stations',
 			'activities.fields.place' => 'Lieu',
 			'activities.fields.indoor' => 'Intérieur',
 			'activities.fields.outdoor' => 'Extérieur',
-			'activities.fields.locations' => 'Localisation détaillée',
 			'activities.fields.seasons' => 'Saisons',
 			'activities.fields.safetyInstructions' => 'Consignes de sécurité',
 			'activities.fields.preparationTime' => 'Temps de préparation',
@@ -1690,25 +1635,13 @@ extension on Translations {
 			'activities.fields.themes' => 'Thème',
 			'activities.fields.universes' => 'Imaginaire',
 			'activities.fields.goals' => 'Tags pédagogiques',
-			'activities.fields.idealFor' => 'Idéal pour…',
-			'activities.fields.yes' => 'Oui',
 			'activities.format.smallGame' => 'Petit jeu',
 			'activities.format.bigGame' => 'Grand jeu',
 			'activities.format.workshop' => 'Atelier',
-			'activities.practice.manualCreation' => 'Création manuelle',
-			'activities.practice.expression' => 'Expression',
-			'activities.practice.cooking' => 'Cuisine',
-			'activities.practice.observation' => 'Observation',
-			'activities.practice.music' => 'Musique',
-			'activities.practice.experimentation' => 'Expérimentation',
-			'activities.imaginaryRule.none' => 'Aucun imaginaire nécessaire',
 			'activities.imaginaryRule.adaptable' => 'Habillage adaptable',
 			'activities.imaginaryRule.required' => 'Imaginaire imposé',
 			'activities.childrenPace.calm' => 'Calme',
 			'activities.childrenPace.dynamic' => 'Dynamique',
-			'activities.hostEffort.low' => 'Faible',
-			'activities.hostEffort.medium' => 'Moyenne',
-			'activities.hostEffort.high' => 'Importante',
 			'activities.season.autumn' => 'Automne',
 			'activities.season.winter' => 'Hiver',
 			'activities.season.spring' => 'Printemps',
@@ -1726,6 +1659,7 @@ extension on Translations {
 			'activities.sheet.preparation' => 'Préparation et matériel',
 			'activities.sheet.preparationHint' => 'Matériel, installation et ressources',
 			'activities.sheet.details' => 'Caractéristiques',
+			'activities.sheet.notes' => 'Notes',
 			'activities.sheet.more' => 'Voir plus',
 			'activities.sheet.less' => 'Voir moins',
 			'activities.sheet.steps' => 'Déroulé',
@@ -1961,20 +1895,6 @@ extension on Translations {
 			'user.filterDefaults.help' => 'Ce que le catalogue filtre en premier.',
 			'user.filterDefaults.age' => 'Âge (ans)',
 			'user.filterDefaults.participants' => 'Nombre d\'enfants',
-			'user.filterDefaults.locations' => 'Lieux',
-			'user.location.park' => 'Parc de jeux',
-			'user.location.house' => 'Maison',
-			'user.location.balcony' => 'Balcon',
-			'user.location.car' => 'Voiture',
-			'user.location.city' => 'Ville',
-			'user.location.campaign' => 'Campagne',
-			'user.location.forest' => 'Forêt',
-			'user.location.mountain' => 'Montagne',
-			'user.location.pool' => 'Piscine',
-			'user.location.lake' => 'Lac',
-			'user.location.river' => 'Rivière',
-			'user.location.bath' => 'Bain',
-			'user.location.meal' => 'Repas',
 			'user.menu.title' => 'Mon espace',
 			'user.menu.contents' => 'Mes contenus',
 			'user.menu.preferences' => 'Mes préférences',

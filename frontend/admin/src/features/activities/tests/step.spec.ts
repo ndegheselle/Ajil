@@ -1,11 +1,8 @@
-import { resourceMapper, stepMapper } from '@features/activities/api/step.mapper';
-import { pictureOf } from '@features/activities/models/step';
+import { stepMapper } from '@features/activities/api/step.mapper';
 import {
+    aFile,
     aMaterial,
     aMaterialPayload,
-    aPickedFile,
-    aResource,
-    aResourcePayload,
     aStepPayload,
     aTip,
     aTipPayload,
@@ -54,18 +51,17 @@ describe('stepMapper', () => {
         expect(step.tips).toEqual([]);
     });
 
-    it('writes relations back as ids — saving a step links its materials, it does not save them', () => {
+    it('writes relations back as ids, and not its files, which point at it', () => {
         const payload = stepMapper.toPayload({
             description: '<p>Hide.</p>',
             materials: [aMaterial({ id: 'mat1' })],
-            resources: [aResource({ id: 'res1' })],
+            resources: [aFile({ id: 'res1' })],
             tips: [aTip({ id: 'tip1' })],
         });
 
         expect(payload).toEqual({
             description: '<p>Hide.</p>',
             materials: ['mat1'],
-            resources: ['res1'],
             tips: ['tip1'],
         });
     });
@@ -97,40 +93,5 @@ describe('stepMapper', () => {
     it('leaves out a relation the caller did not mention, so an update stays partial', () => {
         expect(stepMapper.toPayload({ description: '<p>Hide.</p>' }))
             .toEqual({ description: '<p>Hide.</p>' });
-    });
-});
-
-describe('resourceMapper', () => {
-    it('turns the stored file name into the url a template can read', () => {
-        const resource = resourceMapper.toEntity(
-            aResourcePayload({ id: 'res1', file: 'rules.pdf' }),
-            files,
-        );
-
-        expect(resource.url).toBe('https://files.test/res1/rules.pdf');
-        expect(resource).not.toHaveProperty('file');
-    });
-
-    it('has no url for a record carrying no file', () => {
-        expect(resourceMapper.toEntity(aResourcePayload({ file: undefined }), files).url).toBe('');
-    });
-
-    it('sends the picked file on the way up, and never the url', () => {
-        const file = aPickedFile('map.png');
-
-        expect(resourceMapper.toPayload({ name: 'map.png', step: 'stp1', file, url: 'https://files.test/x' }))
-            .toEqual({ name: 'map.png', step: 'stp1', file });
-    });
-});
-
-describe('pictureOf', () => {
-    it('is the url of an image, query string or not', () => {
-        expect(pictureOf(aResource({ url: 'https://files.test/map.PNG' }))).toBe('https://files.test/map.PNG');
-        expect(pictureOf(aResource({ url: 'https://files.test/map.jpg?token=x' }))).toBe('https://files.test/map.jpg?token=x');
-    });
-
-    it('is empty for anything else, or no file at all', () => {
-        expect(pictureOf(aResource({ url: 'https://files.test/rules.pdf' }))).toBe('');
-        expect(pictureOf(aResource({ url: '' }))).toBe('');
     });
 });

@@ -5,35 +5,20 @@ library;
 
 import 'package:ajil/core/data/mapper.dart';
 import 'package:ajil/features/activities/models/step.dart';
-import 'package:ajil/features/user/models/user.dart';
 
 enum ActivityState { draft, published }
 
 enum ActivityFormat { smallGame, bigGame, workshop }
 
-enum ActivityPractice { manualCreation, expression, cooking, observation, music, experimentation }
-
-enum ImaginaryRule { none, adaptable, required }
+/// Whether an activity's universe may change. An activity with no universe has no rule.
+enum ImaginaryRule { adaptable, required }
 
 enum ChildrenPace { calm, dynamic }
-
-enum HostEffort { low, medium, high }
 
 enum Season { autumn, winter, spring, summer }
 
 /// The kinds of tag, told apart by `type` in one collection (ADR 0014).
-enum TagType {
-  theme,
-  imaginary,
-  goal,
-  idealFor,
-  developPhysical,
-  developIntellectual,
-  developAffect,
-  developSocial,
-  developMoral,
-  developSpiritual,
-}
+enum TagType { theme, imaginary, goal }
 
 /// A tag an activity carries. Reference data: an activity links tags, it never writes them.
 /// Named in French whatever the locale.
@@ -59,10 +44,11 @@ class SafetyInstruction implements Identified {
 }
 
 class ActivityClassification {
-  const ActivityClassification({this.format, this.practices = const [], this.themes = const []});
+  const ActivityClassification({this.format, this.themes = const []});
 
   final ActivityFormat? format;
-  final List<ActivityPractice> practices;
+
+  /// Its subjects, a workshop's practices among them.
   final List<ActivityTag> themes;
 }
 
@@ -85,35 +71,28 @@ class ActivityAudience {
   final ChildrenPace? childrenPace;
 }
 
-/// What running the activity asks of the adults.
+/// What running the activity asks of the adults. Anything finer than a count is in the notes.
 class ActivitySupervision {
-  const ActivitySupervision({this.hostEffort, this.hostsRequired = 0, this.crossSupervision = false});
-
-  final HostEffort? hostEffort;
+  const ActivitySupervision({this.hostsRequired = 0});
 
   /// Entered by the author until the supervision referential can compute it.
   final int hostsRequired;
-
-  /// Whether an adult has to watch over every workshop, beyond those holding one.
-  final bool crossSupervision;
 }
 
 /// Where and when the activity can take place.
 class ActivityPlace {
-  const ActivityPlace({this.indoor = false, this.outdoor = false, this.locations = const [], this.seasons = const []});
+  const ActivityPlace({this.indoor = false, this.outdoor = false, this.seasons = const []});
 
   final bool indoor;
   final bool outdoor;
-  final List<Location> locations;
   final List<Season> seasons;
 }
 
 /// What the activity is good for, as the animator would say it.
 class ActivityPedagogy {
-  const ActivityPedagogy({this.goals = const [], this.idealFor = const []});
+  const ActivityPedagogy({this.goals = const []});
 
   final List<ActivityTag> goals;
-  final List<ActivityTag> idealFor;
 }
 
 class ActivityData implements Identified {
@@ -122,10 +101,10 @@ class ActivityData implements Identified {
     required this.name,
     this.summary = '',
     this.description = '',
+    this.notes = '',
     this.state = ActivityState.draft,
     this.user = '',
     this.visualUrl = '',
-    this.gatherDuration = 0,
     this.classification = const ActivityClassification(),
     this.imaginary = const ActivityImaginary(),
     this.audience = const ActivityAudience(),
@@ -148,6 +127,9 @@ class ActivityData implements Identified {
 
   /// Rich text.
   final String description;
+
+  /// Anything else worth knowing to run it — variants, supervision, requirements. Rich text.
+  final String notes;
   final ActivityState state;
 
   /// The author's id.
@@ -155,10 +137,6 @@ class ActivityData implements Identified {
 
   /// Where the cover picture is served. Empty when there is none.
   final String visualUrl;
-
-  /// Minutes to gather the material: a step the app makes from [materials], which counts as
-  /// preparation.
-  final int gatherDuration;
 
   final ActivityClassification classification;
   final ActivityImaginary imaginary;
@@ -225,7 +203,7 @@ List<ActivityWorkshop> stationsOf(ActivityStep step, ActivityData activity) {
 class ActivityTiming {
   const ActivityTiming({required this.preparation, required this.play});
 
-  /// Before the children arrive: gathering the material, then the steps preparing the game.
+  /// Before the children arrive: the steps preparing the game.
   final int preparation;
 
   /// Every other step, from gathering the children to the conclusion.
@@ -234,10 +212,9 @@ class ActivityTiming {
   int get total => preparation + play;
 }
 
-/// The activity's durations, as the sum of its steps' own, gathering the material included. A
-/// step with no duration counts as 0.
+/// The activity's durations, as the sum of its steps' own. A step with no duration counts as 0.
 ActivityTiming timingOf(ActivityData activity) {
-  var preparation = activity.gatherDuration;
+  var preparation = 0;
   var play = 0;
 
   for (final step in activity.steps) {

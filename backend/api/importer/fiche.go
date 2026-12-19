@@ -37,33 +37,25 @@ type fiche struct {
 		ParticipantsMin *int    `json:"participantsMin"`
 		ParticipantsMax *int    `json:"participantsMax"`
 		ChildrenPace    *string `json:"childrenPace"`
-		AgeVariants     string  `json:"ageVariants"`
 	} `json:"audience"`
 
 	Supervision struct {
-		HostEffort       *string `json:"hostEffort"`
-		HostsRequired    *int    `json:"hostsRequired"`
-		CrossSupervision bool    `json:"crossSupervision"`
-		Notes            string  `json:"notes"`
+		HostsRequired *int   `json:"hostsRequired"`
+		Notes         string `json:"notes"`
 	} `json:"supervision"`
 
 	Place struct {
-		Indoor     bool     `json:"indoor"`
-		Outdoor    bool     `json:"outdoor"`
-		Locations  []string `json:"locations"`
-		Conditions string   `json:"conditions"`
-		Seasons    []string `json:"seasons"`
+		Indoor  bool     `json:"indoor"`
+		Outdoor bool     `json:"outdoor"`
+		Seasons []string `json:"seasons"`
 	} `json:"place"`
 
 	Safety []string `json:"safety"`
 
 	Pedagogy struct {
-		Goals       []string            `json:"goals"`
-		IdealFor    []string            `json:"idealFor"`
-		Development map[string][]string `json:"development"`
+		Goals    []string `json:"goals"`
+		IdealFor []string `json:"idealFor"`
 	} `json:"pedagogy"`
-
-	GatherDuration *int `json:"gatherDuration"`
 
 	Materials []struct {
 		Name     string `json:"name"`
@@ -94,29 +86,16 @@ type workshop struct {
 }
 
 type step struct {
-	Kind             string   `json:"kind"`
-	Title            string   `json:"title"`
-	Duration         *int     `json:"duration"`
-	Description      string   `json:"description"`
-	Actions          []string `json:"actions"`
-	Visual           visual   `json:"visual"`
-	Materials        []string `json:"materials"`
-	Resources        []string `json:"resources"`
-	Tips             []string `json:"tips"`
-	Advice           string   `json:"advice"`
-	EndCriteria      []string `json:"endCriteria"`
-	EndCriteriaOther string   `json:"endCriteriaOther"`
-}
-
-// developmentAxes maps the fiche's names for the development axes to the tag kinds they are in
-// the app, in the order they are checked and reported.
-var developmentAxes = []struct{ axis, kind string }{
-	{"physical", "DEVELOP_PHYSICAL"},
-	{"intellectual", "DEVELOP_INTELLECTUAL"},
-	{"affect", "DEVELOP_AFFECT"},
-	{"social", "DEVELOP_SOCIAL"},
-	{"moral", "DEVELOP_MORAL"},
-	{"spiritual", "DEVELOP_SPIRITUAL"},
+	Kind        string   `json:"kind"`
+	Title       string   `json:"title"`
+	Duration    *int     `json:"duration"`
+	Description string   `json:"description"`
+	Actions     []string `json:"actions"`
+	Visual      visual   `json:"visual"`
+	Materials   []string `json:"materials"`
+	Resources   []string `json:"resources"`
+	Tips        []string `json:"tips"`
+	Advice      string   `json:"advice"`
 }
 
 // glossary is `glossary.json`.

@@ -152,23 +152,17 @@ void main() {
   group('the filter defaults', () {
     const mapper = FilterDefaultsMapper();
 
-    test('read a stored 0 as an unset bound, and the places in Dart spelling', () {
-      final defaults = mapper.toEntity({
-        'defaultAgeMin': 0,
-        'defaultAgeMax': 11,
-        'defaultLocations': ['PARK', 'SPACE'],
-      }, const FakeFiles());
+    test('read a stored 0 as an unset bound', () {
+      final defaults = mapper.toEntity({'defaultAgeMin': 0, 'defaultAgeMax': 11}, const FakeFiles());
 
       expect((defaults.ageMin, defaults.ageMax), (null, 11));
-      expect(defaults.locations, [Location.park]);
     });
 
-    test('write an unset bound as the 0 PocketBase would store, and the places in its spelling', () {
-      final payload = mapper.toPayload(const FilterDefaults(participantsMax: 6, locations: [Location.lake]));
+    test('write an unset bound as the 0 PocketBase would store', () {
+      final payload = mapper.toPayload(const FilterDefaults(participantsMax: 6));
 
       expect(payload['defaultParticipantsMin'], 0);
       expect(payload['defaultParticipantsMax'], 6);
-      expect(payload['defaultLocations'], ['LAKE']);
     });
   });
 }

@@ -7,25 +7,21 @@
 import { UsersRoleOptions, UsersTypeOptions } from '@/backend/schema.g';
 import {
     ActivityState,
-    emptyDevelopment,
     type ActivityData,
-    type ActivityDocumentData,
     type SafetyInstructionData,
 } from '@features/activities/models/activity';
 import type { ActivityPayload } from '@features/activities/api/activity.mapper';
 import type { ActivityMaterialData, MaterialData } from '@features/activities/models/material';
 import {
     StepKind,
-    type ActivityResourceData,
     type ActivityStepData,
     type ActivityTipData,
 } from '@features/activities/models/step';
 import type { ActivityWorkshopData } from '@features/activities/models/workshop';
 import type { ActivityMaterialPayload, MaterialPayload } from '@features/activities/api/material.mapper';
-import type {
-    ActivityResourcePayload,
-    ActivityStepPayload,
-} from '@features/activities/api/step.mapper';
+import type { ActivityFilePayload } from '@features/activities/api/file.mapper';
+import type { ActivityFileData } from '@features/activities/models/file';
+import type { ActivityStepPayload } from '@features/activities/api/step.mapper';
 import type { SafetyInstructionPayload } from '@features/activities/api/safety.mapper';
 import type { ActivityTagPayload } from '@features/activities/api/tag.mapper';
 import type { ActivityTipPayload } from '@features/activities/api/tip.mapper';
@@ -61,26 +57,17 @@ export function aCatalogueMaterial(overrides: Partial<MaterialData> = {}): Mater
     return { ...SYSTEM, id: nextId('mat'), name: 'Rope', category: null, management: null, activity: '', ...overrides } as MaterialData;
 }
 
-export function aResource(overrides: Partial<ActivityResourceData> = {}): ActivityResourceData {
+/** A file of an activity: a document, unless `step` names the step it is a resource of. */
+export function aFile(overrides: Partial<ActivityFileData> = {}): ActivityFileData {
     return {
         ...SYSTEM,
-        id: nextId('res'),
+        id: nextId('fil'),
         name: 'Rules sheet',
         url: 'https://files.test/rules.pdf',
-        step: nextId('stp'),
-        ...overrides,
-    } as ActivityResourceData;
-}
-
-export function aDocument(overrides: Partial<ActivityDocumentData> = {}): ActivityDocumentData {
-    return {
-        ...SYSTEM,
-        id: nextId('doc'),
-        name: 'Map to print',
-        url: 'https://files.test/map.pdf',
         activity: nextId('act'),
+        step: '',
         ...overrides,
-    } as ActivityDocumentData;
+    } as ActivityFileData;
 }
 
 export function aStep(overrides: Partial<ActivityStepData> = {}): ActivityStepData {
@@ -97,8 +84,7 @@ export function aStep(overrides: Partial<ActivityStepData> = {}): ActivityStepDa
         visual: '',
         visualUrl: '',
         visual_brief: '',
-        end_criteria: [],
-        end_criteria_other: '',
+        order: 0,
         materials: [],
         resources: [],
         tips: [],
@@ -167,18 +153,14 @@ export function anActivity(overrides: Partial<ActivityData> = {}): ActivityData 
         visualUrl: '',
         visualBrief: '',
         sourceId: '',
-        gatherDuration: 0,
-        classification: { format: null, practices: [], themes: [] },
+        notes: '',
+        classification: { format: null, themes: [] },
         imaginary: { rule: null, universes: [] },
-        audience: { ageMin: 0, ageMax: 0, participantsMin: 0, participantsMax: 0, childrenPace: null, ageVariants: '' },
-        supervision: { hostEffort: null, hostsRequired: 0, crossSupervision: false, notes: '' },
-        place: { indoor: false, outdoor: false, locations: [], conditions: '', seasons: [] },
+        audience: { ageMin: 0, ageMax: 0, participantsMin: 0, participantsMax: 0, childrenPace: null },
+        supervision: { hostsRequired: 0 },
+        place: { indoor: false, outdoor: false, seasons: [] },
         safety: { instructions: [] },
-        pedagogy: {
-            goals: [],
-            idealFor: [],
-            development: emptyDevelopment(),
-        },
+        pedagogy: { goals: [] },
         steps: [],
         materials: [],
         workshops: [],
@@ -231,15 +213,16 @@ export function aCatalogueMaterialPayload(overrides: Partial<MaterialPayload> = 
     return { ...SYSTEM, id: nextId('mat'), name: 'Rope', category: '', management: '', activity: '', ...overrides } as MaterialPayload;
 }
 
-export function aResourcePayload(overrides: Partial<ActivityResourcePayload> = {}): ActivityResourcePayload {
+export function aFilePayload(overrides: Partial<ActivityFilePayload> = {}): ActivityFilePayload {
     return {
         ...SYSTEM,
-        id: nextId('res'),
+        id: nextId('fil'),
         name: 'Rules sheet',
         file: 'rules.pdf',
-        step: nextId('stp'),
+        activity: nextId('act'),
+        step: '',
         ...overrides,
-    } as ActivityResourcePayload;
+    } as ActivityFilePayload;
 }
 
 export function aStepPayload(overrides: Partial<ActivityStepPayload> = {}): ActivityStepPayload {
@@ -253,10 +236,8 @@ export function aStepPayload(overrides: Partial<ActivityStepPayload> = {}): Acti
         duration: 0,
         actions: [],
         visual_brief: '',
-        end_criteria: [],
-        end_criteria_other: '',
+        order: 0,
         materials: [],
-        resources: [],
         tips: [],
         workshops: [],
         ...overrides,
@@ -319,33 +300,19 @@ export function anActivityPayload(overrides: Partial<ActivityPayload> = {}): Act
         user: nextId('usr'),
         visual: '',
         visual_brief: '',
+        notes: '',
         format: '',
-        practices: [],
         imaginary_rule: '',
         age_min: 0,
         age_max: 0,
         participants_min: 0,
         participants_max: 0,
         children_pace: '',
-        age_variants: '',
-        host_effort: '',
         recommended_hosts_numbers: 0,
-        cross_supervision: false,
-        supervision_notes: '',
         indoor: false,
         outdoor: false,
-        locations: [],
-        conditions: '',
         seasons: [],
-        steps: [],
-        materials: [],
-        workshops: [],
-        documents: [],
-        theme_tags: [],
-        imaginary_tags: [],
-        goal_tags: [],
-        ideal_for_tags: [],
-        development_tags: [],
+        tags: [],
         safety_instructions: [],
         ...overrides,
     } as ActivityPayload;

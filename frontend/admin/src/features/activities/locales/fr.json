@@ -7,9 +7,8 @@
             "imaginary": "Imaginaire",
             "audience": "Public",
             "supervision": "Encadrement",
-            "place": "Lieu et conditions",
-            "pedagogy": "Pédagogie",
-            "development": "Développement"
+            "place": "Lieu et saisons",
+            "pedagogy": "Pédagogie"
         },
         "steps": {
             "title": "Étapes",
@@ -18,20 +17,12 @@
                 "CUSTOM": "Étape libre",
                 "CONCLUSION": "Conclusion"
             },
-            "endCriterion": {
-                "TIME_UP": "Le temps prévu est écoulé",
-                "ENOUGH_DONE": "Assez de manches jouées",
-                "ATTENTION_DROPS": "L'attention baisse",
-                "TEAM_WON": "Une équipe a gagné"
-            },
             "fields": {
                 "title": "Titre",
                 "kind": "Type d'étape",
                 "duration": "Durée estimée",
                 "description": "Description",
                 "actions": "Actions",
-                "endCriteria": "Critères de fin",
-                "endCriteriaOther": "Autre critère de fin",
                 "visualBrief": "Brief du visuel de l'étape",
                 "resources": {
                     "title": "Ressources",
@@ -71,28 +62,21 @@
             "summary": "Résumé",
             "picture": "Visuel principal",
             "visualBrief": "Brief du visuel principal",
+            "notes": "Notes",
             "format": "Format",
-            "practices": "Pratique (atelier)",
             "imaginaryRule": "Règle d'imaginaire",
             "age": "Âge",
             "participants": "Effectif recommandé",
             "childrenPace": "Rythme des enfants",
-            "ageVariants": "Durées selon âge / variantes",
-            "hostEffort": "Mobilisation de l'animateur",
             "hosts": "Nombre d'animateurs requis",
-            "crossSupervision": "Surveillance transversale des stations",
-            "supervisionNotes": "Contraintes d'encadrement",
             "indoor": "Intérieur",
             "outdoor": "Extérieur",
-            "locations": "Localisation détaillée",
-            "conditions": "Conditions de réalisation",
             "seasons": "Saisons",
             "safetyInstructions": "Consignes de sécurité",
             "preparationTime": "Temps de préparation",
             "playTime": "Temps de jeu",
             "totalTime": "Durée totale",
-            "unset": "Non précisé",
-            "gatherDuration": "Rassembler le matériel"
+            "unset": "Non précisé"
         },
         "constraints": {
             "picture": "Formats PNG, JPEG et JPG. Maximum 2MB",
@@ -103,42 +87,13 @@
             "BIG_GAME": "Grand jeu",
             "WORKSHOP": "Atelier"
         },
-        "practice": {
-            "MANUAL_CREATION": "Création manuelle",
-            "EXPRESSION": "Expression",
-            "COOKING": "Cuisine",
-            "OBSERVATION": "Observation",
-            "MUSIC": "Musique",
-            "EXPERIMENTATION": "Expérimentation"
-        },
         "imaginaryRule": {
-            "NONE": "Aucun imaginaire nécessaire",
             "ADAPTABLE": "Habillage adaptable",
             "REQUIRED": "Imaginaire imposé"
         },
         "childrenPace": {
             "CALM": "Calme",
             "DYNAMIC": "Dynamique"
-        },
-        "hostEffort": {
-            "LOW": "Faible",
-            "MEDIUM": "Moyenne",
-            "HIGH": "Importante"
-        },
-        "location": {
-            "PARK": "Parc de jeux",
-            "HOUSE": "Maison",
-            "BALCONY": "Balcon",
-            "CAR": "Voiture",
-            "CITY": "Ville",
-            "CAMPAIGN": "Campagne",
-            "FOREST": "Forêt",
-            "MOUNTAIN": "Montagne",
-            "POOL": "Piscine",
-            "LAKE": "Lac",
-            "RIVER": "Rivière",
-            "BATH": "Bain",
-            "MEAL": "Repas"
         },
         "season": {
             "AUTUMN": "Automne",
@@ -149,14 +104,7 @@
         "tagType": {
             "THEME": "Thème",
             "IMAGINARY": "Imaginaire",
-            "GOAL": "Tags pédagogiques",
-            "IDEAL_FOR": "Idéal pour…",
-            "DEVELOP_PHYSICAL": "Développement physique",
-            "DEVELOP_INTELLECTUAL": "Développement intellectuel",
-            "DEVELOP_AFFECT": "Développement affectif",
-            "DEVELOP_SOCIAL": "Développement social",
-            "DEVELOP_MORAL": "Développement moral / caractère",
-            "DEVELOP_SPIRITUAL": "Développement spirituel"
+            "GOAL": "Tags pédagogiques"
         }
     }
 }

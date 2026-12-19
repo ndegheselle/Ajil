@@ -1,57 +1,52 @@
 import type { ActivitiesResponse } from "@/backend/schema.g";
 import { emptyIfNull, toEntities, toIds, type EntityMapper } from "@chapelure/core";
-import { documentMapper, type ActivityDocumentPayload } from "@features/activities/api/document.mapper";
+import { fileMapper, type ActivityFilePayload } from "@features/activities/api/file.mapper";
 import { activityMaterialMapper, type ActivityMaterialPayload } from "@features/activities/api/material.mapper";
 import { safetyInstructionMapper, type SafetyInstructionPayload } from "@features/activities/api/safety.mapper";
 import { stepMapper, type ActivityStepPayload } from "@features/activities/api/step.mapper";
 import { tagMapper, type ActivityTagPayload } from "@features/activities/api/tag.mapper";
 import { workshopMapper, type ActivityWorkshopPayload } from "@features/activities/api/workshop.mapper";
-import { DEVELOPMENT_AXES, type ActivityData, type DevelopmentAxis } from "@features/activities/models/activity";
-import type { ActivityTagData } from "@features/activities/models/tag";
+import { byName, type ActivityData } from "@features/activities/models/activity";
+import { inStepOrder } from "@features/activities/models/step";
+import { ActivityTagType } from "@features/activities/models/tag";
 
-/** An activity as the backend stores it, with what an expanded read carries alongside. */
+/**
+ * An activity as the backend stores it, with what an expanded read carries alongside: its steps,
+ * materials, stations and files are the records pointing at it. A step's files come with the
+ * step as well: the activity keeps those that name no step, its documents.
+ */
 export type ActivityPayload = ActivitiesResponse<{
-    steps?: ActivityStepPayload[];
-    materials?: ActivityMaterialPayload[];
-    workshops?: ActivityWorkshopPayload[];
-    documents?: ActivityDocumentPayload[];
-    theme_tags?: ActivityTagPayload[];
-    imaginary_tags?: ActivityTagPayload[];
-    goal_tags?: ActivityTagPayload[];
-    ideal_for_tags?: ActivityTagPayload[];
-    development_tags?: ActivityTagPayload[];
+    activities_steps_via_activity?: ActivityStepPayload[];
+    activities_materials_via_activity?: ActivityMaterialPayload[];
+    activities_workshops_via_activity?: ActivityWorkshopPayload[];
+    activities_files_via_activity?: ActivityFilePayload[];
+    tags?: ActivityTagPayload[];
     safety_instructions?: SafetyInstructionPayload[];
 }>;
 
-/** The tag relations, one per place a tag goes in the families. */
-const TAG_RELATIONS = [
-    'theme_tags', 'imaginary_tags', 'goal_tags', 'ideal_for_tags', 'development_tags',
-] as const;
-type TagRelation = typeof TAG_RELATIONS[number];
-
 /**
  * The columns stay flat and the entity groups them by family (ADR 0015), so this is where the
- * two meet: each family is read out of its columns, and written back into them.
+ * two meet: each family is read out of its columns, and written back into them. One relation
+ * holds every tag, and each family takes those of its kind.
  */
 export const activityMapper: EntityMapper<ActivityPayload, ActivityData> = {
     relations: [
-        "steps",
-        ...stepMapper.relations.map(relation => `steps.${relation}`),
-        "materials",
-        ...activityMaterialMapper.relations.map(relation => `materials.${relation}`),
-        "workshops",
-        ...workshopMapper.relations.map(relation => `workshops.${relation}`),
-        "documents",
-        ...TAG_RELATIONS,
+        "activities_steps_via_activity",
+        ...stepMapper.relations.map(relation => `activities_steps_via_activity.${relation}`),
+        "activities_materials_via_activity",
+        ...activityMaterialMapper.relations.map(relation => `activities_materials_via_activity.${relation}`),
+        "activities_workshops_via_activity",
+        ...workshopMapper.relations.map(relation => `activities_workshops_via_activity.${relation}`),
+        "activities_files_via_activity",
+        "tags",
         "safety_instructions",
     ],
     toEntity: (activity, files) => {
         const { expand } = activity;
-        const tags = (relation: TagRelation) => toEntities(expand?.[relation], tagMapper, files);
-        const developmentTags = tags('development_tags');
-        const development = Object.fromEntries(
-            DEVELOPMENT_AXES.map(axis => [axis, developmentTags.filter(tag => tag.type === axis)]),
-        );
+        const allTags = toEntities(expand?.tags, tagMapper, files);
+        const tags = (type: ActivityTagType) => allTags.filter(tag => tag.type === type);
+        // A file naming a step is that step's, and read with it.
+        const documents = expand?.activities_files_via_activity?.filter(file => !file.step);
 
         return {
             id: activity.id,
@@ -67,17 +62,16 @@ export const activityMapper: EntityMapper<ActivityPayload, ActivityData> = {
             visual: activity.visual,
             visualUrl: activity.visual ? files.getUrl(activity, activity.visual) : "",
             visualBrief: activity.visual_brief,
+            notes: activity.notes ?? "",
             sourceId: activity.source_id ?? "",
-            gatherDuration: activity.gather_duration ?? 0,
 
             classification: {
                 format: activity.format || null,
-                practices: activity.practices ?? [],
-                themes: tags('theme_tags'),
+                themes: tags(ActivityTagType.THEME),
             },
             imaginary: {
                 rule: activity.imaginary_rule || null,
-                universes: tags('imaginary_tags'),
+                universes: tags(ActivityTagType.IMAGINARY),
             },
             audience: {
                 ageMin: activity.age_min,
@@ -85,41 +79,34 @@ export const activityMapper: EntityMapper<ActivityPayload, ActivityData> = {
                 participantsMin: activity.participants_min,
                 participantsMax: activity.participants_max,
                 childrenPace: activity.children_pace || null,
-                ageVariants: activity.age_variants,
             },
             supervision: {
-                hostEffort: activity.host_effort || null,
                 hostsRequired: activity.recommended_hosts_numbers,
-                crossSupervision: activity.cross_supervision,
-                notes: activity.supervision_notes,
             },
             place: {
                 indoor: activity.indoor,
                 outdoor: activity.outdoor,
-                locations: activity.locations ?? [],
-                conditions: activity.conditions,
                 seasons: activity.seasons ?? [],
             },
             safety: {
                 instructions: toEntities(expand?.safety_instructions, safetyInstructionMapper, files),
             },
             pedagogy: {
-                goals: tags('goal_tags'),
-                idealFor: tags('ideal_for_tags'),
-                development: development as Record<DevelopmentAxis, ActivityTagData[]>,
+                goals: tags(ActivityTagType.GOAL),
             },
 
-            steps: toEntities(expand?.steps, stepMapper, files),
-            materials: toEntities(expand?.materials, activityMaterialMapper, files),
-            workshops: toEntities(expand?.workshops, workshopMapper, files),
-            documents: toEntities(expand?.documents, documentMapper, files),
+            steps: inStepOrder(toEntities(expand?.activities_steps_via_activity, stepMapper, files)),
+            materials: byName(toEntities(expand?.activities_materials_via_activity, activityMaterialMapper, files)),
+            workshops: byName(toEntities(expand?.activities_workshops_via_activity, workshopMapper, files)),
+            documents: byName(toEntities(documents, fileMapper, files)),
         };
     },
     toPayload: (activity) => {
         const {
-            visualUrl: _url, visualBrief, sourceId, gatherDuration,
+            visualUrl: _url, visualBrief, sourceId,
             classification, imaginary, audience, supervision, place, safety, pedagogy,
-            steps, materials, workshops, documents,
+            // Read from the records pointing at the activity: it writes none of them.
+            steps: _steps, materials: _materials, workshops: _workshops, documents: _documents,
             ...columns
         } = activity;
 
@@ -127,15 +114,12 @@ export const activityMapper: EntityMapper<ActivityPayload, ActivityData> = {
             ...columns,
             ...(visualBrief !== undefined && { visual_brief: visualBrief }),
             ...(sourceId !== undefined && { source_id: sourceId }),
-            ...(gatherDuration !== undefined && { gather_duration: gatherDuration }),
-            ...(classification && {
-                format: emptyIfNull(classification.format),
-                practices: classification.practices,
-                theme_tags: toIds(classification.themes),
-            }),
-            ...(imaginary && {
-                imaginary_rule: emptyIfNull(imaginary.rule),
-                imaginary_tags: toIds(imaginary.universes),
+            ...(classification && { format: emptyIfNull(classification.format) }),
+            ...(imaginary && { imaginary_rule: emptyIfNull(imaginary.rule) }),
+            // The three families share one relation: written from one alone, it would unlink the
+            // tags of the other two.
+            ...(classification && imaginary && pedagogy && {
+                tags: toIds([...classification.themes, ...imaginary.universes, ...pedagogy.goals]),
             }),
             ...(audience && {
                 age_min: audience.ageMin,
@@ -143,31 +127,16 @@ export const activityMapper: EntityMapper<ActivityPayload, ActivityData> = {
                 participants_min: audience.participantsMin,
                 participants_max: audience.participantsMax,
                 children_pace: emptyIfNull(audience.childrenPace),
-                age_variants: audience.ageVariants,
             }),
             ...(supervision && {
-                host_effort: emptyIfNull(supervision.hostEffort),
                 recommended_hosts_numbers: supervision.hostsRequired,
-                cross_supervision: supervision.crossSupervision,
-                supervision_notes: supervision.notes,
             }),
             ...(place && {
                 indoor: place.indoor,
                 outdoor: place.outdoor,
-                locations: place.locations,
-                conditions: place.conditions,
                 seasons: place.seasons,
             }),
             ...(safety && { safety_instructions: toIds(safety.instructions) }),
-            ...(pedagogy && {
-                goal_tags: toIds(pedagogy.goals),
-                ideal_for_tags: toIds(pedagogy.idealFor),
-                development_tags: toIds(Object.values(pedagogy.development).flat()),
-            }),
-            ...(steps && { steps: toIds(steps) }),
-            ...(materials && { materials: toIds(materials) }),
-            ...(workshops && { workshops: toIds(workshops) }),
-            ...(documents && { documents: toIds(documents) }),
         };
     },
 };

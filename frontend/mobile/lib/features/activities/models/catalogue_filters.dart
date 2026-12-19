@@ -20,43 +20,20 @@ enum AgeBracket {
   final int max;
 }
 
-/// Inside or outside: what the place's quick filter chooses, and what lists the detailed places.
+/// Inside or outside: what the place's quick filter chooses.
 enum PlaceKind { indoor, outdoor }
 
-/// Which of the two a detailed place is. Every place is one or the other.
-PlaceKind placeKindOf(Location location) => switch (location) {
-  Location.house || Location.car || Location.pool || Location.bath || Location.meal => PlaceKind.indoor,
-  Location.park ||
-  Location.balcony ||
-  Location.city ||
-  Location.campaign ||
-  Location.forest ||
-  Location.mountain ||
-  Location.lake ||
-  Location.river => PlaceKind.outdoor,
-};
-
-/// The detailed places offered once [kind] is chosen, in their usual order.
-List<Location> locationsOf(PlaceKind kind) => [
-  for (final location in Location.values)
-    if (placeKindOf(location) == kind) location,
-];
-
-/// The age, the number of children and the place are the quick filters, the ones the user's
-/// profile holds defaults for; the rest are only in the full sheet. A null bound is unset, and
-/// no age bracket is every age.
-///
-/// The place is [placeKind], null for both, and the detailed [locations] under it: there are
-/// none while it is null, and only ones of that kind once it is set — [withPlaceKind] keeps it so.
+/// The age, the number of children and the place are the quick filters; the rest are only in the
+/// full sheet. The user's profile holds defaults for the age and the number of children. A null
+/// bound is unset, no age bracket is every age, and a null [placeKind] is inside and outside.
 class CatalogueFilters {
   const CatalogueFilters({
     this.ageBrackets = const [],
     this.participantsMin,
     this.participantsMax,
     this.placeKind,
-    this.locations = const [],
     this.formats = const [],
-    this.practices = const [],
+    this.themes = const [],
     this.childrenPace,
   });
 
@@ -64,9 +41,10 @@ class CatalogueFilters {
   final int? participantsMin;
   final int? participantsMax;
   final PlaceKind? placeKind;
-  final List<Location> locations;
   final List<ActivityFormat> formats;
-  final List<ActivityPractice> practices;
+
+  /// The ids of the theme tags chosen.
+  final List<String> themes;
   final ChildrenPace? childrenPace;
 
   CatalogueFilters copyWith({
@@ -74,9 +52,8 @@ class CatalogueFilters {
     int? Function()? participantsMin,
     int? Function()? participantsMax,
     PlaceKind? Function()? placeKind,
-    List<Location>? locations,
     List<ActivityFormat>? formats,
-    List<ActivityPractice>? practices,
+    List<String>? themes,
     ChildrenPace? Function()? childrenPace,
   }) {
     return CatalogueFilters(
@@ -84,25 +61,12 @@ class CatalogueFilters {
       participantsMin: participantsMin != null ? participantsMin() : this.participantsMin,
       participantsMax: participantsMax != null ? participantsMax() : this.participantsMax,
       placeKind: placeKind != null ? placeKind() : this.placeKind,
-      locations: locations ?? this.locations,
       formats: formats ?? this.formats,
-      practices: practices ?? this.practices,
+      themes: themes ?? this.themes,
       childrenPace: childrenPace != null ? childrenPace() : this.childrenPace,
     );
   }
 }
-
-/// [filters] inside, outside, or both for null. The detailed places that are not of that kind
-/// are dropped: they no longer show, so they must not filter either.
-CatalogueFilters withPlaceKind(CatalogueFilters filters, PlaceKind? kind) => filters.copyWith(
-  placeKind: () => kind,
-  locations: kind == null
-      ? const []
-      : [
-          for (final location in filters.locations)
-            if (placeKindOf(location) == kind) location,
-        ],
-);
 
 // ── Quick filters ───────────────────────────────────────────────────────────────────────────
 
@@ -118,7 +82,7 @@ bool isQuickFilterSet(CatalogueFilters filters, QuickFilter quick) => switch (qu
 CatalogueFilters withoutQuick(CatalogueFilters filters, QuickFilter quick) => switch (quick) {
   QuickFilter.age => filters.copyWith(ageBrackets: const []),
   QuickFilter.participants => filters.copyWith(participantsMin: () => null, participantsMax: () => null),
-  QuickFilter.location => withPlaceKind(filters, null),
+  QuickFilter.location => filters.copyWith(placeKind: () => null),
 };
 
 /// What a quick filter's pill reads: its name while unset, what is chosen once set.
@@ -147,27 +111,13 @@ final class OnePlaceKind extends QuickFilterLabel {
   final PlaceKind kind;
 }
 
-final class OneLocation extends QuickFilterLabel {
-  const OneLocation(this.location);
-  final Location location;
-}
-
-final class SomeLocations extends QuickFilterLabel {
-  const SomeLocations(this.count);
-  final int count;
-}
-
 QuickFilterLabel quickFilterLabel(CatalogueFilters filters, QuickFilter quick) {
   if (!isQuickFilterSet(filters, quick)) return UnsetFilter(quick);
 
   return switch (quick) {
     QuickFilter.age => _ageLabel(filters.ageBrackets),
     QuickFilter.participants => RangeFilter(quick, RangeLabel.of(filters.participantsMin, filters.participantsMax)),
-    QuickFilter.location => switch (filters.locations) {
-      [] => OnePlaceKind(filters.placeKind!),
-      [final location] => OneLocation(location),
-      final locations => SomeLocations(locations.length),
-    },
+    QuickFilter.location => OnePlaceKind(filters.placeKind!),
   };
 }
 
@@ -186,7 +136,7 @@ QuickFilterLabel _ageLabel(List<AgeBracket> chosen) {
 /// How many filters are set: a range or a list counts once, however much of it is chosen.
 int activeFilterCount(CatalogueFilters filters) {
   final quick = QuickFilter.values.where((filter) => isQuickFilterSet(filters, filter)).length;
-  final choices = [filters.formats, filters.practices].where((chosen) => chosen.isNotEmpty).length;
+  final choices = [filters.formats, filters.themes].where((chosen) => chosen.isNotEmpty).length;
   final pace = filters.childrenPace != null ? 1 : 0;
 
   return quick + choices + pace;
@@ -194,12 +144,8 @@ int activeFilterCount(CatalogueFilters filters) {
 
 // ── The user's profile ──────────────────────────────────────────────────────────────────────
 
-/// The kind the profile's places are all of, so the catalogue starts inside or outside with
-/// them under it. Places of both kinds, or none, give no kind: the place is left at both.
-PlaceKind? profilePlaceKind(FilterDefaults defaults) {
-  final kinds = {for (final location in defaults.locations) placeKindOf(location)};
-  return kinds.length == 1 ? kinds.single : null;
-}
+/// The quick filters the profile holds defaults for.
+const profileFilters = [QuickFilter.age, QuickFilter.participants];
 
 /// The brackets the profile's ages fall in: those sharing more than a bound with them, or holding
 /// the one age when the profile names just one. A missing bound has no limit on that side; no
@@ -218,32 +164,23 @@ List<AgeBracket> profileAgeBrackets(FilterDefaults defaults) {
 }
 
 /// A profile with nothing the quick filters can take has nothing to apply: no ages in any
-/// bracket, no number of children, and no places, or places both inside and outside.
+/// bracket, and no number of children.
 bool isProfileEmpty(FilterDefaults? defaults) =>
     defaults == null ||
-    (profileAgeBrackets(defaults).isEmpty &&
-        defaults.participantsMin == null &&
-        defaults.participantsMax == null &&
-        profilePlaceKind(defaults) == null);
+    (profileAgeBrackets(defaults).isEmpty && defaults.participantsMin == null && defaults.participantsMax == null);
 
-/// The quick filters set to the profile's defaults; the others left as they are.
-CatalogueFilters withProfile(CatalogueFilters filters, FilterDefaults defaults) {
-  final kind = profilePlaceKind(defaults);
+/// The profile's quick filters set to its defaults; the others left as they are.
+CatalogueFilters withProfile(CatalogueFilters filters, FilterDefaults defaults) => filters.copyWith(
+  ageBrackets: profileAgeBrackets(defaults),
+  participantsMin: () => defaults.participantsMin,
+  participantsMax: () => defaults.participantsMax,
+);
 
-  return filters.copyWith(
-    ageBrackets: profileAgeBrackets(defaults),
-    participantsMin: () => defaults.participantsMin,
-    participantsMax: () => defaults.participantsMax,
-    placeKind: () => kind,
-    locations: kind == null ? const [] : [...defaults.locations],
-  );
-}
+/// The profile's quick filters cleared, as turning the profile off leaves them; the place stays.
+CatalogueFilters withoutProfile(CatalogueFilters filters) => profileFilters.fold(filters, withoutQuick);
 
-/// The quick filters cleared, as turning the profile off leaves them.
-CatalogueFilters withoutProfile(CatalogueFilters filters) => QuickFilter.values.fold(filters, withoutQuick);
-
-/// Whether the quick filters are the profile's, so the toggle reads on. Brackets and places are
-/// compared as sets: picking them in another order is the same choice. An empty profile is never
+/// Whether the profile's quick filters are its defaults, so the toggle reads on. Brackets are
+/// compared as a set: picking them in another order is the same choice. An empty profile is never
 /// applied.
 bool matchesProfile(CatalogueFilters filters, FilterDefaults? defaults) {
   if (defaults == null || isProfileEmpty(defaults)) return false;
@@ -251,9 +188,7 @@ bool matchesProfile(CatalogueFilters filters, FilterDefaults? defaults) {
 
   return _sameSet(filters.ageBrackets, profiled.ageBrackets) &&
       filters.participantsMin == profiled.participantsMin &&
-      filters.participantsMax == profiled.participantsMax &&
-      filters.placeKind == profiled.placeKind &&
-      _sameSet(filters.locations, profiled.locations);
+      filters.participantsMax == profiled.participantsMax;
 }
 
 bool _sameSet<T>(List<T> a, List<T> b) => a.length == b.length && b.every(a.contains);

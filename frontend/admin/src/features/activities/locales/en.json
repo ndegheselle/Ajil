@@ -7,9 +7,8 @@
             "imaginary": "Imaginary world",
             "audience": "Audience",
             "supervision": "Supervision",
-            "place": "Place and conditions",
-            "pedagogy": "Pedagogy",
-            "development": "Development"
+            "place": "Place and seasons",
+            "pedagogy": "Pedagogy"
         },
         "steps": {
             "title": "Steps",
@@ -18,20 +17,12 @@
                 "CUSTOM": "Free step",
                 "CONCLUSION": "Wrap up"
             },
-            "endCriterion": {
-                "TIME_UP": "Time is up",
-                "ENOUGH_DONE": "Enough rounds played",
-                "ATTENTION_DROPS": "Attention drops",
-                "TEAM_WON": "A team has won"
-            },
             "fields": {
                 "title": "Title",
                 "kind": "Kind of step",
                 "duration": "Estimated duration",
                 "description": "Description",
                 "actions": "Actions",
-                "endCriteria": "End criteria",
-                "endCriteriaOther": "Other end criterion",
                 "visualBrief": "Step visual brief",
                 "resources": {
                     "title": "Resources",
@@ -71,28 +62,21 @@
             "summary": "Summary",
             "picture": "Cover visual",
             "visualBrief": "Cover visual brief",
+            "notes": "Notes",
             "format": "Format",
-            "practices": "Practice (workshop)",
             "imaginaryRule": "Imaginary world rule",
             "age": "Age",
             "participants": "Recommended group size",
             "childrenPace": "Children's pace",
-            "ageVariants": "Durations by age / variants",
-            "hostEffort": "Leader effort",
             "hosts": "Leaders needed",
-            "crossSupervision": "Someone watches over every station",
-            "supervisionNotes": "Supervision constraints",
             "indoor": "Indoors",
             "outdoor": "Outdoors",
-            "locations": "Detailed location",
-            "conditions": "Requirements",
             "seasons": "Seasons",
             "safetyInstructions": "Safety instructions",
             "preparationTime": "Preparation time",
             "playTime": "Playing time",
             "totalTime": "Total time",
-            "unset": "Not specified",
-            "gatherDuration": "Gathering the material"
+            "unset": "Not specified"
         },
         "constraints": {
             "picture": "PNG, JPEG and JPG formats. 2MB maximum",
@@ -103,42 +87,13 @@
             "BIG_GAME": "Big game",
             "WORKSHOP": "Workshop"
         },
-        "practice": {
-            "MANUAL_CREATION": "Crafts",
-            "EXPRESSION": "Expression",
-            "COOKING": "Cooking",
-            "OBSERVATION": "Observation",
-            "MUSIC": "Music",
-            "EXPERIMENTATION": "Experiments"
-        },
         "imaginaryRule": {
-            "NONE": "No imaginary world needed",
             "ADAPTABLE": "Adaptable theme",
             "REQUIRED": "Imaginary world required"
         },
         "childrenPace": {
             "CALM": "Calm",
             "DYNAMIC": "Lively"
-        },
-        "hostEffort": {
-            "LOW": "Low",
-            "MEDIUM": "Medium",
-            "HIGH": "High"
-        },
-        "location": {
-            "PARK": "Playground",
-            "HOUSE": "House",
-            "BALCONY": "Balcony",
-            "CAR": "Car",
-            "CITY": "City",
-            "CAMPAIGN": "Countryside",
-            "FOREST": "Forest",
-            "MOUNTAIN": "Mountain",
-            "POOL": "Swimming pool",
-            "LAKE": "Lake",
-            "RIVER": "River",
-            "BATH": "Bath",
-            "MEAL": "Mealtime"
         },
         "season": {
             "AUTUMN": "Autumn",
@@ -149,14 +104,7 @@
         "tagType": {
             "THEME": "Theme",
             "IMAGINARY": "Imaginary world",
-            "GOAL": "Pedagogical goals",
-            "IDEAL_FOR": "Ideal for…",
-            "DEVELOP_PHYSICAL": "Physical development",
-            "DEVELOP_INTELLECTUAL": "Intellectual development",
-            "DEVELOP_AFFECT": "Emotional development",
-            "DEVELOP_SOCIAL": "Social development",
-            "DEVELOP_MORAL": "Moral development / character",
-            "DEVELOP_SPIRITUAL": "Spiritual development"
+            "GOAL": "Pedagogical goals"
         }
     }
 }

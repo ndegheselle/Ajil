@@ -78,7 +78,7 @@ one or two fields the test is about:
 const activity = anActivity({ name: 'Treasure hunt', state: ActivityState.PUBLISHED });
 ```
 
-`anActivity`, `aStep`, `aMaterial`, `aWorkshop`, `aResource`, `aTag`, `aUser`, and
+`anActivity`, `aStep`, `aMaterial`, `aWorkshop`, `aFile`, `aTag`, `aUser`, and
 `aPickedFile` for an upload that has no record yet. `anActivity` comes with every family present
 and empty; override a family whole (`anActivity({ safety: { tags: [...] } })`).
 

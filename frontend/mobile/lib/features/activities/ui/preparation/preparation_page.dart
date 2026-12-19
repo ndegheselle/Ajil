@@ -256,7 +256,7 @@ FTileMixin _richTile(
   title: Text(title),
   suffix: duration == null ? null : Text(duration),
   // The tile cuts its subtitle to one line; this shows the whole description.
-  subtitle: description.isEmpty
+  subtitle: isBlankHtml(description)
       ? null
       : DefaultTextStyle.merge(
           overflow: TextOverflow.visible,

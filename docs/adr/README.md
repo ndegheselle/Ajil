@@ -22,10 +22,10 @@ got that shape. When the two disagree, architecture.md is wrong.
 | [0011](0011-tests-fail-on-vue-warnings.md) | Tests fail on Vue warnings, and use the real translations | Accepted |
 | [0012](0012-fakes-at-the-port-not-the-sdk.md) | Tests fake the port, never the SDK | Accepted |
 | [0013](0013-specs-live-in-a-feature-tests-folder.md) | Specs live in a feature's `tests/` folder, and fewer are written | Accepted |
-| [0014](0014-activity-tags-are-one-collection.md) | An activity's tags are one collection, told apart by `type` | Accepted |
-| [0015](0015-activity-attributes-grouped-by-family.md) | An activity's attributes are grouped by family in the model, flat in the database | Accepted |
+| [0014](0014-activity-tags-are-one-collection.md) | An activity's tags are one collection, told apart by `type` | Partly superseded by 0041 |
+| [0015](0015-activity-attributes-grouped-by-family.md) | An activity's attributes are grouped by family in the model, flat in the database | Partly superseded by 0041 |
 | [0016](0016-materials-are-a-catalogue.md) | Materials are a catalogue, and an activity links what it needs | Accepted |
-| [0017](0017-an-activity-is-saved-in-one-batch.md) | An activity is saved in one batch, everything under it included | Accepted |
+| [0017](0017-an-activity-is-saved-in-one-batch.md) | An activity is saved in one batch, everything under it included | Partly superseded by 0041 |
 | [0018](0018-safety-instructions-and-tips-are-catalogues.md) | Safety instructions and tips are catalogues of their own | Accepted |
 | [0019](0019-catalogues-are-prefixed.md) | Catalogues are prefixed `catalog_` | Accepted |
 | [0020](0020-clients-use-a-flutter-app.md) | Clients use a Flutter app; the Vue app becomes the back office | Accepted |
@@ -34,7 +34,7 @@ got that shape. When the two disagree, architecture.md is wrong.
 | [0023](0023-unbuilt-screens-throw-at-the-api-seam.md) | A screen not built yet has its route, and says *Bientôt disponible* | Accepted |
 | [0024](0024-mobile-app-uses-forui-theme.md) | The mobile app uses forui's own theme and icons | Palette superseded by 0030 |
 | [0025](0025-structures-are-managed-in-a-web-app.md) | Structures are managed in a web app of their own | Proposed |
-| [0026](0026-fiches-are-imported-from-a-zip-written-at-the-source.md) | Fiches are imported from a zip, written as JSON at the source | Accepted |
+| [0026](0026-fiches-are-imported-from-a-zip-written-at-the-source.md) | Fiches are imported from a zip, written as JSON at the source | Partly superseded by 0041 |
 | [0027](0027-a-planned-activity-is-prepared-on-its-block.md) | A planned activity is prepared on its own block, its checklist read from the activity | Accepted |
 | [0028](0028-a-planned-activity-is-done-when-a-run-from-it-is.md) | A planned activity is done when a run started from its block is finished | Accepted |
 | [0029](0029-the-planning-calendar-is-kalender.md) | The planning's calendar is kalender, and a block opens on a page of its own | Accepted |
@@ -43,18 +43,20 @@ got that shape. When the two disagree, architecture.md is wrong.
 | [0032](0032-images-are-built-by-ci-and-pulled-from-ghcr.md) | The images are built by CI and pulled from GHCR | Accepted |
 | [0033](0033-deploys-are-run-by-hand-from-a-version-tag.md) | Deploys are run by hand, from a version tag, per service | Accepted |
 | [0034](0034-materials-have-a-fixed-category.md) | A catalogue material has one category, from a fixed list | Accepted |
-| [0035](0035-a-step-names-the-stations-it-runs.md) | A step names the stations it runs | Accepted |
-| [0036](0036-an-activity-has-documents-of-its-own.md) | An activity has documents of its own, apart from its steps' resources | Accepted |
+| [0035](0035-a-step-names-the-stations-it-runs.md) | A step names the stations it runs | Partly superseded by 0041 |
+| [0036](0036-an-activity-has-documents-of-its-own.md) | An activity has documents of its own, apart from its steps' resources | Partly superseded by 0041 |
 | [0037](0037-materials-have-a-management-mode.md) | A catalogue material has one management mode, from a fixed list | Accepted |
 | [0038](0038-a-material-may-belong-to-one-activity.md) | A catalogue material may belong to one activity | Accepted |
 | [0039](0039-each-service-shows-the-version-it-runs.md) | Each service shows the version it runs | Accepted |
 | [0040](0040-the-mobile-app-is-laid-out-by-the-screen-s-width.md) | The mobile app is laid out by the screen's width | Accepted |
+| [0041](0041-an-activity-keeps-only-what-is-used.md) | An activity keeps only what the apps use | Accepted |
 
 ## Writing a new one
 
 Copy the shape of any of the above: **Context** (what forced a choice), **Decision** (what was
 chosen, in the present tense), **Consequences** (what it buys, and what it costs).
 
-Number it next in sequence. A decision that replaces an earlier one takes its place entirely —
-its number included: the new file carries over what is still true of the old reasoning, the old
-file goes, and the index only ever lists decisions that hold.
+Number it next in sequence. An accepted ADR is never edited
+([documentation standard](../../standards/writting/documentation.md)): a decision that changes
+it is a new ADR, which names what it supersedes, and the index gives the old one's status —
+*Superseded by NNNN*, or *Partly superseded by NNNN*.

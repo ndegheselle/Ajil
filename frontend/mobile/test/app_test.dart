@@ -109,7 +109,7 @@ void main() {
             'name': 'La quête du remède',
             'state': 'PUBLISHED',
             'expand': {
-              'materials': [
+              'activities_materials_via_activity': [
                 {
                   'id': 'm1',
                   'quantity': 'Un par équipe',
@@ -156,7 +156,7 @@ void main() {
               'name': 'La quête du remède',
               'state': 'PUBLISHED',
               'expand': {
-                'steps': [
+                'activities_steps_via_activity': [
                   {
                     'id': 's1',
                     'kind': 'PREPARE',
@@ -351,7 +351,7 @@ void main() {
             'name': 'La quête du remède',
             'state': 'PUBLISHED',
             'expand': {
-              'materials': [
+              'activities_materials_via_activity': [
                 {
                   'id': 'm1',
                   'material': 'c1',
@@ -361,7 +361,7 @@ void main() {
                   },
                 },
               ],
-              'workshops': [
+              'activities_workshops_via_activity': [
                 {
                   'id': 'w1',
                   'name': 'Le laboratoire',
@@ -379,7 +379,7 @@ void main() {
                   },
                 },
               ],
-              'steps': [
+              'activities_steps_via_activity': [
                 {'id': 's1', 'kind': 'PREPARE', 'title': 'Cacher les indices'},
                 {'id': 's2', 'kind': 'CONCLUSION', 'title': 'Le partage du butin'},
               ],
@@ -442,7 +442,7 @@ void main() {
             'name': 'La quête du remède',
             'state': 'PUBLISHED',
             'expand': {
-              'steps': [
+              'activities_steps_via_activity': [
                 {'id': 's1', 'kind': 'PREPARE', 'title': 'Cacher les indices'},
                 {'id': 's2', 'kind': 'CONCLUSION', 'title': 'Le partage du butin'},
               ],

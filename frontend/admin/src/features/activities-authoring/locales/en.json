@@ -7,6 +7,7 @@
         "authoring": {
             "title": "Edit activities",
             "description": "Description",
+            "notesHint": "Anything that helps run the activity: variants by age, supervision, requirements…",
             "navigation": {
                 "title": "Contents",
                 "families": "Characteristics",

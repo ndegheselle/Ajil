@@ -12,7 +12,7 @@ export const Collections = {
 	Otps: "_otps",
 	Superusers: "_superusers",
 	Activities: "activities",
-	ActivitiesDocuments: "activities_documents",
+	ActivitiesFiles: "activities_files",
 	ActivitiesMaterials: "activities_materials",
 	ActivitiesSteps: "activities_steps",
 	ActivitiesWorkshops: "activities_workshops",
@@ -24,7 +24,6 @@ export const Collections = {
 	Events: "events",
 	PlannedBlocks: "planned_blocks",
 	PlannedPreparationItems: "planned_preparation_items",
-	StepsResources: "steps_resources",
 	UserActivityFeedback: "user_activity_feedback",
 	UserActivityHistory: "user_activity_history",
 	Users: "users",
@@ -115,13 +114,6 @@ export const ActivitiesStateOptions = {
 } as const
 export type ActivitiesStateOptions = typeof ActivitiesStateOptions[keyof typeof ActivitiesStateOptions]
 
-export const ActivitiesHostEffortOptions = {
-	"LOW": "LOW",
-	"MEDIUM": "MEDIUM",
-	"HIGH": "HIGH",
-} as const
-export type ActivitiesHostEffortOptions = typeof ActivitiesHostEffortOptions[keyof typeof ActivitiesHostEffortOptions]
-
 export const ActivitiesFormatOptions = {
 	"SMALL_GAME": "SMALL_GAME",
 	"BIG_GAME": "BIG_GAME",
@@ -129,18 +121,7 @@ export const ActivitiesFormatOptions = {
 } as const
 export type ActivitiesFormatOptions = typeof ActivitiesFormatOptions[keyof typeof ActivitiesFormatOptions]
 
-export const ActivitiesPracticesOptions = {
-	"MANUAL_CREATION": "MANUAL_CREATION",
-	"EXPRESSION": "EXPRESSION",
-	"COOKING": "COOKING",
-	"OBSERVATION": "OBSERVATION",
-	"MUSIC": "MUSIC",
-	"EXPERIMENTATION": "EXPERIMENTATION",
-} as const
-export type ActivitiesPracticesOptions = typeof ActivitiesPracticesOptions[keyof typeof ActivitiesPracticesOptions]
-
 export const ActivitiesImaginaryRuleOptions = {
-	"NONE": "NONE",
 	"ADAPTABLE": "ADAPTABLE",
 	"REQUIRED": "REQUIRED",
 } as const
@@ -152,23 +133,6 @@ export const ActivitiesChildrenPaceOptions = {
 } as const
 export type ActivitiesChildrenPaceOptions = typeof ActivitiesChildrenPaceOptions[keyof typeof ActivitiesChildrenPaceOptions]
 
-export const ActivitiesLocationsOptions = {
-	"PARK": "PARK",
-	"HOUSE": "HOUSE",
-	"BALCONY": "BALCONY",
-	"CAR": "CAR",
-	"CITY": "CITY",
-	"CAMPAIGN": "CAMPAIGN",
-	"FOREST": "FOREST",
-	"MOUNTAIN": "MOUNTAIN",
-	"POOL": "POOL",
-	"LAKE": "LAKE",
-	"RIVER": "RIVER",
-	"BATH": "BATH",
-	"MEAL": "MEAL",
-} as const
-export type ActivitiesLocationsOptions = typeof ActivitiesLocationsOptions[keyof typeof ActivitiesLocationsOptions]
-
 export const ActivitiesSeasonsOptions = {
 	"AUTUMN": "AUTUMN",
 	"WINTER": "WINTER",
@@ -179,45 +143,39 @@ export type ActivitiesSeasonsOptions = typeof ActivitiesSeasonsOptions[keyof typ
 export type ActivitiesRecord = {
 	age_max?: number
 	age_min?: number
-	age_variants?: HTMLString
 	children_pace?: ActivitiesChildrenPaceOptions
-	conditions?: HTMLString
 	created: IsoAutoDateString
-	cross_supervision?: boolean
 	description?: HTMLString
-	documents?: RecordIdString[]
-	development_tags?: RecordIdString[]
-	duration?: number
 	format?: ActivitiesFormatOptions
-	gather_duration?: number
-	goal_tags?: RecordIdString[]
-	host_effort?: ActivitiesHostEffortOptions
 	id: string
-	ideal_for_tags?: RecordIdString[]
 	imaginary_rule?: ActivitiesImaginaryRuleOptions
-	imaginary_tags?: RecordIdString[]
 	indoor?: boolean
-	locations?: ActivitiesLocationsOptions[]
-	materials?: RecordIdString[]
 	name: string
+	notes?: HTMLString
 	outdoor?: boolean
 	participants_max?: number
 	participants_min?: number
-	practices?: ActivitiesPracticesOptions[]
 	recommended_hosts_numbers?: number
 	safety_instructions?: RecordIdString[]
 	seasons?: ActivitiesSeasonsOptions[]
 	source_id?: string
 	state: ActivitiesStateOptions
-	steps?: RecordIdString[]
 	summary?: string
-	supervision_notes?: HTMLString
-	theme_tags?: RecordIdString[]
+	tags?: RecordIdString[]
 	updated: IsoAutoDateString
 	user: RecordIdString
 	visual?: FileNameString
 	visual_brief?: string
-	workshops?: RecordIdString[]
+}
+
+export type ActivitiesFilesRecord = {
+	activity: RecordIdString
+	created: IsoAutoDateString
+	file: FileNameString
+	id: string
+	name?: string
+	step?: RecordIdString
+	updated: IsoAutoDateString
 }
 
 export type ActivitiesMaterialsRecord = {
@@ -235,42 +193,23 @@ export const ActivitiesStepsKindOptions = {
 	"CONCLUSION": "CONCLUSION",
 } as const
 export type ActivitiesStepsKindOptions = typeof ActivitiesStepsKindOptions[keyof typeof ActivitiesStepsKindOptions]
-
-export const ActivitiesStepsEndCriteriaOptions = {
-	"TIME_UP": "TIME_UP",
-	"ENOUGH_DONE": "ENOUGH_DONE",
-	"ATTENTION_DROPS": "ATTENTION_DROPS",
-	"TEAM_WON": "TEAM_WON",
-} as const
-export type ActivitiesStepsEndCriteriaOptions = typeof ActivitiesStepsEndCriteriaOptions[keyof typeof ActivitiesStepsEndCriteriaOptions]
 export type ActivitiesStepsRecord<Tactions = unknown> = {
 	actions?: null | Tactions
 	activity: RecordIdString
 	advice?: HTMLString
 	created: IsoAutoDateString
-	description: HTMLString
+	description?: HTMLString
 	duration?: number
-	end_criteria?: ActivitiesStepsEndCriteriaOptions[]
-	end_criteria_other?: string
 	id: string
 	kind: ActivitiesStepsKindOptions
 	materials?: RecordIdString[]
-	resources?: RecordIdString[]
+	order?: number
 	tips?: RecordIdString[]
 	title?: string
 	updated: IsoAutoDateString
 	visual?: FileNameString
 	visual_brief?: string
 	workshops?: RecordIdString[]
-}
-
-export type ActivitiesDocumentsRecord = {
-	activity: RecordIdString
-	created: IsoAutoDateString
-	file: FileNameString
-	id: string
-	name?: string
-	updated: IsoAutoDateString
 }
 
 export type ActivitiesWorkshopsRecord = {
@@ -297,6 +236,7 @@ export const CatalogMaterialsCategoryOptions = {
 	"OTHER": "OTHER",
 } as const
 export type CatalogMaterialsCategoryOptions = typeof CatalogMaterialsCategoryOptions[keyof typeof CatalogMaterialsCategoryOptions]
+
 export const CatalogMaterialsManagementOptions = {
 	"CONSUMABLE": "CONSUMABLE",
 	"REUSABLE": "REUSABLE",
@@ -327,13 +267,6 @@ export const CatalogTagsTypeOptions = {
 	"THEME": "THEME",
 	"IMAGINARY": "IMAGINARY",
 	"GOAL": "GOAL",
-	"IDEAL_FOR": "IDEAL_FOR",
-	"DEVELOP_PHYSICAL": "DEVELOP_PHYSICAL",
-	"DEVELOP_INTELLECTUAL": "DEVELOP_INTELLECTUAL",
-	"DEVELOP_AFFECT": "DEVELOP_AFFECT",
-	"DEVELOP_SOCIAL": "DEVELOP_SOCIAL",
-	"DEVELOP_MORAL": "DEVELOP_MORAL",
-	"DEVELOP_SPIRITUAL": "DEVELOP_SPIRITUAL",
 } as const
 export type CatalogTagsTypeOptions = typeof CatalogTagsTypeOptions[keyof typeof CatalogTagsTypeOptions]
 export type CatalogTagsRecord = {
@@ -420,15 +353,6 @@ export type PlannedPreparationItemsRecord = {
 	workshop?: string
 }
 
-export type StepsResourcesRecord = {
-	created: IsoAutoDateString
-	file?: FileNameString
-	id: string
-	name: string
-	step: RecordIdString
-	updated: IsoAutoDateString
-}
-
 export type UserActivityFeedbackRecord = {
 	activity: RecordIdString
 	comment?: string
@@ -467,29 +391,11 @@ export const UsersRoleOptions = {
 	"ADMIN": "ADMIN",
 } as const
 export type UsersRoleOptions = typeof UsersRoleOptions[keyof typeof UsersRoleOptions]
-
-export const UsersDefaultLocationsOptions = {
-	"PARK": "PARK",
-	"HOUSE": "HOUSE",
-	"BALCONY": "BALCONY",
-	"CAR": "CAR",
-	"CITY": "CITY",
-	"CAMPAIGN": "CAMPAIGN",
-	"FOREST": "FOREST",
-	"MOUNTAIN": "MOUNTAIN",
-	"POOL": "POOL",
-	"LAKE": "LAKE",
-	"RIVER": "RIVER",
-	"BATH": "BATH",
-	"MEAL": "MEAL",
-} as const
-export type UsersDefaultLocationsOptions = typeof UsersDefaultLocationsOptions[keyof typeof UsersDefaultLocationsOptions]
 export type UsersRecord = {
 	avatar?: FileNameString
 	created: IsoAutoDateString
 	defaultAgeMax?: number
 	defaultAgeMin?: number
-	defaultLocations?: UsersDefaultLocationsOptions[]
 	defaultParticipantsMax?: number
 	defaultParticipantsMin?: number
 	email: string
@@ -513,7 +419,7 @@ export type MfasResponse<Texpand = unknown> = Required<MfasRecord> & BaseSystemF
 export type OtpsResponse<Texpand = unknown> = Required<OtpsRecord> & BaseSystemFields<Texpand>
 export type SuperusersResponse<Texpand = unknown> = Required<SuperusersRecord> & AuthSystemFields<Texpand>
 export type ActivitiesResponse<Texpand = unknown> = Required<ActivitiesRecord> & BaseSystemFields<Texpand>
-export type ActivitiesDocumentsResponse<Texpand = unknown> = Required<ActivitiesDocumentsRecord> & BaseSystemFields<Texpand>
+export type ActivitiesFilesResponse<Texpand = unknown> = Required<ActivitiesFilesRecord> & BaseSystemFields<Texpand>
 export type ActivitiesMaterialsResponse<Texpand = unknown> = Required<ActivitiesMaterialsRecord> & BaseSystemFields<Texpand>
 export type ActivitiesStepsResponse<Tactions = unknown, Texpand = unknown> = Required<ActivitiesStepsRecord<Tactions>> & BaseSystemFields<Texpand>
 export type ActivitiesWorkshopsResponse<Texpand = unknown> = Required<ActivitiesWorkshopsRecord> & BaseSystemFields<Texpand>
@@ -525,7 +431,6 @@ export type DayTemplatesResponse<Texpand = unknown> = Required<DayTemplatesRecor
 export type EventsResponse<Texpand = unknown> = Required<EventsRecord> & BaseSystemFields<Texpand>
 export type PlannedBlocksResponse<Texpand = unknown> = Required<PlannedBlocksRecord> & BaseSystemFields<Texpand>
 export type PlannedPreparationItemsResponse<Texpand = unknown> = Required<PlannedPreparationItemsRecord> & BaseSystemFields<Texpand>
-export type StepsResourcesResponse<Texpand = unknown> = Required<StepsResourcesRecord> & BaseSystemFields<Texpand>
 export type UserActivityFeedbackResponse<Texpand = unknown> = Required<UserActivityFeedbackRecord> & BaseSystemFields<Texpand>
 export type UserActivityHistoryResponse<Texpand = unknown> = Required<UserActivityHistoryRecord> & BaseSystemFields<Texpand>
 export type UsersResponse<Texpand = unknown> = Required<UsersRecord> & AuthSystemFields<Texpand>
@@ -539,7 +444,7 @@ export type CollectionRecords = {
 	_otps: OtpsRecord
 	_superusers: SuperusersRecord
 	activities: ActivitiesRecord
-	activities_documents: ActivitiesDocumentsRecord
+	activities_files: ActivitiesFilesRecord
 	activities_materials: ActivitiesMaterialsRecord
 	activities_steps: ActivitiesStepsRecord
 	activities_workshops: ActivitiesWorkshopsRecord
@@ -551,7 +456,6 @@ export type CollectionRecords = {
 	events: EventsRecord
 	planned_blocks: PlannedBlocksRecord
 	planned_preparation_items: PlannedPreparationItemsRecord
-	steps_resources: StepsResourcesRecord
 	user_activity_feedback: UserActivityFeedbackRecord
 	user_activity_history: UserActivityHistoryRecord
 	users: UsersRecord
@@ -564,7 +468,7 @@ export type CollectionResponses = {
 	_otps: OtpsResponse
 	_superusers: SuperusersResponse
 	activities: ActivitiesResponse
-	activities_documents: ActivitiesDocumentsResponse
+	activities_files: ActivitiesFilesResponse
 	activities_materials: ActivitiesMaterialsResponse
 	activities_steps: ActivitiesStepsResponse
 	activities_workshops: ActivitiesWorkshopsResponse
@@ -576,7 +480,6 @@ export type CollectionResponses = {
 	events: EventsResponse
 	planned_blocks: PlannedBlocksResponse
 	planned_preparation_items: PlannedPreparationItemsResponse
-	steps_resources: StepsResourcesResponse
 	user_activity_feedback: UserActivityFeedbackResponse
 	user_activity_history: UserActivityHistoryResponse
 	users: UsersResponse

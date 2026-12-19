@@ -2,6 +2,7 @@ package importer
 
 import (
 	"reflect"
+	"slices"
 	"testing"
 
 	"github.com/pocketbase/pocketbase/core"
@@ -114,11 +115,11 @@ func TestWarnsOfANewMaterialAndOfAFileNoFicheNames(t *testing.T) {
 
 func TestReadsAFicheWithAMalformedValueAsMalformedAtItsKey(t *testing.T) {
 	fiche := exampleFiche(t)
-	fiche["gatherDuration"] = "trente"
+	fiche["audience"].(map[string]any)["ageMin"] = "six"
 
 	got := ficheErrors(t, fiche, exampleFiles(t, fiche))
 
-	want := []problem{{Level: "error", Code: "malformed", Path: "gatherDuration"}}
+	want := []problem{{Level: "error", Code: "malformed", Path: "audience.ageMin"}}
 	if !reflect.DeepEqual(got, want) {
 		t.Fatalf("expected %v, got %v", want, got)
 	}
@@ -163,8 +164,8 @@ func TestChecksAFicheAgainstTheGlossaryOfTheSameZip(t *testing.T) {
 	if errors := errorsIn(result.report.Fiches[0].Problems); len(errors) > 0 {
 		t.Fatalf("expected no error, got %v", errors)
 	}
-	if result.report.Glossary.Created != 19 {
-		t.Fatalf("expected 19 entries created, got %d", result.report.Glossary.Created)
+	if result.report.Glossary.Created != 13 {
+		t.Fatalf("expected 13 entries created, got %d", result.report.Glossary.Created)
 	}
 }
 
@@ -207,6 +208,44 @@ func TestGlossaryFindsATagByItsKindAndIdentifier(t *testing.T) {
 	}
 }
 
+func TestGlossaryKeepsWhatAnActivityIsIdealForAsAGoal(t *testing.T) {
+	file := &glossary{}
+	file.Tags = append(file.Tags, struct {
+		Kind string `json:"kind"`
+		ID   string `json:"id"`
+		Name string `json:"name"`
+	}{"IDEAL_FOR", "petit-groupe", "Un petit groupe"})
+
+	plan := planGlossary(file, &catalogues{tags: map[string]catalogueEntry{}})
+
+	if len(plan.creates) != 1 || plan.creates[0].kind != "GOAL" {
+		t.Fatalf("expected a GOAL tag created, got %+v", plan.creates)
+	}
+}
+
+func TestReadsAPracticeAsItsThemeAndNamesOneTheAppDoesNotKnow(t *testing.T) {
+	got := themesOfPractices([]string{"COOKING", "JUGGLING"})
+
+	if !reflect.DeepEqual(got, []string{"cuisine", "JUGGLING"}) {
+		t.Fatalf("expected the cooking theme and the unknown practice as written, got %v", got)
+	}
+}
+
+func TestGlossaryLeavesOutATagOfAKindTheAppNoLongerKeeps(t *testing.T) {
+	file := &glossary{}
+	file.Tags = append(file.Tags, struct {
+		Kind string `json:"kind"`
+		ID   string `json:"id"`
+		Name string `json:"name"`
+	}{"DEVELOP_SOCIAL", "entraide", "Entraide"})
+
+	plan := planGlossary(file, &catalogues{tags: map[string]catalogueEntry{}})
+
+	if len(plan.creates) != 0 || len(plan.updates) != 0 {
+		t.Fatalf("expected nothing planned, got %+v", plan)
+	}
+}
+
 func TestGlossaryChangesAKnownEntryAndLeavesOneThatSaysTheSameAlone(t *testing.T) {
 	known := &catalogues{safety: map[string]catalogueEntry{
 		"feu": {id: "s1", name: "Feu", description: "<p>Old.</p>"},
@@ -233,5 +272,20 @@ func TestGlossaryReportsAnIdentifierGivenTwiceAndPlansItOnce(t *testing.T) {
 
 	if !reflect.DeepEqual(plan.duplicates, []string{"tip:annoncer-fin"}) || len(plan.creates) != 1 {
 		t.Fatalf("expected one duplicate and one create, got %+v", plan)
+	}
+}
+
+func TestWarnsOfNoImaginaryRuleOnlyForAFicheWithAUniverse(t *testing.T) {
+	none := "NONE"
+	file := &fiche{}
+	file.Imaginary.Rule = &none
+
+	if slices.Contains(unsetFields(file), "activities.fields.imaginaryRule") {
+		t.Fatal("expected no warning for a fiche with no universe")
+	}
+
+	file.Imaginary.Universes = []string{"pirates"}
+	if !slices.Contains(unsetFields(file), "activities.fields.imaginaryRule") {
+		t.Fatal("expected a warning for a universe with no rule, NONE being none")
 	}
 }

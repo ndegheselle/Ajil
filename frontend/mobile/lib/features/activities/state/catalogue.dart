@@ -115,3 +115,6 @@ final libraryFeedProvider = NotifierProvider<LibraryFeedNotifier, LibraryFeed>(L
 final activityProvider = FutureProvider.autoDispose.family<ActivityData?, String>(
   (ref, id) => ref.read(activitiesApiProvider).byId(id),
 );
+
+/// The themes the catalogue's filters offer.
+final themesProvider = FutureProvider((ref) => ref.read(themesApiProvider).all());
