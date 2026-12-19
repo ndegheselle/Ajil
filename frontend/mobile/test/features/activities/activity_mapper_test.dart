@@ -166,8 +166,11 @@ void main() {
       expect(expression(const CatalogueFilters(), '  '), isEmpty);
     });
 
-    test('keeps an activity whose ages overlap the ones asked for, an unset upper age being no limit', () {
-      expect(expression(const CatalogueFilters(ageMin: 8, ageMax: 11)), "(age_max>=8 || age_max=0) && age_min<=11");
+    test('keeps an activity whose ages overlap any bracket chosen, an unset upper age being no limit', () {
+      expect(
+        expression(const CatalogueFilters(ageBrackets: [AgeBracket.from3To6, AgeBracket.from8To11])),
+        '(((age_max>=3 || age_max=0) && age_min<=6) || ((age_max>=8 || age_max=0) && age_min<=11))',
+      );
     });
 
     test('compares a multiple select value by value, and any one chosen is enough', () {

@@ -28,14 +28,18 @@ the card and on the sheet. The backend enforces it: a user cannot open a draft e
 - Filters drop down from the top (*Filtres ▾*). The most used ones are also quick filters, on one
   line under the search: age, number of children, place.
 - A quick filter reads as its name while unset, and as what was chosen once set: a range,
-  *Intérieur* or *Extérieur*, a place, or a count of places.
+  *Intérieur* or *Extérieur*, a place, or a count of places or of age brackets.
 - A filter panel edits a draft. *Appliquer* keeps it; closing the panel drops it.
 - *Réinitialiser* clears every filter in the full panel, and only its own filter in a quick
   filter's panel. Like any change there, it needs *Appliquer*.
 - **Every filter set must hold, and within one filter any value is enough**: an activity in the
   park *or* in the forest.
-- **Ages and number of children keep an activity whose range overlaps the one asked for.** A
-  range with no upper bound has no limit.
+- **The ages are fixed brackets**: *3–6*, *6–8*, *8–11*, *11–13* and *14–16 ans*, any number of
+  them. Brackets that follow one another read as the ages they span (*6–11 ans*), others as a
+  count. Neighbours share their bound: 6 is in *3–6* and in *6–8*.
+- **Ages and number of children keep an activity whose range overlaps the one asked for** — for
+  ages, any one of the brackets chosen. A range with no upper bound has no limit. Since bounds
+  count, an activity for *8–10 ans* is also under *6–8*.
 - **The place is *Tous*, *Intérieur* or *Extérieur*** — one of the three, *Tous* by default.
   *Intérieur* keeps the activities that can be held inside, *Extérieur* those that can be held
   outside; an activity can be both.
@@ -59,9 +63,12 @@ What is built uses the **user's own defaults** instead, chosen at the
 number of children, places. A toggle, *Appliquer mon profil*, sits in the filters:
 
 - The profile sets the quick filters only.
+- Its ages are a range, as the preferences' slider sets them. They set the brackets they share
+  more than a bound with — *6–11* sets *6–8* and *8–11*, not *3–6* nor *11–13* — or, for one age,
+  every bracket holding it. Ages in no bracket (*17–18*) set none.
 - Its places are detailed ones. When they are all inside, or all outside, the profile sets that
   kind with them under it; places of both kinds set neither, and the place stays at *Tous*. A
-  profile whose only choice is places of both kinds has nothing to apply.
+  profile that sets nothing this way has nothing to apply.
 - The toggle reads on while the quick filters still match the profile (places compared as a set).
 - An empty profile is never applied.
 - Turning it off clears the quick filters, and nothing else.

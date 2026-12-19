@@ -184,7 +184,11 @@ FilterGroup catalogueFilterOf(CatalogueFilters filters, String search) {
 
   return FilterGroup([
     if (searched.isNotEmpty) searchFilter(searched, ['name', 'description']),
-    ..._rangesOverlap('age_min', 'age_max', filters.ageMin, filters.ageMax),
+    if (filters.ageBrackets.isNotEmpty)
+      FilterGroup([
+        for (final bracket in filters.ageBrackets)
+          FilterGroup(_rangesOverlap('age_min', 'age_max', bracket.min, bracket.max), combine: FilterLogical.or),
+      ]),
     ..._rangesOverlap('participants_min', 'participants_max', filters.participantsMin, filters.participantsMax),
     if (filters.placeKind case final kind?) Filter(_placeKindColumns[kind]!, true, operator: FilterOperator.equals),
     ..._anyOf('locations:each', FilterOperator.anyEquals, filters.locations),

@@ -382,6 +382,7 @@ class _Translations$activities$filters$en extends Translations$activities$filter
 	@override String get title => 'Filters';
 	@override String get open => 'Filter activities';
 	@override String get both => 'All';
+	@override String ageBrackets({required Object count}) => '${count} age brackets';
 	@override String locations({required Object count}) => '${count} places';
 	@override late final _Translations$activities$filters$age$en age = _Translations$activities$filters$age$en._(_root);
 	@override late final _Translations$activities$filters$participants$en participants = _Translations$activities$filters$participants$en._(_root);
@@ -1109,6 +1110,7 @@ extension on TranslationsEn {
 			'activities.filters.title' => 'Filters',
 			'activities.filters.open' => 'Filter activities',
 			'activities.filters.both' => 'All',
+			'activities.filters.ageBrackets' => ({required Object count}) => '${count} age brackets',
 			'activities.filters.locations' => ({required Object count}) => '${count} places',
 			'activities.filters.age.from' => ({required Object min}) => '${min} years and up',
 			'activities.filters.age.upTo' => ({required Object max}) => 'Up to ${max} years',

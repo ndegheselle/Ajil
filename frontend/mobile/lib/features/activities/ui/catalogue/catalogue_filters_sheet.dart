@@ -39,6 +39,7 @@ String quickFilterText(Translations t, CatalogueFilters filters, QuickFilter qui
     switch (quickFilterLabel(filters, quick)) {
       UnsetFilter(:final quick) => t.activities.filters.quick[quick.name]!,
       RangeFilter(:final quick, :final range) => quickRangeText(t, quick, range),
+      SomeAgeBrackets(:final count) => t.activities.filters.ageBrackets(count: count),
       OnePlaceKind(:final kind) => placeKindText(t, kind),
       OneLocation(:final location) => t.user.location[location.name]!,
       SomeLocations(:final count) => t.activities.filters.locations(count: count),
@@ -100,13 +101,12 @@ class _Filters extends StatelessWidget {
       children: [
         if (all) _ProfileToggle(draft: draft, defaults: defaults, onChanged: onChanged),
         if (_shows(QuickFilter.age))
-          RangeField(
-            label: all ? t.activities.filters.quick['age'] : null,
-            bounds: ageBounds,
-            min: draft.ageMin,
-            max: draft.ageMax,
-            describe: (range) => quickRangeText(t, QuickFilter.age, range),
-            onChanged: (min, max) => onChanged(draft.copyWith(ageMin: () => min, ageMax: () => max)),
+          _Choices(
+            label: all ? t.activities.filters.quick['age']! : '',
+            values: AgeBracket.values,
+            chosen: draft.ageBrackets,
+            labelOf: (bracket) => t.activities.filters.age.between(min: bracket.min, max: bracket.max),
+            onChanged: (brackets) => onChanged(draft.copyWith(ageBrackets: brackets)),
           ),
         if (_shows(QuickFilter.participants))
           RangeField(
