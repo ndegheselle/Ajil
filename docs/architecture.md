@@ -58,7 +58,7 @@ It has the web's shape, layer for layer ([ADR 0021](adr/0021-the-mobile-app-mirr
 
 ```mermaid
 flowchart LR
-    app["app/<br/>frame, tabs, router, sign-in gate"]
+    app["app/<br/>layout, tabs, router, sign-in gate"]
     subgraph feature["features/&lt;name&gt;/"]
         ui["ui/<br/>screens"] --> state["state/<br/>one notifier per screen"]
         state --> api_["api/<br/>calls and mappers"]
@@ -79,6 +79,10 @@ flowchart LR
 - **Only `backend/pocketbase/` knows PocketBase.** Changing backend means rewriting that folder.
 - **`models/` and `api/` import no Flutter.** The rules are plain Dart.
 - `dart run tool/check_architecture.dart` fails when a boundary is crossed.
+- **The layout is a parent route, as on the web**: `app/layout.dart`, over every screen of a
+  signed-in user. From 1024 pixels wide the tabs are a sidebar and the screens open beside it; the
+  width is read only through `context.isWide` (`ui/shell/layout.dart`), and the check fails on a
+  read anywhere else ([ADR 0040](adr/0040-the-mobile-app-is-laid-out-by-the-screen-s-width.md)).
 - **Every toast goes through `showAppToast`** (`ui/overlays/toast.dart`): at the bottom, over any
   sheet, dismissed by a swipe right. The check fails on a `showFToast` anywhere else.
 - **The look is `ui/theme/brand.dart`**: palette, fonts, radii and each tab's colour

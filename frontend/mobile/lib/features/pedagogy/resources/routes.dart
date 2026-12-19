@@ -12,15 +12,15 @@ abstract final class ResourcesRoutes {
   static String resource(String id) => '/pedagogy/resources/$id';
 }
 
-/// Under the Pédagogie tab, the list keeps the dock; a resource opens full screen on [root].
-GoRoute resourcesRoute(GlobalKey<NavigatorState> root) => GoRoute(
+/// Under the Pédagogie tab, the list keeps the dock; a resource opens full screen on [fullScreen].
+GoRoute resourcesRoute(GlobalKey<NavigatorState> fullScreen) => GoRoute(
   path: 'resources',
   pageBuilder: (context, state) =>
       tabPage(state, ComingSoonPage(title: context.t.resources.screens.list, wireframe: 'D09 · D11', rubric: Rubric.pedagogy)),
   routes: [
     GoRoute(
       path: ':id',
-      parentNavigatorKey: root,
+      parentNavigatorKey: fullScreen,
       pageBuilder: (context, state) =>
           fullScreenPage(state, ComingSoonPage(title: context.t.resources.screens.resource, wireframe: 'D10')),
     ),

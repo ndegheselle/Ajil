@@ -1,3 +1,4 @@
+import 'package:ajil/app/layout.dart';
 import 'package:ajil/app/shell.dart';
 import 'package:ajil/features/activities/routes.dart';
 import 'package:ajil/features/activity_editor/routes.dart';
@@ -27,8 +28,15 @@ const _waiting = '/';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 
-/// Every route of the app. The five dock tabs keep their own history in a shell; everything
-/// else is pushed over the dock. A private route needs a session: see [redirectFor].
+/// The navigator of the app's layout: a full-screen view is pushed on it, over the dock on a
+/// phone, beside the sidebar on a wide screen.
+final _layoutNavigatorKey = GlobalKey<NavigatorState>();
+
+final _tabsKey = GlobalKey<StatefulNavigationShellState>();
+
+/// Every route of the app. Each feature owns its routes; the app only picks the layout they hang
+/// under, as the back office's router does. The five tabs keep their own history in a shell;
+/// everything else is pushed over it. A private route needs a session: see [redirectFor].
 final routerProvider = Provider<GoRouter>((ref) {
   final session = ValueNotifier(ref.read(sessionProvider));
   ref.listen(sessionProvider, (previous, next) => session.value = next);
@@ -46,34 +54,44 @@ final routerProvider = Provider<GoRouter>((ref) {
       home: ActivitiesRoutes.catalogue,
     ),
     routes: [
+      // Before the app: no tabs, no sidebar.
       GoRoute(
         path: _waiting,
         pageBuilder: (context, state) => tabPage(state, const AppPage(header: SizedBox.shrink(), body: LoadingView())),
       ),
-      StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => AppShell(shell: shell),
-        branches: [
-          StatefulShellBranch(routes: [catalogueTab]),
-          StatefulShellBranch(routes: [planningTab(_rootNavigatorKey)]),
-          StatefulShellBranch(routes: [createTab]),
-          StatefulShellBranch(routes: [followUpTab]),
-          StatefulShellBranch(routes: [pedagogyTab(_rootNavigatorKey)]),
+      ...userEntryRoutes,
+      ShellRoute(
+        navigatorKey: _layoutNavigatorKey,
+        builder: (context, state, child) => AppLayout(location: state.uri.path, tabs: _tabsKey, child: child),
+        routes: [
+          StatefulShellRoute.indexedStack(
+            key: _tabsKey,
+            builder: (context, state, shell) => AppShell(shell: shell),
+            // In the order of `appTabs`.
+            branches: [
+              StatefulShellBranch(routes: [catalogueTab]),
+              StatefulShellBranch(routes: [planningTab(_layoutNavigatorKey)]),
+              StatefulShellBranch(routes: [createTab]),
+              StatefulShellBranch(routes: [followUpTab]),
+              StatefulShellBranch(routes: [pedagogyTab(_layoutNavigatorKey)]),
+            ],
+          ),
+          ...userRoutes,
+          // Before the activities: `/activities/new` is not an activity's id.
+          ...activityEditorRoutes,
+          ...activitiesRoutes,
+          ...planningRoutes,
+          ...tasksRoutes,
+          ...inventoryRoutes,
+          ...validationsRoutes,
+          ...reviewsRoutes,
+          ...sharingRoutes,
+          ...structuresRoutes,
+          ...notificationsRoutes,
+          ...createRoutes,
+          ...followUpRoutes,
         ],
       ),
-      ...userRoutes,
-      // Before the activities: `/activities/new` is not an activity's id.
-      ...activityEditorRoutes,
-      ...activitiesRoutes,
-      ...planningRoutes,
-      ...tasksRoutes,
-      ...inventoryRoutes,
-      ...validationsRoutes,
-      ...reviewsRoutes,
-      ...sharingRoutes,
-      ...structuresRoutes,
-      ...notificationsRoutes,
-      ...createRoutes,
-      ...followUpRoutes,
     ],
   );
 });

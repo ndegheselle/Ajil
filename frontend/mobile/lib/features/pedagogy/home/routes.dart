@@ -14,10 +14,11 @@ abstract final class PedagogyRoutes {
   static const tab = '/pedagogy';
 }
 
-/// The dock tab's root. [root] is the app's navigator, for the views that leave the dock.
-GoRoute pedagogyTab(GlobalKey<NavigatorState> root) => GoRoute(
+/// The dock tab's root. [fullScreen] is the navigator of the app's layout, for the views that
+/// leave the tabs.
+GoRoute pedagogyTab(GlobalKey<NavigatorState> fullScreen) => GoRoute(
   path: PedagogyRoutes.tab,
   pageBuilder: (context, state) =>
       tabPage(state, ComingSoonPage(title: context.t.pedagogy.screens.tab, wireframe: 'D01', rubric: Rubric.pedagogy)),
-  routes: [threadsRoute, resourcesRoute(root)],
+  routes: [threadsRoute, resourcesRoute(fullScreen)],
 );

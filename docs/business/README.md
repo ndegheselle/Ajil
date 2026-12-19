@@ -79,6 +79,9 @@ the app. Today only two roles exist: a user, and an Ajil admin who writes the ca
 - **The guided and quick modes are immersive**: no tabs at all.
 - **No floating buttons.** An action is confirmed discreetly, with a short message, and with an
   undo when it can be undone.
+- **On a wide screen** — a computer's browser — the tabs are a menu on the left, with Mode rapide
+  and Mon espace at its foot. What opens full screen on a phone opens beside it, and a panel from
+  the bottom opens in the middle of the screen. The guided mode keeps the menu.
 
 ## Rules that hold everywhere
 
