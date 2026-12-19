@@ -93,11 +93,6 @@ class _Translations$activities$en extends Translations$activities$fr {
 		'calm': 'Calm',
 		'dynamic': 'Lively',
 	};
-	@override Map<String, String> get hostEffort => {
-		'low': 'Low',
-		'medium': 'Medium',
-		'high': 'High',
-	};
 	@override Map<String, String> get season => {
 		'autumn': 'Autumn',
 		'winter': 'Winter',
@@ -407,9 +402,7 @@ class _Translations$activities$fields$en extends Translations$activities$fields$
 	@override String get age => 'Age';
 	@override String get participants => 'Recommended group size';
 	@override String get childrenPace => 'Children\'s pace';
-	@override String get hostEffort => 'Leader involvement';
 	@override String get hosts => 'Leaders required';
-	@override String get crossSupervision => 'Supervision across stations';
 	@override String get place => 'Place';
 	@override String get indoor => 'Indoor';
 	@override String get outdoor => 'Outdoor';
@@ -423,7 +416,6 @@ class _Translations$activities$fields$en extends Translations$activities$fields$
 	@override String get universes => 'Imaginary';
 	@override String get goals => 'Pedagogical tags';
 	@override String get idealFor => 'Ideal for…';
-	@override String get yes => 'Yes';
 }
 
 // Path: activities.sheet
@@ -439,6 +431,7 @@ class _Translations$activities$sheet$en extends Translations$activities$sheet$fr
 	@override String get preparation => 'Preparation and materials';
 	@override String get preparationHint => 'Materials, set-up and resources';
 	@override String get details => 'Details';
+	@override String get notes => 'Notes';
 	@override String get more => 'Show more';
 	@override String get less => 'Show less';
 	@override String get steps => 'Steps';
@@ -1131,9 +1124,7 @@ extension on TranslationsEn {
 			'activities.fields.age' => 'Age',
 			'activities.fields.participants' => 'Recommended group size',
 			'activities.fields.childrenPace' => 'Children\'s pace',
-			'activities.fields.hostEffort' => 'Leader involvement',
 			'activities.fields.hosts' => 'Leaders required',
-			'activities.fields.crossSupervision' => 'Supervision across stations',
 			'activities.fields.place' => 'Place',
 			'activities.fields.indoor' => 'Indoor',
 			'activities.fields.outdoor' => 'Outdoor',
@@ -1147,7 +1138,6 @@ extension on TranslationsEn {
 			'activities.fields.universes' => 'Imaginary',
 			'activities.fields.goals' => 'Pedagogical tags',
 			'activities.fields.idealFor' => 'Ideal for…',
-			'activities.fields.yes' => 'Yes',
 			'activities.format.smallGame' => 'Small game',
 			'activities.format.bigGame' => 'Big game',
 			'activities.format.workshop' => 'Workshop',
@@ -1162,9 +1152,6 @@ extension on TranslationsEn {
 			'activities.imaginaryRule.required' => 'Imaginary required',
 			'activities.childrenPace.calm' => 'Calm',
 			'activities.childrenPace.dynamic' => 'Lively',
-			'activities.hostEffort.low' => 'Low',
-			'activities.hostEffort.medium' => 'Medium',
-			'activities.hostEffort.high' => 'High',
 			'activities.season.autumn' => 'Autumn',
 			'activities.season.winter' => 'Winter',
 			'activities.season.spring' => 'Spring',
@@ -1182,6 +1169,7 @@ extension on TranslationsEn {
 			'activities.sheet.preparation' => 'Preparation and materials',
 			'activities.sheet.preparationHint' => 'Materials, set-up and resources',
 			'activities.sheet.details' => 'Details',
+			'activities.sheet.notes' => 'Notes',
 			'activities.sheet.more' => 'Show more',
 			'activities.sheet.less' => 'Show less',
 			'activities.sheet.steps' => 'Steps',

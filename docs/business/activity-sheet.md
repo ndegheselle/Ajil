@@ -49,10 +49,11 @@ The content follows the activity sheet template that Ajil writes in the back off
 
 | Part | Holds |
 |---|---|
-| Identity | Name, a summary of 300 characters at most shown under the title, a description, a picture, a state (draft or published). |
+| Identity | Name, a summary of 300 characters at most shown under the title, a description, notes, a picture, a state (draft or published). |
 | Classification | The format (*Petit jeu*, *Grand jeu*, *Atelier*, *Sortie*), the themes. |
 | Imaginary world | The universes, each a family and a sub-family. |
 | Audience | An age range, a range of participants. |
+| Notes | Anything else worth knowing to run it, in free text: variants by age, how to supervise, what the place must offer. |
 | Supervision | How many leaders it needs. |
 | Place | Indoor or outdoor, and the places it suits: park, house, forest, lake… |
 | Safety | Safety instructions, picked from a shared list, each with its precautions. |
@@ -96,6 +97,7 @@ preparation become the event's [tasks](preparation.md).
   in *Préparation* alone.
 - **Rich text shows as paragraphs and bullets**, with its bold, italics and struck text, but
   without links: a link shows as its text.
+- **The leaders show as a number only**: *2 animateurs*, without how much it asks of them.
 - **The sheet shows no cover picture**: only the catalogue's cards show it.
 - **A step's end criteria and the brief of its picture are written in the back office only**: the
   app does not show them. Its picture and its own advice show in the guided mode, and the time to
@@ -109,6 +111,7 @@ preparation become the event's [tasks](preparation.md).
     activity's documents to print first, then the files the steps use;
   - *Installation* is the steps that prepare the game, each with its duration;
   - *Conseils* is the safety instructions and the tips of every step. The other variant's advice
-    (*Variante intérieure*) is not there: an activity does not describe its variants;
+    (*Variante intérieure*) is not there: an activity's variants are written in its notes, which
+    the sheet shows under its details;
   - **nothing is ticked**: the design draws a checklist of the material, which the activity's
     block on the planning holds instead.

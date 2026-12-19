@@ -1,7 +1,6 @@
 import {
     ActivitiesChildrenPaceOptions,
     ActivitiesFormatOptions,
-    ActivitiesHostEffortOptions,
     ActivitiesImaginaryRuleOptions,
     ActivitiesLocationsOptions,
     ActivitiesPracticesOptions,
@@ -39,6 +38,8 @@ export type ActivityData = Pick<ActivitiesResponse,
     visualBrief: string;
     /** The Confluence page id of the fiche it was imported from; empty when written here. */
     sourceId: string;
+    /** Anything else worth knowing to run it, in free text: variants, supervision, requirements. */
+    notes: HTMLString;
     /** Minutes of « Rassembler le matériel », the step the app makes from the material list. */
     gatherDuration: number;
 
@@ -108,8 +109,6 @@ export interface ActivityAudience {
     participantsMin: number;
     participantsMax: number;
     childrenPace: ChildrenPace | null;
-    /** How durations and rules adapt to each age range. */
-    ageVariants: HTMLString;
 }
 
 export const ChildrenPace = ActivitiesChildrenPaceOptions;
@@ -150,18 +149,11 @@ export function columnOf(value: RangeEnd | undefined): number {
 
 // ── Supervision ─────────────────────────────────────────────────────────────────────────────
 
-/** What running the activity asks of the adults. */
+/** What running the activity asks of the adults. Anything finer than a count goes in the notes. */
 export interface ActivitySupervision {
-    hostEffort: HostEffort | null;
     /** Entered by the author until the supervision referential can compute it. */
     hostsRequired: number;
-    /** Whether an adult has to watch over every workshop, beyond those holding one. */
-    crossSupervision: boolean;
-    notes: HTMLString;
 }
-
-export const HostEffort = ActivitiesHostEffortOptions;
-export type HostEffort = ActivitiesHostEffortOptions;
 
 // ── Place ───────────────────────────────────────────────────────────────────────────────────
 
@@ -171,8 +163,6 @@ export interface ActivityPlace {
     outdoor: boolean;
     /** Background detail — does not replace the two flags above. */
     locations: ActivityLocation[];
-    /** What is indispensable: space, ground, water, accessibility… */
-    conditions: HTMLString;
     seasons: ActivitySeason[];
 }
 

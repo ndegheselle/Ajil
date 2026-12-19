@@ -86,7 +86,6 @@ describe('activityMapper', () => {
             format: 'WORKSHOP',
             age_min: 3,
             age_max: 6,
-            host_effort: 'HIGH',
             recommended_hosts_numbers: 2,
             indoor: true,
             seasons: ['SUMMER'],
@@ -95,7 +94,7 @@ describe('activityMapper', () => {
 
         expect(activity.classification.format).toBe('WORKSHOP');
         expect(activity.audience).toMatchObject({ ageMin: 3, ageMax: 6 });
-        expect(activity.supervision).toMatchObject({ hostEffort: 'HIGH', hostsRequired: 2 });
+        expect(activity.supervision).toMatchObject({ hostsRequired: 2 });
         expect(activity.place).toMatchObject({ indoor: true, outdoor: false, seasons: ['SUMMER'] });
         expect(activity.visualBrief).toBe('Children in a circle');
         expect(activity).not.toHaveProperty('age_min');
@@ -178,8 +177,8 @@ describe('activityMapper', () => {
 
     it('flattens the families back into columns', () => {
         const payload = activityMapper.toPayload(anActivity({
-            audience: { ageMin: 3, ageMax: 6, participantsMin: 4, participantsMax: 12, childrenPace: 'CALM', ageVariants: '' },
-            place: { indoor: false, outdoor: true, locations: ['FOREST'], conditions: '', seasons: [] },
+            audience: { ageMin: 3, ageMax: 6, participantsMin: 4, participantsMax: 12, childrenPace: 'CALM' },
+            place: { indoor: false, outdoor: true, locations: ['FOREST'], seasons: [] },
         }));
 
         expect(payload).toMatchObject({
@@ -196,14 +195,14 @@ describe('activityMapper', () => {
     });
 
     it('reads an unset choice as null, and writes it back as the empty string that clears it', () => {
-        const activity = activityMapper.toEntity(anActivityPayload({ host_effort: 'HIGH' }), files);
+        const activity = activityMapper.toEntity(anActivityPayload({ children_pace: 'CALM' }), files);
 
         expect(activity.classification.format).toBeNull();
-        expect(activity.supervision.hostEffort).toBe('HIGH');
+        expect(activity.audience.childrenPace).toBe('CALM');
 
         // Not undefined: a key left out of an update leaves the stored choice in place.
-        activity.supervision.hostEffort = null;
-        expect(activityMapper.toPayload(activity)).toMatchObject({ format: '', host_effort: '' });
+        activity.audience.childrenPace = null;
+        expect(activityMapper.toPayload(activity)).toMatchObject({ format: '', children_pace: '' });
     });
 
     it('writes relations as ids — saving an activity links its steps and tags, it does not save them', () => {

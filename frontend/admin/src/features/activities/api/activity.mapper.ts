@@ -67,6 +67,7 @@ export const activityMapper: EntityMapper<ActivityPayload, ActivityData> = {
             visual: activity.visual,
             visualUrl: activity.visual ? files.getUrl(activity, activity.visual) : "",
             visualBrief: activity.visual_brief,
+            notes: activity.notes ?? "",
             sourceId: activity.source_id ?? "",
             gatherDuration: activity.gather_duration ?? 0,
 
@@ -85,19 +86,14 @@ export const activityMapper: EntityMapper<ActivityPayload, ActivityData> = {
                 participantsMin: activity.participants_min,
                 participantsMax: activity.participants_max,
                 childrenPace: activity.children_pace || null,
-                ageVariants: activity.age_variants,
             },
             supervision: {
-                hostEffort: activity.host_effort || null,
                 hostsRequired: activity.recommended_hosts_numbers,
-                crossSupervision: activity.cross_supervision,
-                notes: activity.supervision_notes,
             },
             place: {
                 indoor: activity.indoor,
                 outdoor: activity.outdoor,
                 locations: activity.locations ?? [],
-                conditions: activity.conditions,
                 seasons: activity.seasons ?? [],
             },
             safety: {
@@ -143,19 +139,14 @@ export const activityMapper: EntityMapper<ActivityPayload, ActivityData> = {
                 participants_min: audience.participantsMin,
                 participants_max: audience.participantsMax,
                 children_pace: emptyIfNull(audience.childrenPace),
-                age_variants: audience.ageVariants,
             }),
             ...(supervision && {
-                host_effort: emptyIfNull(supervision.hostEffort),
                 recommended_hosts_numbers: supervision.hostsRequired,
-                cross_supervision: supervision.crossSupervision,
-                supervision_notes: supervision.notes,
             }),
             ...(place && {
                 indoor: place.indoor,
                 outdoor: place.outdoor,
                 locations: place.locations,
-                conditions: place.conditions,
                 seasons: place.seasons,
             }),
             ...(safety && { safety_instructions: toIds(safety.instructions) }),

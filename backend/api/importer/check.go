@@ -413,7 +413,6 @@ func unsetFields(file *fiche) []string {
 		{file.Audience.AgeMin == nil && file.Audience.AgeMax == nil, "activities.fields.age"},
 		{file.Audience.ParticipantsMin == nil && file.Audience.ParticipantsMax == nil, "activities.fields.participants"},
 		{blank(file.Audience.ChildrenPace), "activities.fields.childrenPace"},
-		{blank(file.Supervision.HostEffort), "activities.fields.hostEffort"},
 		{file.Supervision.HostsRequired == nil, "activities.fields.hosts"},
 		{!file.Place.Indoor && !file.Place.Outdoor, "activities.authoring.import.unset.indoorOutdoor"},
 		{len(file.Place.Seasons) == 0, "activities.fields.seasons"},

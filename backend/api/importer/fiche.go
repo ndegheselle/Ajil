@@ -37,22 +37,18 @@ type fiche struct {
 		ParticipantsMin *int    `json:"participantsMin"`
 		ParticipantsMax *int    `json:"participantsMax"`
 		ChildrenPace    *string `json:"childrenPace"`
-		AgeVariants     string  `json:"ageVariants"`
 	} `json:"audience"`
 
 	Supervision struct {
-		HostEffort       *string `json:"hostEffort"`
-		HostsRequired    *int    `json:"hostsRequired"`
-		CrossSupervision bool    `json:"crossSupervision"`
-		Notes            string  `json:"notes"`
+		HostsRequired *int   `json:"hostsRequired"`
+		Notes         string `json:"notes"`
 	} `json:"supervision"`
 
 	Place struct {
-		Indoor     bool     `json:"indoor"`
-		Outdoor    bool     `json:"outdoor"`
-		Locations  []string `json:"locations"`
-		Conditions string   `json:"conditions"`
-		Seasons    []string `json:"seasons"`
+		Indoor    bool     `json:"indoor"`
+		Outdoor   bool     `json:"outdoor"`
+		Locations []string `json:"locations"`
+		Seasons   []string `json:"seasons"`
 	} `json:"place"`
 
 	Safety []string `json:"safety"`

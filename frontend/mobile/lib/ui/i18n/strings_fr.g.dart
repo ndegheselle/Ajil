@@ -100,11 +100,6 @@ class Translations$activities$fr {
 		'calm': 'Calme',
 		'dynamic': 'Dynamique',
 	};
-	Map<String, String> get hostEffort => {
-		'low': 'Faible',
-		'medium': 'Moyenne',
-		'high': 'Importante',
-	};
 	Map<String, String> get season => {
 		'autumn': 'Automne',
 		'winter': 'Hiver',
@@ -467,14 +462,8 @@ class Translations$activities$fields$fr {
 	/// fr: 'Rythme des enfants'
 	String get childrenPace => 'Rythme des enfants';
 
-	/// fr: 'Mobilisation de l'animateur'
-	String get hostEffort => 'Mobilisation de l\'animateur';
-
 	/// fr: 'Nombre d'animateurs requis'
 	String get hosts => 'Nombre d\'animateurs requis';
-
-	/// fr: 'Surveillance transversale des stations'
-	String get crossSupervision => 'Surveillance transversale des stations';
 
 	/// fr: 'Lieu'
 	String get place => 'Lieu';
@@ -514,9 +503,6 @@ class Translations$activities$fields$fr {
 
 	/// fr: 'Idéal pour…'
 	String get idealFor => 'Idéal pour…';
-
-	/// fr: 'Oui'
-	String get yes => 'Oui';
 }
 
 // Path: activities.sheet
@@ -544,6 +530,9 @@ class Translations$activities$sheet$fr {
 
 	/// fr: 'Caractéristiques'
 	String get details => 'Caractéristiques';
+
+	/// fr: 'Notes'
+	String get notes => 'Notes';
 
 	/// fr: 'Voir plus'
 	String get more => 'Voir plus';
@@ -1675,9 +1664,7 @@ extension on Translations {
 			'activities.fields.age' => 'Âge',
 			'activities.fields.participants' => 'Effectif recommandé',
 			'activities.fields.childrenPace' => 'Rythme des enfants',
-			'activities.fields.hostEffort' => 'Mobilisation de l\'animateur',
 			'activities.fields.hosts' => 'Nombre d\'animateurs requis',
-			'activities.fields.crossSupervision' => 'Surveillance transversale des stations',
 			'activities.fields.place' => 'Lieu',
 			'activities.fields.indoor' => 'Intérieur',
 			'activities.fields.outdoor' => 'Extérieur',
@@ -1691,7 +1678,6 @@ extension on Translations {
 			'activities.fields.universes' => 'Imaginaire',
 			'activities.fields.goals' => 'Tags pédagogiques',
 			'activities.fields.idealFor' => 'Idéal pour…',
-			'activities.fields.yes' => 'Oui',
 			'activities.format.smallGame' => 'Petit jeu',
 			'activities.format.bigGame' => 'Grand jeu',
 			'activities.format.workshop' => 'Atelier',
@@ -1706,9 +1692,6 @@ extension on Translations {
 			'activities.imaginaryRule.required' => 'Imaginaire imposé',
 			'activities.childrenPace.calm' => 'Calme',
 			'activities.childrenPace.dynamic' => 'Dynamique',
-			'activities.hostEffort.low' => 'Faible',
-			'activities.hostEffort.medium' => 'Moyenne',
-			'activities.hostEffort.high' => 'Importante',
 			'activities.season.autumn' => 'Automne',
 			'activities.season.winter' => 'Hiver',
 			'activities.season.spring' => 'Printemps',
@@ -1726,6 +1709,7 @@ extension on Translations {
 			'activities.sheet.preparation' => 'Préparation et matériel',
 			'activities.sheet.preparationHint' => 'Matériel, installation et ressources',
 			'activities.sheet.details' => 'Caractéristiques',
+			'activities.sheet.notes' => 'Notes',
 			'activities.sheet.more' => 'Voir plus',
 			'activities.sheet.less' => 'Voir moins',
 			'activities.sheet.steps' => 'Déroulé',

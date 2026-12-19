@@ -54,12 +54,12 @@ void main() {
     test('reads an unset choice, and one this version does not know, as none', () {
       final activity = read({
         'format': '',
-        'host_effort': 'EXTREME',
+        'children_pace': 'FRANTIC',
         'seasons': ['SUMMER', 'MONSOON'],
       });
 
       expect(activity.classification.format, isNull);
-      expect(activity.supervision.hostEffort, isNull);
+      expect(activity.audience.childrenPace, isNull);
       expect(activity.place.seasons, [Season.summer]);
     });
 

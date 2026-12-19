@@ -151,15 +151,12 @@ type seedActivity struct {
 	format                         string
 	practices, locations, seasons  []string
 	imaginaryRule, childrenPace    string
-	hostEffort                     string
 	hosts                          int
 	ageMin, ageMax                 int
 	participantsMin                int
 	participantsMax                int
 	indoor, outdoor                bool
-	crossSupervision               bool
-	ageVariants, supervisionNotes  string
-	conditions                     string
+	notes                          string
 	tags                           []seedTag
 	safety                         []seedNamed
 	materials                      []seedMaterial
@@ -183,25 +180,22 @@ var tagFieldByKind = map[string]string{
 
 var completeActivities = []seedActivity{
 	{
-		name:             "Le trésor du capitaine Barbe-Grise",
-		description:      "<p>Un grand jeu de piste où les équipes suivent les indices laissés par un vieux pirate pour retrouver son trésor avant la marée.</p>",
-		visualBrief:      "Des enfants penchés sur une carte au trésor dans un parc, un coffre en arrière-plan.",
-		format:           "BIG_GAME",
-		practices:        []string{"OBSERVATION", "EXPRESSION"},
-		locations:        []string{"PARK", "FOREST"},
-		seasons:          []string{"SPRING", "SUMMER", "AUTUMN"},
-		imaginaryRule:    "REQUIRED",
-		childrenPace:     "DYNAMIC",
-		hostEffort:       "HIGH",
-		hosts:            4,
-		ageMin:           7,
-		ageMax:           12,
-		participantsMin:  12,
-		participantsMax:  30,
-		outdoor:          true,
-		ageVariants:      "<p>Pour les plus jeunes, remplacer les énigmes écrites par des dessins et raccourcir le parcours.</p>",
-		supervisionNotes: "<p>Un animateur par équipe, et un au point d'arrivée. Les équipes ne quittent jamais la zone balisée.</p>",
-		conditions:       "<p>Un terrain d'au moins un hectare, délimité, avec des cachettes naturelles.</p>",
+		name:            "Le trésor du capitaine Barbe-Grise",
+		description:     "<p>Un grand jeu de piste où les équipes suivent les indices laissés par un vieux pirate pour retrouver son trésor avant la marée.</p>",
+		visualBrief:     "Des enfants penchés sur une carte au trésor dans un parc, un coffre en arrière-plan.",
+		format:          "BIG_GAME",
+		practices:       []string{"OBSERVATION", "EXPRESSION"},
+		locations:       []string{"PARK", "FOREST"},
+		seasons:         []string{"SPRING", "SUMMER", "AUTUMN"},
+		imaginaryRule:   "REQUIRED",
+		childrenPace:    "DYNAMIC",
+		hosts:           4,
+		ageMin:          7,
+		ageMax:          12,
+		participantsMin: 12,
+		participantsMax: 30,
+		outdoor:         true,
+		notes:           "<p>Un animateur par équipe, et un au point d'arrivée. Les équipes ne quittent jamais la zone balisée.</p>",
 		tags: []seedTag{
 			{"THEME", "pirates", "Pirates"},
 			{"IMAGINARY", "chasse-au-tresor", "Chasse au trésor"},
@@ -276,26 +270,22 @@ var completeActivities = []seedActivity{
 		},
 	},
 	{
-		name:             "Atelier pain d'épices",
-		description:      "<p>Les enfants préparent, façonnent et décorent leurs biscuits de pain d'épices.</p>",
-		visualBrief:      "Des mains d'enfants qui découpent des bonshommes dans une pâte brune.",
-		format:           "WORKSHOP",
-		practices:        []string{"COOKING", "MANUAL_CREATION"},
-		locations:        []string{"HOUSE"},
-		seasons:          []string{"WINTER"},
-		imaginaryRule:    "ADAPTABLE",
-		childrenPace:     "CALM",
-		hostEffort:       "MEDIUM",
-		hosts:            2,
-		ageMin:           4,
-		ageMax:           10,
-		participantsMin:  4,
-		participantsMax:  10,
-		indoor:           true,
-		crossSupervision: true,
-		ageVariants:      "<p>Les plus petits décorent seulement ; les plus grands pèsent et mélangent eux-mêmes.</p>",
-		supervisionNotes: "<p>Un adulte reste en permanence près du four.</p>",
-		conditions:       "<p>Une cuisine avec un four et une grande table.</p>",
+		name:            "Atelier pain d'épices",
+		description:     "<p>Les enfants préparent, façonnent et décorent leurs biscuits de pain d'épices.</p>",
+		visualBrief:     "Des mains d'enfants qui découpent des bonshommes dans une pâte brune.",
+		format:          "WORKSHOP",
+		practices:       []string{"COOKING", "MANUAL_CREATION"},
+		locations:       []string{"HOUSE"},
+		seasons:         []string{"WINTER"},
+		imaginaryRule:   "ADAPTABLE",
+		childrenPace:    "CALM",
+		hosts:           2,
+		ageMin:          4,
+		ageMax:          10,
+		participantsMin: 4,
+		participantsMax: 10,
+		indoor:          true,
+		notes:           "<p>Un adulte reste en permanence près du four.</p>",
 		tags: []seedTag{
 			{"THEME", "noel", "Noël"},
 			{"GOAL", "autonomie", "Gagner en autonomie"},
@@ -360,7 +350,6 @@ func seedCompleteActivity(app core.App, author *core.Record, data seedActivity) 
 	activity.Set("seasons", data.seasons)
 	activity.Set("imaginary_rule", data.imaginaryRule)
 	activity.Set("children_pace", data.childrenPace)
-	activity.Set("host_effort", data.hostEffort)
 	activity.Set("recommended_hosts_numbers", data.hosts)
 	activity.Set("age_min", data.ageMin)
 	activity.Set("age_max", data.ageMax)
@@ -368,10 +357,7 @@ func seedCompleteActivity(app core.App, author *core.Record, data seedActivity) 
 	activity.Set("participants_max", data.participantsMax)
 	activity.Set("indoor", data.indoor)
 	activity.Set("outdoor", data.outdoor)
-	activity.Set("cross_supervision", data.crossSupervision)
-	activity.Set("age_variants", data.ageVariants)
-	activity.Set("supervision_notes", data.supervisionNotes)
-	activity.Set("conditions", data.conditions)
+	activity.Set("notes", data.notes)
 
 	tagIds := map[string][]string{}
 	for _, tag := range data.tags {

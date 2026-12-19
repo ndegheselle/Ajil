@@ -109,6 +109,7 @@ class ActivityMapper implements EntityMapper<ActivityData> {
       name: (payload['name'] as String?) ?? '',
       summary: (payload['summary'] as String?) ?? '',
       description: (payload['description'] as String?) ?? '',
+      notes: (payload['notes'] as String?) ?? '',
       state: enumOf(ActivityState.values, payload['state']) ?? ActivityState.draft,
       user: (payload['user'] as String?) ?? '',
       visualUrl: urlOfColumn(payload, 'visual', files),
@@ -129,11 +130,7 @@ class ActivityMapper implements EntityMapper<ActivityData> {
         participantsMax: rangeEndOf(payload['participants_max']),
         childrenPace: enumOf(ChildrenPace.values, payload['children_pace']),
       ),
-      supervision: ActivitySupervision(
-        hostEffort: enumOf(HostEffort.values, payload['host_effort']),
-        hostsRequired: _intOf(payload['recommended_hosts_numbers']),
-        crossSupervision: (payload['cross_supervision'] as bool?) ?? false,
-      ),
+      supervision: ActivitySupervision(hostsRequired: _intOf(payload['recommended_hosts_numbers'])),
       place: ActivityPlace(
         indoor: (payload['indoor'] as bool?) ?? false,
         outdoor: (payload['outdoor'] as bool?) ?? false,

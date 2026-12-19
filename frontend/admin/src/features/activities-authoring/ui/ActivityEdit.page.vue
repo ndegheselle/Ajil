@@ -30,7 +30,6 @@ import {
     ActivityState,
     ChildrenPace,
     DEVELOPMENT_AXES,
-    HostEffort,
     ImaginaryRule,
     SUMMARY_MAX_LENGTH,
 } from '@features/activities/models/activity';
@@ -57,6 +56,7 @@ import {
     ListOrderedIcon,
     MapPinIcon,
     MessageSquareIcon,
+    NotebookPenIcon,
     PackageOpenIcon,
     PenIcon,
     PrinterIcon,
@@ -140,6 +140,7 @@ function preparationEntry(key: string, label: string, icon: Component): SectionE
 const sections: SectionEntry[] = [
     { key: 'informations', label: 'activities.families.informations', icon: LibraryIcon, anchor: 'section-informations' },
     { key: 'description', label: 'activities.authoring.description', icon: ScrollTextIcon, anchor: 'section-description' },
+    { key: 'notes', label: 'activities.fields.notes', icon: NotebookPenIcon, anchor: 'section-notes' },
     {
         key: 'families',
         label: 'activities.authoring.navigation.families',
@@ -183,7 +184,6 @@ async function openSections() {
 const formats = Object.values(ActivityFormat);
 const imaginaryRules = Object.values(ImaginaryRule);
 const childrenPaces = Object.values(ChildrenPace);
-const hostEfforts = Object.values(HostEffort);
 
 // A modal edits a copy, so a new record joins the activity only once confirmed. Either way,
 // nothing is written until the activity is saved.
@@ -301,6 +301,15 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
                         </h2>
                         <TextEditor v-model="activity.description" class="min-h-64" />
                         <FieldError :error="errors.get('description')" />
+                    </Panel>
+
+                    <Panel id="section-notes" class="scroll-mt-16">
+                        <h2 class="text-2xl flex items-center gap-2">
+                            <NotebookPenIcon class="text-muted-foreground" /> {{ $t('activities.fields.notes') }}
+                        </h2>
+                        <p class="text-sm text-muted-foreground">{{ $t('activities.authoring.notesHint') }}</p>
+                        <TextEditor v-model="activity.notes" class="min-h-32" />
+                        <FieldError :error="errors.get('notes')" />
                     </Panel>
 
                     <!-- An optional select's "none" is null here; the mapper writes it as the empty string PocketBase stores. -->
@@ -439,33 +448,13 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
                                         </NativeSelect>
                                     </Field>
                                 </div>
-                                <Field label="activities.fields.ageVariants" :error="errors.get('age_variants')">
-                                    <TextEditor v-model="activity.audience.ageVariants" class="min-h-24" />
-                                </Field>
                             </TabsContent>
 
                             <TabsContent value="supervision" class="flex flex-col gap-4 p-3">
-                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <Field label="activities.fields.hostEffort" :error="errors.get('host_effort')">
-                                        <NativeSelect class="w-full" v-model="activity.supervision.hostEffort">
-                                            <NativeSelectOption :value="null">{{ $t('activities.fields.unset') }}</NativeSelectOption>
-                                            <NativeSelectOption v-for="value in hostEfforts" :key="value" :value="value">
-                                                {{ $t(`activities.hostEffort.${value}`) }}
-                                            </NativeSelectOption>
-                                        </NativeSelect>
-                                    </Field>
-                                    <Field label="activities.fields.hosts" :error="errors.get('recommended_hosts_numbers')">
-                                        <Input type="number" min="0"
-                                            :aria-invalid="!!errors.get('recommended_hosts_numbers') || undefined"
-                                            v-model.number="activity.supervision.hostsRequired" />
-                                    </Field>
-                                </div>
-                                <Label class="font-normal">
-                                    <Checkbox v-model="activity.supervision.crossSupervision" />
-                                    {{ $t('activities.fields.crossSupervision') }}
-                                </Label>
-                                <Field label="activities.fields.supervisionNotes" :error="errors.get('supervision_notes')">
-                                    <TextEditor v-model="activity.supervision.notes" class="min-h-24" />
+                                <Field label="activities.fields.hosts" :error="errors.get('recommended_hosts_numbers')" class="md:w-64">
+                                    <Input type="number" min="0"
+                                        :aria-invalid="!!errors.get('recommended_hosts_numbers') || undefined"
+                                        v-model.number="activity.supervision.hostsRequired" />
                                 </Field>
                             </TabsContent>
 
@@ -487,9 +476,6 @@ async function confirmRemoveWorkshop(workshop: ActivityWorkshopData) {
                                 <Field label="activities.fields.locations" :error="errors.get('locations')">
                                     <MultiSelect :items="locationOptions" displayKey="label" keyBy="value"
                                         v-model="locations" />
-                                </Field>
-                                <Field label="activities.fields.conditions" :error="errors.get('conditions')">
-                                    <TextEditor v-model="activity.place.conditions" class="min-h-24" />
                                 </Field>
                             </TabsContent>
 

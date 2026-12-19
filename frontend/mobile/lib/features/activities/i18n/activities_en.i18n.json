@@ -49,9 +49,7 @@
         "age": "Age",
         "participants": "Recommended group size",
         "childrenPace": "Children's pace",
-        "hostEffort": "Leader involvement",
         "hosts": "Leaders required",
-        "crossSupervision": "Supervision across stations",
         "place": "Place",
         "indoor": "Indoor",
         "outdoor": "Outdoor",
@@ -64,8 +62,7 @@
         "themes": "Theme",
         "universes": "Imaginary",
         "goals": "Pedagogical tags",
-        "idealFor": "Ideal for…",
-        "yes": "Yes"
+        "idealFor": "Ideal for…"
     },
     "format(map)": {
         "smallGame": "Small game",
@@ -88,11 +85,6 @@
     "childrenPace(map)": {
         "calm": "Calm",
         "dynamic": "Lively"
-    },
-    "hostEffort(map)": {
-        "low": "Low",
-        "medium": "Medium",
-        "high": "High"
     },
     "season(map)": {
         "autumn": "Autumn",
@@ -118,6 +110,7 @@
         "preparation": "Preparation and materials",
         "preparationHint": "Materials, set-up and resources",
         "details": "Details",
+        "notes": "Notes",
         "more": "Show more",
         "less": "Show less",
         "steps": "Steps",
@@ -125,7 +118,6 @@
         "documents": "Documents to print",
         "adults": "{count} adult(s)",
         "workshopIndex": "Station {current} / {total}",
-        "workshopMaterials": "Station materials",
         "workshopMaterials": "Station materials",
         "quantity": "Quantity",
         "openResource": "Open the resource"

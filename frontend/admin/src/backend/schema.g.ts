@@ -115,13 +115,6 @@ export const ActivitiesStateOptions = {
 } as const
 export type ActivitiesStateOptions = typeof ActivitiesStateOptions[keyof typeof ActivitiesStateOptions]
 
-export const ActivitiesHostEffortOptions = {
-	"LOW": "LOW",
-	"MEDIUM": "MEDIUM",
-	"HIGH": "HIGH",
-} as const
-export type ActivitiesHostEffortOptions = typeof ActivitiesHostEffortOptions[keyof typeof ActivitiesHostEffortOptions]
-
 export const ActivitiesFormatOptions = {
 	"SMALL_GAME": "SMALL_GAME",
 	"BIG_GAME": "BIG_GAME",
@@ -179,19 +172,15 @@ export type ActivitiesSeasonsOptions = typeof ActivitiesSeasonsOptions[keyof typ
 export type ActivitiesRecord = {
 	age_max?: number
 	age_min?: number
-	age_variants?: HTMLString
 	children_pace?: ActivitiesChildrenPaceOptions
-	conditions?: HTMLString
 	created: IsoAutoDateString
-	cross_supervision?: boolean
 	description?: HTMLString
-	documents?: RecordIdString[]
 	development_tags?: RecordIdString[]
+	documents?: RecordIdString[]
 	duration?: number
 	format?: ActivitiesFormatOptions
 	gather_duration?: number
 	goal_tags?: RecordIdString[]
-	host_effort?: ActivitiesHostEffortOptions
 	id: string
 	ideal_for_tags?: RecordIdString[]
 	imaginary_rule?: ActivitiesImaginaryRuleOptions
@@ -200,6 +189,7 @@ export type ActivitiesRecord = {
 	locations?: ActivitiesLocationsOptions[]
 	materials?: RecordIdString[]
 	name: string
+	notes?: HTMLString
 	outdoor?: boolean
 	participants_max?: number
 	participants_min?: number
@@ -211,13 +201,21 @@ export type ActivitiesRecord = {
 	state: ActivitiesStateOptions
 	steps?: RecordIdString[]
 	summary?: string
-	supervision_notes?: HTMLString
 	theme_tags?: RecordIdString[]
 	updated: IsoAutoDateString
 	user: RecordIdString
 	visual?: FileNameString
 	visual_brief?: string
 	workshops?: RecordIdString[]
+}
+
+export type ActivitiesDocumentsRecord = {
+	activity: RecordIdString
+	created: IsoAutoDateString
+	file: FileNameString
+	id: string
+	name?: string
+	updated: IsoAutoDateString
 }
 
 export type ActivitiesMaterialsRecord = {
@@ -264,15 +262,6 @@ export type ActivitiesStepsRecord<Tactions = unknown> = {
 	workshops?: RecordIdString[]
 }
 
-export type ActivitiesDocumentsRecord = {
-	activity: RecordIdString
-	created: IsoAutoDateString
-	file: FileNameString
-	id: string
-	name?: string
-	updated: IsoAutoDateString
-}
-
 export type ActivitiesWorkshopsRecord = {
 	activity: RecordIdString
 	adults_required?: number
@@ -297,6 +286,7 @@ export const CatalogMaterialsCategoryOptions = {
 	"OTHER": "OTHER",
 } as const
 export type CatalogMaterialsCategoryOptions = typeof CatalogMaterialsCategoryOptions[keyof typeof CatalogMaterialsCategoryOptions]
+
 export const CatalogMaterialsManagementOptions = {
 	"CONSUMABLE": "CONSUMABLE",
 	"REUSABLE": "REUSABLE",

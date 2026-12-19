@@ -19,16 +19,16 @@ to be filtered on in increment 1, one at a time.
 ## Decision
 
 **The columns stay flat. The entity groups them by family.** `ActivityData` keeps what
-identifies the activity at the top — `id`, `name`, `description`, `state`, `user`, `visual`,
-`visualBrief` — and puts everything else under one property per family:
+identifies the activity at the top — `id`, `name`, `description`, `notes`, `state`, `user`,
+`visual`, `visualBrief` — and puts everything else under one property per family:
 
 | family | holds | columns |
 |---|---|---|
 | `classification` | format, practices, themes | `format`, `practices`, `theme_tags` |
 | `imaginary` | rule, universes | `imaginary_rule`, `imaginary_tags` |
-| `audience` | ages, group size, children's pace, age variants | `age_min`, `age_max`, `participants_min`, `participants_max`, `children_pace`, `age_variants` |
-| `supervision` | leader effort, leaders needed, cross supervision, notes | `host_effort`, `recommended_hosts_numbers`, `cross_supervision`, `supervision_notes` |
-| `place` | indoor, outdoor, locations, requirements, seasons | `indoor`, `outdoor`, `locations`, `conditions`, `seasons` |
+| `audience` | ages, group size, children's pace | `age_min`, `age_max`, `participants_min`, `participants_max`, `children_pace` |
+| `supervision` | leaders needed | `recommended_hosts_numbers` |
+| `place` | indoor, outdoor, locations, seasons | `indoor`, `outdoor`, `locations`, `seasons` |
 | `safety` | safety instructions | `safety_instructions` |
 | `pedagogy` | goals, ideal for, six development axes | `goal_tags`, `ideal_for_tags`, `development_tags` |
 
@@ -43,6 +43,10 @@ collection of their own, and so do tips, which sit beside the steps rather than 
 
 The identity fields stay at the top because the list filters on them. A filter key is a column
 name, and `name`, `state` and `description` are both at once.
+
+The age variants, the supervision notes and the place's requirements were three rich texts of
+their own, and the leader effort and cross supervision two more fields; they are one `notes`
+now ([ADR 0041](0041-an-activity-keeps-only-what-is-used.md)).
 
 **Derived values are functions, not columns.** Preparation and playing time are sums of step
 durations (`timingOf`). "With or without material" is whether the list is empty. The number of
@@ -78,7 +82,7 @@ list folds back into its first value, and the last one carries no tag links eith
 - **An update carries a family whole, or leaves it out.** The mapper writes a family's columns
   and tag relations only when the family is in the update, so updating one family never touches
   another.
-- Validation errors still come back keyed by column (`age_min`, `host_effort`), so the form
+- Validation errors still come back keyed by column (`age_min`, `children_pace`), so the form
   names columns when it shows an error. It is the one place above `api/` that does.
 - The mapper is longer, and nothing checks it against the payload type except the specs. That
   was already true (ADR 0007). A round-trip spec over every development kind guards the one

@@ -7,7 +7,7 @@
             "imaginary": "Imaginaire",
             "audience": "Public",
             "supervision": "Encadrement",
-            "place": "Lieu et conditions",
+            "place": "Lieu et saisons",
             "pedagogy": "Pédagogie",
             "development": "Développement"
         },
@@ -71,21 +71,17 @@
             "summary": "Résumé",
             "picture": "Visuel principal",
             "visualBrief": "Brief du visuel principal",
+            "notes": "Notes",
             "format": "Format",
             "practices": "Pratique (atelier)",
             "imaginaryRule": "Règle d'imaginaire",
             "age": "Âge",
             "participants": "Effectif recommandé",
             "childrenPace": "Rythme des enfants",
-            "ageVariants": "Durées selon âge / variantes",
-            "hostEffort": "Mobilisation de l'animateur",
             "hosts": "Nombre d'animateurs requis",
-            "crossSupervision": "Surveillance transversale des stations",
-            "supervisionNotes": "Contraintes d'encadrement",
             "indoor": "Intérieur",
             "outdoor": "Extérieur",
             "locations": "Localisation détaillée",
-            "conditions": "Conditions de réalisation",
             "seasons": "Saisons",
             "safetyInstructions": "Consignes de sécurité",
             "preparationTime": "Temps de préparation",
@@ -119,11 +115,6 @@
         "childrenPace": {
             "CALM": "Calme",
             "DYNAMIC": "Dynamique"
-        },
-        "hostEffort": {
-            "LOW": "Faible",
-            "MEDIUM": "Moyenne",
-            "HIGH": "Importante"
         },
         "location": {
             "PARK": "Parc de jeux",

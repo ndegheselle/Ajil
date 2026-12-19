@@ -49,9 +49,7 @@
         "age": "Âge",
         "participants": "Effectif recommandé",
         "childrenPace": "Rythme des enfants",
-        "hostEffort": "Mobilisation de l'animateur",
         "hosts": "Nombre d'animateurs requis",
-        "crossSupervision": "Surveillance transversale des stations",
         "place": "Lieu",
         "indoor": "Intérieur",
         "outdoor": "Extérieur",
@@ -64,8 +62,7 @@
         "themes": "Thème",
         "universes": "Imaginaire",
         "goals": "Tags pédagogiques",
-        "idealFor": "Idéal pour…",
-        "yes": "Oui"
+        "idealFor": "Idéal pour…"
     },
     "format(map)": {
         "smallGame": "Petit jeu",
@@ -88,11 +85,6 @@
     "childrenPace(map)": {
         "calm": "Calme",
         "dynamic": "Dynamique"
-    },
-    "hostEffort(map)": {
-        "low": "Faible",
-        "medium": "Moyenne",
-        "high": "Importante"
     },
     "season(map)": {
         "autumn": "Automne",
@@ -118,6 +110,7 @@
         "preparation": "Préparation et matériel",
         "preparationHint": "Matériel, installation et ressources",
         "details": "Caractéristiques",
+        "notes": "Notes",
         "more": "Voir plus",
         "less": "Voir moins",
         "steps": "Déroulé",
@@ -125,7 +118,6 @@
         "documents": "Documents à imprimer",
         "adults": "{count} adulte(s)",
         "workshopIndex": "Station {current} / {total}",
-        "workshopMaterials": "Matériel de la station",
         "workshopMaterials": "Matériel de la station",
         "quantity": "Quantité",
         "openResource": "Ouvrir la ressource"

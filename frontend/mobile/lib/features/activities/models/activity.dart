@@ -17,8 +17,6 @@ enum ImaginaryRule { none, adaptable, required }
 
 enum ChildrenPace { calm, dynamic }
 
-enum HostEffort { low, medium, high }
-
 enum Season { autumn, winter, spring, summer }
 
 /// The kinds of tag, told apart by `type` in one collection (ADR 0014).
@@ -85,17 +83,12 @@ class ActivityAudience {
   final ChildrenPace? childrenPace;
 }
 
-/// What running the activity asks of the adults.
+/// What running the activity asks of the adults. Anything finer than a count is in the notes.
 class ActivitySupervision {
-  const ActivitySupervision({this.hostEffort, this.hostsRequired = 0, this.crossSupervision = false});
-
-  final HostEffort? hostEffort;
+  const ActivitySupervision({this.hostsRequired = 0});
 
   /// Entered by the author until the supervision referential can compute it.
   final int hostsRequired;
-
-  /// Whether an adult has to watch over every workshop, beyond those holding one.
-  final bool crossSupervision;
 }
 
 /// Where and when the activity can take place.
@@ -122,6 +115,7 @@ class ActivityData implements Identified {
     required this.name,
     this.summary = '',
     this.description = '',
+    this.notes = '',
     this.state = ActivityState.draft,
     this.user = '',
     this.visualUrl = '',
@@ -148,6 +142,9 @@ class ActivityData implements Identified {
 
   /// Rich text.
   final String description;
+
+  /// Anything else worth knowing to run it — variants, supervision, requirements. Rich text.
+  final String notes;
   final ActivityState state;
 
   /// The author's id.

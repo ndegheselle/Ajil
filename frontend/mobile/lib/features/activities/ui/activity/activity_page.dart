@@ -1,4 +1,5 @@
 import 'package:ajil/features/activities/models/activity.dart';
+import 'package:ajil/features/activities/models/step.dart';
 import 'package:ajil/features/activities/routes.dart';
 import 'package:ajil/features/activities/state/catalogue.dart';
 import 'package:ajil/features/activities/state/favorites.dart';
@@ -100,6 +101,17 @@ class _ActivitySheet extends ConsumerWidget {
             onPress: () => context.push(ActivitiesRoutes.preparation(activity.id)),
           ),
           ActivityDetails(activity: activity),
+          if (!isBlankHtml(activity.notes))
+            Panel(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: AppSpaces.sm,
+                children: [
+                  Text(t.activities.sheet.notes, style: context.labelText),
+                  HtmlText(activity.notes),
+                ],
+              ),
+            ),
           if (activity.documents.isNotEmpty)
             FTileGroup(
               label: Text(t.activities.sheet.documents),
