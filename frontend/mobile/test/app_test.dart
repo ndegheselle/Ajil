@@ -570,4 +570,73 @@ void main() {
 
     expect(find.textContaining('Étape 3 · '), findsOneWidget);
   });
+
+  group('on a wide screen', () {
+    const catalogue = {
+      'users': [
+        {'id': 'u1', 'favorites': <String>[]},
+      ],
+      'activities': [
+        {'id': 'a1', 'name': 'La quête du remède', 'format': 'BIG_GAME', 'state': 'PUBLISHED'},
+      ],
+    };
+
+    /// A laptop's screen: past the width where the tabs leave the dock for a sidebar.
+    void widen(WidgetTester tester) {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+    }
+
+    Finder inSidebar(String text) => find.descendant(of: find.byType(FSidebar), matching: find.text(text));
+
+    bool selected(WidgetTester tester, String tab) =>
+        tester.widget<FSidebarItem>(find.ancestor(of: inSidebar(tab), matching: find.byType(FSidebarItem))).selected;
+
+    testWidgets('the tabs are a sidebar, and an activity opens beside it', (tester) async {
+      widen(tester);
+      await pumpApp(tester, user: sessionRecord(), seeds: catalogue);
+
+      expect(find.byType(FBottomNavigationBar), findsNothing, reason: 'no dock');
+      expect(selected(tester, 'Catalogue'), isTrue);
+
+      await tester.tap(find.text('La quête du remède'));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(FLucideIcons.play), findsOneWidget, reason: 'the sheet');
+      expect(inSidebar('Pédagogie'), findsOneWidget, reason: 'beside the sidebar, not over it');
+      expect(selected(tester, 'Catalogue'), isTrue, reason: 'the tab the sheet was opened from');
+
+      await tester.tap(inSidebar('Planning'));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(FLucideIcons.play), findsNothing, reason: 'the sheet closed for the tab');
+      expect(selected(tester, 'Planning'), isTrue);
+    });
+
+    testWidgets('a view stays open as the window is widened past the breakpoint, and narrowed back', (tester) async {
+      await pumpApp(tester, user: sessionRecord(), seeds: catalogue);
+      await tester.tap(find.text('La quête du remède'));
+      await tester.pumpAndSettle();
+
+      widen(tester);
+      await tester.pumpAndSettle();
+      expect(find.byType(FSidebar), findsOneWidget);
+      expect(find.byIcon(FLucideIcons.play), findsOneWidget, reason: 'still on the sheet');
+
+      tester.view.reset();
+      await tester.pumpAndSettle();
+      expect(find.byType(FSidebar), findsNothing);
+      expect(find.byIcon(FLucideIcons.play), findsOneWidget, reason: 'still on the sheet');
+    });
+
+    testWidgets('a short choice opens in a dialog rather than from the bottom', (tester) async {
+      widen(tester);
+      await pumpApp(tester, user: sessionRecord(), seeds: catalogue);
+
+      await tester.tap(find.bySemanticsLabel('Filtrer les activités'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(FDialog), findsOneWidget);
+      expect(find.text('Filtres'), findsOneWidget);
+    });
+  });
 }

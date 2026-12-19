@@ -21,10 +21,14 @@ abstract final class UserRoutes {
   static const public = {login, signUp};
 }
 
-final userRoutes = <GoRoute>[
+/// Before the app — signing in, then the onboarding — so they hang outside its layout.
+final userEntryRoutes = <GoRoute>[
   GoRoute(path: UserRoutes.login, pageBuilder: (context, state) => tabPage(state, const LoginPage())),
   GoRoute(path: UserRoutes.signUp, pageBuilder: (context, state) => tabPage(state, const SignUpPage())),
   GoRoute(path: UserRoutes.onboarding, pageBuilder: (context, state) => tabPage(state, const OnboardingPage())),
+];
+
+final userRoutes = <GoRoute>[
   fullScreenRoute(UserRoutes.mySpace, (context, state) => const MySpacePage()),
   fullScreenRoute(UserRoutes.preferences, (context, state) => const PreferencesPage()),
   fullScreenRoute(

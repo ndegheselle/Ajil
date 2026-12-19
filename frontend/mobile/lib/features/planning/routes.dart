@@ -19,15 +19,15 @@ abstract final class PlanningRoutes {
 }
 
 /// The dock tab's root: the calendar (B01). A block's page hangs under it, over the dock, so
-/// that going to it from the catalogue lands on it with the calendar behind. [root] is the app's
-/// navigator.
-GoRoute planningTab(GlobalKey<NavigatorState> root) => GoRoute(
+/// that going to it from the catalogue lands on it with the calendar behind. [fullScreen] is the
+/// navigator of the app's layout, where the views that leave the tabs open.
+GoRoute planningTab(GlobalKey<NavigatorState> fullScreen) => GoRoute(
   path: PlanningRoutes.tab,
   pageBuilder: (context, state) => tabPage(state, const PlanningPage()),
   routes: [
     GoRoute(
       path: 'block',
-      parentNavigatorKey: root,
+      parentNavigatorKey: fullScreen,
       pageBuilder: (context, state) => fullScreenPage(state, const BlockPage()),
     ),
   ],

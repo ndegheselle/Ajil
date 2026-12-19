@@ -21,6 +21,7 @@ class PlanningPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return AppPage(
       rubric: Rubric.planning,
+      fillsWidth: true,
       header: const PlanningHeader(),
       body: Stack(
         children: [

@@ -96,6 +96,10 @@ final _rules = <_Rule>[
 const _toast = 'lib/ui/overlays/toast.dart';
 final _rawToast = RegExp(r'\bshow(?:Raw)?FToast\s*[<(]');
 
+/// The one file that reads the screen's width: every layout decision goes through `context.isWide`.
+const _layout = 'lib/ui/shell/layout.dart';
+final _rawWidth = RegExp(r'MediaQuery\.(?:maybe)?(?:sizeOf|widthOf)\s*\(|MediaQuery\.(?:maybeOf|of)\([^)]*\)\??\.size\b');
+
 /// The one file that holds spacing numbers: every padding and gap elsewhere is an `AppSpaces`.
 const _tokens = 'lib/ui/theme/tokens.dart';
 
@@ -123,6 +127,9 @@ void main() {
     final source = file.readAsStringSync();
     if (place.path != _toast && _rawToast.hasMatch(source)) {
       violations.add('${place.path}: showFToast — a toast goes through showAppToast ($_toast), so all look alike');
+    }
+    if (place.path != _layout && _rawWidth.hasMatch(source)) {
+      violations.add('${place.path}: the screen\'s width — a layout follows it through context.isWide ($_layout)');
     }
     if (place.path != _tokens) {
       for (final pattern in _rawSpacing) {

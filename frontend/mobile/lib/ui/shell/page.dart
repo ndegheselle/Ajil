@@ -2,6 +2,7 @@
 library;
 
 import 'package:ajil/ui/i18n/strings.g.dart';
+import 'package:ajil/ui/shell/layout.dart';
 import 'package:ajil/ui/theme/brand.dart';
 import 'package:ajil/ui/theme/text.dart';
 import 'package:ajil/ui/theme/theme.dart';
@@ -9,12 +10,25 @@ import 'package:ajil/ui/theme/tokens.dart';
 import 'package:flutter/widgets.dart';
 import 'package:forui/forui.dart';
 
+/// How wide a page's column is on a wide screen: a phone's screens, stretched further, read
+/// badly — lines of text too long, cards too wide.
+const _columnWidth = 840.0;
+
 /// A screen: the page colour, the safe area, a header, the body and an optional action bar.
 ///
 /// A dock tab's page gives its [rubric]: its header is drawn on the tab's colour, in the colours
 /// of `rubricTheme`, and its body on a rounded sheet over it.
+///
+/// On a wide screen the page is a column in the middle of the screen, unless it [fillsWidth].
 class AppPage extends StatelessWidget {
-  const AppPage({super.key, required this.header, required this.body, this.actions, this.rubric});
+  const AppPage({
+    super.key,
+    required this.header,
+    required this.body,
+    this.actions,
+    this.rubric,
+    this.fillsWidth = false,
+  });
 
   final Widget header;
   final Widget body;
@@ -24,21 +38,30 @@ class AppPage extends StatelessWidget {
 
   final Rubric? rubric;
 
+  /// Takes the whole width of a wide screen, for a body that uses it: a calendar.
+  final bool fillsWidth;
+
   @override
   Widget build(BuildContext context) {
     final rubric = this.rubric;
+    final column = fillsWidth || !context.isWide ? double.infinity : _columnWidth;
 
     return ColoredBox(
       color: rubric == null ? context.theme.colors.background : rubricColors(rubric).background,
       child: SafeArea(
         bottom: actions != null,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (rubric == null) header else _RubricHeader(rubric: rubric, child: header),
-            Expanded(child: rubric == null ? body : _Sheet(child: body)),
-            ?actions,
-          ],
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: column),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (rubric == null) header else _RubricHeader(rubric: rubric, child: header),
+                Expanded(child: rubric == null ? body : _Sheet(child: body)),
+                ?actions,
+              ],
+            ),
+          ),
         ),
       ),
     );
