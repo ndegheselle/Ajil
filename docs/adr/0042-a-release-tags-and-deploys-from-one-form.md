@@ -3,7 +3,8 @@
 **Status:** Accepted
 
 **Supersedes** part of [0033](0033-deploys-are-run-by-hand-from-a-version-tag.md): the tag is no
-longer pushed by hand from the owner's machine before a deploy, though it still can be.
+longer pushed by hand from the owner's machine before a deploy, though it still can be, and no
+tag ruleset keeps the owner the only one to create a version.
 
 That ADR stands as it was accepted; where it disagrees with this one, this one holds.
 
@@ -33,9 +34,12 @@ hand from `main` (*Actions > release > Run workflow*), it:
 **The release deploys nothing itself.** It starts a run on the tag, so the environments' rule
 stays as it was: only a `v*` tag deploys.
 
-**The tag is created, and `deploy.yml` started, with `RELEASE_TOKEN`**, a token of the owner's.
-The tag ruleset lets only the owner create `v*` tags, and the workflow's own token is not the
-owner. A tag created with the workflow's own token would not start `deploy.yml` either.
+**The tag is created, and `deploy.yml` started, with the run's own token**, with no secret to
+keep. A push made with that token starts no workflow, so the new tag builds nothing on its own;
+starting a run with it is the exception, and the deploy run started on the tag does the build.
+**The tag ruleset goes**: it let only the owner create `v*` tags, and the run's token is not the
+owner. Keeping it would have meant a token of the owner's stored as a secret, for a guard the
+release form takes away anyway: whoever may run it creates a version.
 
 Pushing a tag by hand and running `deploy.yml` from it still works. It stays the way to tag a
 commit other than `main`'s latest.
@@ -43,15 +47,14 @@ commit other than `main`'s latest.
 ## Consequences
 
 - A release is one form, from anywhere GitHub opens.
-- **Anyone with write access to the repository can now tag a version**, since anyone who may run
-  a workflow can run this one, with the owner's token. Before, only the owner could. Running
-  `deploy.yml` from an existing tag was already open to them.
-- The owner keeps a token in the repository's secrets, and renews it when it expires. A release
-  fails at its tag or its deploy step, saying so, when the token is missing.
+- **Anyone with write access to the repository can now tag a version**, with the form or by
+  pushing a tag. Before, only the owner could. Running `deploy.yml` from an existing tag was
+  already open to them.
+- **Nothing stops a version tag from being moved or deleted** by someone with write access. A
+  moved tag would deploy other code under the same version: a version is trusted to stay where
+  it was put.
 - A release shows as two runs: `release`, then `deploy` on the tag. The deploy's result is on
   the second; the first only says it started it.
-- Because the token is the owner's, the tag it creates also starts `deploy.yml` as a pushed tag
-  does: one run builds every image, and the deploy started by the release waits for it, then
-  finds them. A new version is checked three times: by the release, the pushed tag, and the
-  deploy. That costs minutes, not correctness.
+- A new version is checked twice: by the release, before it is tagged, and by the deploy. Only
+  the images of the services deployed are built; the others are built the first time they are.
 - A version is tagged on `main` only. A fix to an older version is tagged by hand.

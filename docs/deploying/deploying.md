@@ -15,8 +15,6 @@ deployed as it is: nothing is checked or tagged again. Either way, the release t
 *deploy* workflow on the tag, which builds the images still missing and deploys. Follow that second
 run under *Actions > deploy*: the release itself deploys nothing, since only a tag may.
 
-The release needs the `RELEASE_TOKEN` secret ([first-setup.md, step 5](first-setup.md#5-let-github-deploy)).
-
 ## Tag and deploy by hand
 
 What the release does, in two steps, from your own machine. It is also how to tag a commit other

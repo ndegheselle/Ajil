@@ -10,8 +10,8 @@
 # this one is on main. It starts deploy.yml on the tag, with the environment and the services
 # chosen, and that run builds what is missing and deploys (ADR 0042). Follow it under Actions.
 #
-# The tag is created, and deploy.yml started, with RELEASE_TOKEN, the owner's token: the tag
-# ruleset lets only the owner create v* tags (docs/deploying/first-setup.md, step 5).
+# The tag is created, and deploy.yml started, with this run's own token. A push made with it starts
+# no workflow, so the tag does not build anything on its own: the deploy run started here does.
 name: release
 
 on:
@@ -43,6 +43,10 @@ on:
 concurrency:
   group: release
   cancel-in-progress: false
+
+# Reading only, but for the two jobs that tag and that start the deploy.
+permissions:
+  contents: read
 
 jobs:
   # Whether the form makes sense, and whether the version still has to be tagged. Fails before
@@ -95,16 +99,14 @@ jobs:
     needs: [version, check]
     if: needs.version.outputs.exists == 'false'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       # The commit this run started on, the one the check passed: not main's latest, if it moved since.
       - env:
-          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
         run: |
-          if [ -z "$GH_TOKEN" ]; then
-            echo "::error::RELEASE_TOKEN is not set: see docs/deploying/first-setup.md, step 5."
-            exit 1
-          fi
           gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$VERSION" -f sha="$GITHUB_SHA" > /dev/null
           echo "Tagged $GITHUB_SHA as $VERSION."
 
@@ -115,19 +117,19 @@ jobs:
       !cancelled() && needs.version.result == 'success'
       && (needs.tag.result == 'success' || needs.version.outputs.exists == 'true')
     runs-on: ubuntu-latest
+    # Unlike a push made with this run's token, a run started with it does start.
+    permissions:
+      actions: write
+      contents: read
     steps:
       - env:
-          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
           ENVIRONMENT: ${{ inputs.environment }}
           API: ${{ inputs.api }}
           ADMIN: ${{ inputs.admin }}
           APP: ${{ inputs.app }}
         run: |
-          if [ -z "$GH_TOKEN" ]; then
-            echo "::error::RELEASE_TOKEN is not set: see docs/deploying/first-setup.md, step 5."
-            exit 1
-          fi
           gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref "$VERSION" \
             -f environment="$ENVIRONMENT" -f api="$API" -f admin="$ADMIN" -f app="$APP"
 

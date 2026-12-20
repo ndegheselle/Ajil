@@ -269,25 +269,11 @@ deploy job's own token, which only lives as long as the job.
 
 **Only tags deploy.** Still in the `production` environment, under *Deployment
 branches and tags*, choose *Selected branches and tags* and add the tag rule `v*`. GitHub then
-refuses any run of the workflow that is not a version tag, whatever the workflow says. Then,
-under *Settings > Rules > Rulesets*, add a tag ruleset on `v*` that restricts creations, updates
-and deletions, with yourself in the bypass list: only you can create a version tag.
+refuses any run of the workflow that is not a version tag, whatever the workflow says.
 
-**A token for the release.** The release workflow tags the version and starts the deploy for you
-([ADR 0042](../adr/0042-a-release-tags-and-deploys-from-one-form.md)), so it needs a token of
-yours: the ruleset above refuses the workflow's own. On GitHub, under *Settings > Developer
-settings > Personal access tokens > Fine-grained tokens*, generate one for this repository only,
-with these permissions, all *Read and write*:
-
-- *Contents*, to create the tag;
-- *Actions*, to start the deploy;
-- *Workflows*, since the tagged commit holds the workflows: GitHub may refuse a token without
-  it a ref to such a commit.
-
-Save it in the repository's secrets, not an environment's: *Settings > Secrets and variables >
-Actions > New repository secret*, named `RELEASE_TOKEN`. Note when it expires: a release fails
-at its tag step once it has. Anyone who may run workflows here can then release with
-it.
+There is nothing else to set up for releasing: the release workflow tags a version and starts the
+deploy with its own token ([ADR 0042](../adr/0042-a-release-tags-and-deploys-from-one-form.md)).
+Add no ruleset on `v*` tags that restricts their creation: it would refuse that token.
 
 ## 6. The first deploy
 
