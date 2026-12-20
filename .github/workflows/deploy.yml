@@ -3,9 +3,10 @@
 #   git tag v1.4.0 && git push origin v1.4.0
 #   gh workflow run deploy.yml --ref v1.4.0 -f environment=staging -f api=true -f admin=false -f app=true
 #
-# Every run is on a vX.Y.Z tag: anything else fails at once. A push of the tag runs check.yml,
-# then builds the four images and pushes them to GHCR, tagged with the commit and with
-# the version, and deploys nothing. A run by hand (Actions > deploy > Run workflow, from the tag)
+# Every run is on a vX.Y.Z tag: anything else fails at once. A push of the tag builds the four
+# images and pushes them to GHCR, tagged with the commit and with the version, and deploys
+# nothing. No run checks the code: check.yml runs on pushes to main and on pull requests, and
+# gates neither the images nor the deploy (ADR 0043). A run by hand (Actions > deploy > Run workflow, from the tag)
 # deploys the services ticked to the environment chosen, the redirects with them: it builds any
 # of their images still missing, then runs backend/scripts/deploy.sh here, which deploys them
 # with Kamal over SSH, each on the hostnames of its backend/kamal/<service>.<environment>.yml.
@@ -101,11 +102,8 @@ jobs:
             '[.[] | select(.name as $name | $names | split(" ") | index($name))]')"
           echo "images=$images" >> "$GITHUB_OUTPUT"
 
-  check:
-    uses: ./.github/workflows/check.yml
-
   images:
-    needs: [release, check]
+    needs: release
     runs-on: ubuntu-latest
     permissions:
       contents: read

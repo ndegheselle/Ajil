@@ -41,7 +41,7 @@ got that shape. When the two disagree, architecture.md is wrong.
 | [0030](0030-the-mobile-look-is-one-brand-file.md) | The mobile app's look is one brand file, and each tab has its colour | Accepted |
 | [0031](0031-kamal-deploys-each-service-behind-kamal-proxy.md) | Kamal deploys each service, behind kamal-proxy | Accepted |
 | [0032](0032-images-are-built-by-ci-and-pulled-from-ghcr.md) | The images are built by CI and pulled from GHCR | Accepted |
-| [0033](0033-deploys-are-run-by-hand-from-a-version-tag.md) | Deploys are run by hand, from a version tag, per service | Partly superseded by 0042 |
+| [0033](0033-deploys-are-run-by-hand-from-a-version-tag.md) | Deploys are run by hand, from a version tag, per service | Partly superseded by 0042 and 0043 |
 | [0034](0034-materials-have-a-fixed-category.md) | A catalogue material has one category, from a fixed list | Accepted |
 | [0035](0035-a-step-names-the-stations-it-runs.md) | A step names the stations it runs | Partly superseded by 0041 |
 | [0036](0036-an-activity-has-documents-of-its-own.md) | An activity has documents of its own, apart from its steps' resources | Partly superseded by 0041 |
@@ -50,7 +50,8 @@ got that shape. When the two disagree, architecture.md is wrong.
 | [0039](0039-each-service-shows-the-version-it-runs.md) | Each service shows the version it runs | Accepted |
 | [0040](0040-the-mobile-app-is-laid-out-by-the-screen-s-width.md) | The mobile app is laid out by the screen's width | Accepted |
 | [0041](0041-an-activity-keeps-only-what-is-used.md) | An activity keeps only what the apps use | Accepted |
-| [0042](0042-a-release-tags-and-deploys-from-one-form.md) | A release tags a version and deploys it, from one form | Accepted |
+| [0042](0042-a-release-tags-and-deploys-from-one-form.md) | A release tags a version and deploys it, from one form | Partly superseded by 0043 |
+| [0043](0043-a-deploy-does-not-run-the-check.md) | A deploy does not run the check | Accepted |
 
 ## Writing a new one
 

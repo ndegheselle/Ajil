@@ -10,10 +10,15 @@ gh workflow run release.yml -f version=v1.4.0 -f environment=staging
 gh workflow run release.yml -f version=v1.4.0 -f environment=production -f api=false -f admin=true -f app=false
 ```
 
-A new version is checked, then tagged on `main`'s latest commit. A version that exists already is
-deployed as it is: nothing is checked or tagged again. Either way, the release then starts the
+A new version is tagged on `main`'s latest commit. A version that exists already is deployed as
+it is: nothing is tagged again. Either way, the release then starts the
 *deploy* workflow on the tag, which builds the images still missing and deploys. Follow that second
 run under *Actions > deploy*: the release itself deploys nothing, since only a tag may.
+
+**Neither the release nor the deploy runs the check**
+([ADR 0043](../adr/0043-a-deploy-does-not-run-the-check.md)). The check runs on every push to
+`main`: see that it passed on `main`'s latest commit, under *Actions > check*, before you
+release a new version.
 
 ## Tag and deploy by hand
 
@@ -24,7 +29,7 @@ than `main`'s latest:
 git tag v1.4.0 && git push origin v1.4.0
 ```
 
-Pushing the tag runs the check and builds the four images, tagged with the commit and with the
+Pushing the tag builds the four images, tagged with the commit and with the
 version, and deploys nothing. Then, once it is done, deploy from *Actions > deploy > Run
 workflow*: choose the tag under *Use workflow from*, the environment, and tick the services. Or
 with the GitHub CLI:
@@ -83,8 +88,8 @@ the `read:packages` scope only. Fine-grained tokens cannot read packages.
 
 ## Deploy by hand
 
-The same script as the workflow, so it skips the check, and it only works for a version the
-workflow has already built. From `backend/`, with the tag fetched (`git fetch --tags`), and the
+The same script as the workflow, and it only works for a version the workflow has already
+built. From `backend/`, with the tag fetched (`git fetch --tags`), and the
 services after it, all three when none is named:
 
 ```bash

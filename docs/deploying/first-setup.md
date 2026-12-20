@@ -214,8 +214,10 @@ copy of the code on the server.
 
 From here on, every deploy is a version tag, `v1.4.0` say
 ([ADR 0033](../adr/0033-deploys-are-run-by-hand-from-a-version-tag.md)). Pushing it runs
-[.github/workflows/deploy.yml](../../.github/workflows/deploy.yml), which runs the same check as
-every other push. If it passes, it builds the images and pushes them to GHCR, and stops there.
+[.github/workflows/deploy.yml](../../.github/workflows/deploy.yml), which builds the images and
+pushes them to GHCR, and stops there. It does not run the check: see that a version's commit
+passed it on `main` before you release it
+([ADR 0043](../adr/0043-a-deploy-does-not-run-the-check.md)).
 Run by hand from the tag, the workflow deploys the services ticked: it runs
 [scripts/deploy.sh](../../backend/scripts/deploy.sh), which deploys them with Kamal over SSH:
 

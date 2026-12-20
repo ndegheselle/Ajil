@@ -2,9 +2,10 @@
 #
 #   gh workflow run release.yml -f version=v1.4.0 -f environment=staging -f api=true -f admin=true -f app=true
 #
-# A new version is checked, then tagged on the commit this run is on: main's latest when it
-# started. A version that exists already is deployed as it is, which is how a version is promoted
-# or rolled back from here: nothing is checked or tagged again.
+# A new version is tagged on the commit this run is on: main's latest when it started. A version
+# that exists already is deployed as it is, which is how a version is promoted or rolled back from
+# here: nothing is tagged again. Nothing runs the check: check.yml runs on every push to main,
+# and a release does not wait for it nor ask whether it passed (ADR 0043).
 #
 # This run deploys nothing itself: each GitHub environment only accepts runs from a v* tag, and
 # this one is on main. It starts deploy.yml on the tag, with the environment and the services
@@ -50,7 +51,7 @@ permissions:
 
 jobs:
   # Whether the form makes sense, and whether the version still has to be tagged. Fails before
-  # anything is checked or tagged.
+  # anything is tagged.
   version:
     runs-on: ubuntu-latest
     outputs:
@@ -83,26 +84,20 @@ jobs:
             --jq "map(select(.ref == \"refs/tags/$VERSION\")) | length")"
           if [ "$found" = 0 ]; then
             echo "exists=false" >> "$GITHUB_OUTPUT"
-            echo "$VERSION is new: it is checked, then tagged on $GITHUB_SHA."
+            echo "$VERSION is new: it is tagged on $GITHUB_SHA."
           else
             echo "exists=true" >> "$GITHUB_OUTPUT"
             echo "$VERSION exists: it is deployed as it is."
           fi
 
-  # A version is only tagged on a commit that passes, so a failing one spends no number.
-  check:
-    needs: version
-    if: needs.version.outputs.exists == 'false'
-    uses: ./.github/workflows/check.yml
-
   tag:
-    needs: [version, check]
+    needs: version
     if: needs.version.outputs.exists == 'false'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      # The commit this run started on, the one the check passed: not main's latest, if it moved since.
+      # The commit this run started on: not main's latest, if it moved since.
       - env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.version }}
@@ -112,7 +107,7 @@ jobs:
 
   deploy:
     needs: [version, tag]
-    # Runs after the tag, or without it when the version existed; never after a failed check or tag.
+    # Runs after the tag, or without it when the version existed; never after a failed tag.
     if: >-
       !cancelled() && needs.version.result == 'success'
       && (needs.tag.result == 'success' || needs.version.outputs.exists == 'true')
