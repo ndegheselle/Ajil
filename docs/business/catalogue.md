@@ -20,7 +20,8 @@ A card shows the activity's cover — a plain tile when it has none — the fami
 of players: *Grand jeu · 90 min · 8–20 joueurs*. A saved activity is marked *ENREGISTRÉ*.
 
 **Only published activities are listed.** An admin also sees the drafts, marked *Brouillon* on
-the card and on the sheet. The backend enforces it: a user cannot open a draft even by its link.
+the card and on the sheet. The backend enforces it: a user cannot open a draft even by its link, nor read
+its steps, stations, materials or files. A file's own url is not protected.
 
 ## Search and filters
 
