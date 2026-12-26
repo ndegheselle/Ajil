@@ -177,12 +177,34 @@ class _QuickFilters extends ConsumerWidget {
   }
 }
 
-/// The user's favorites, in the order they were added.
-class _Favorites extends ConsumerWidget {
+/// The user's favorites, in the order they were added. Read again each time the list comes back
+/// on screen: an activity unpublished meanwhile is then gone from it.
+class _Favorites extends ConsumerStatefulWidget {
   const _Favorites();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_Favorites> createState() => _FavoritesState();
+}
+
+class _FavoritesState extends ConsumerState<_Favorites> {
+  bool _onScreen = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Off under another tab or under a full-screen view.
+    final onScreen = TickerMode.valuesOf(context).enabled;
+    if (onScreen && !_onScreen) {
+      // A provider cannot be invalidated while the tree builds.
+      Future.microtask(() {
+        if (mounted) ref.invalidate(favoritesProvider);
+      });
+    }
+    _onScreen = onScreen;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return AsyncView(
       value: ref.watch(favoritesProvider),
       onRetry: () => ref.invalidate(favoritesProvider),

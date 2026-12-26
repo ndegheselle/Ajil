@@ -28,6 +28,7 @@ Future<void> pumpApp(
   Payload? user,
   Map<String, List<Payload>> seeds = const {},
   DateTime? today,
+  FakeCrudFactory? crud,
 }) async {
   SharedPreferences.setMockInitialValues({});
   await initializeDateFormatting();
@@ -37,7 +38,7 @@ Future<void> pumpApp(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        crudFactoryProvider.overrideWithValue(FakeCrudFactory(seeds)),
+        crudFactoryProvider.overrideWithValue(crud ?? FakeCrudFactory(seeds)),
         authProviderProvider.overrideWithValue(FakeAuth(user)),
         sharedPreferencesProvider.overrideWithValue(preferences),
         if (today != null) todayProvider.overrideWithValue(dayOf(today)),
@@ -93,6 +94,36 @@ void main() {
     // "Mode guidé" is only the play button's tooltip, not on screen until it is pressed long.
     expect(find.byIcon(FLucideIcons.play), findsOneWidget, reason: 'the sheet, with its guided mode button');
     expect(find.text('Pédagogie'), findsNothing, reason: 'a sheet is full screen, over the dock');
+  });
+
+  testWidgets('an activity unpublished since is gone from the favorites once they are back on screen', (tester) async {
+    const activity = {'id': 'a1', 'name': 'La quête du remède', 'state': 'PUBLISHED'};
+    final crud = FakeCrudFactory({
+      'users': [
+        {
+          'id': 'u1',
+          'favorites': ['a1'],
+          'expand': {
+            'favorites': [activity],
+          },
+        },
+      ],
+      'activities': [activity],
+    });
+    await pumpApp(tester, user: sessionRecord(), crud: crud);
+
+    await tester.tap(find.text('Favoris'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('La quête du remède').hitTestable());
+    await tester.pumpAndSettle();
+
+    // What the backend answers a user once the activity is a draft again.
+    crud.records['users']!.single.remove('expand');
+    crud.records['activities']!.clear();
+    await tester.tap(find.byIcon(FLucideIcons.chevronLeft));
+    await tester.pumpAndSettle();
+
+    expect(find.text('La quête du remède'), findsNothing);
   });
 
   testWidgets("a sheet opens its preparation, which lists its material to read, and goes back to it", (tester) async {

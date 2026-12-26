@@ -75,6 +75,8 @@ and number of children. A toggle, *Appliquer mon profil*, sits in the filters:
 - **Each change is about one activity.** Two hearts tapped quickly one after the other both
   count; neither cancels the other.
 - An activity is a favourite once, however many times it is added.
+- **An activity unpublished is gone from *Favoris***, for everyone but an admin, once the list is
+  back on screen; its link opens nothing. It stays saved, and returns when published again.
 - *Favoris* lists them in the order they were added. The design gives it its own search (*Titre
   ou tag…*) and a filter by tag (*Camp*, *Coopération*).
 
