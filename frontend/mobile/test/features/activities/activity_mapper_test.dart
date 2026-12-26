@@ -226,6 +226,23 @@ void main() {
       expect(expression(const CatalogueFilters(themes: ['t1', 't2'])), "(tags:each?='t1' || tags:each?='t2')");
     });
 
+    test('keeps the activities recommended for that many children, a missing bound being no limit', () {
+      expect(
+        expression(const CatalogueFilters(participants: 12)),
+        '(participants_max>=12 || participants_max=0) && participants_min<=12',
+      );
+    });
+
+    test('keeps the activities needing no more leaders than there are', () {
+      expect(expression(const CatalogueFilters(hosts: 3)), 'recommended_hosts_numbers<=3');
+    });
+
+    test('keeps the play times of the step chosen, one with no play time being in none', () {
+      expect(expression(const CatalogueFilters(playTime: PlayTime.medium)), 'play_duration>=31 && play_duration<=60');
+      expect(expression(const CatalogueFilters(playTime: PlayTime.long)), 'play_duration>=61');
+      expect(expression(const CatalogueFilters(playTime: PlayTime.short)), 'play_duration>=1 && play_duration<=30');
+    });
+
     test('keeps the activities inside, or outside, as chosen', () {
       expect(expression(const CatalogueFilters(placeKind: PlaceKind.indoor)), 'indoor=true');
       expect(expression(const CatalogueFilters(placeKind: PlaceKind.outdoor)), 'outdoor=true');

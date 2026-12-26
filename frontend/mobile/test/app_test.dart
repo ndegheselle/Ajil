@@ -126,6 +126,27 @@ void main() {
     expect(find.text('La quête du remède'), findsNothing);
   });
 
+  testWidgets('a number of children typed in its quick filter is applied, and reads on its pill', (tester) async {
+    await pumpApp(
+      tester,
+      user: sessionRecord(),
+      seeds: {
+        'users': [
+          {'id': 'u1', 'favorites': <String>[]},
+        ],
+      },
+    );
+
+    await tester.tap(find.text('Enfants'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(EditableText).last, '012');
+    await tester.pump();
+    await tester.tap(find.text('Appliquer'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('12 enfants'), findsOneWidget);
+  });
+
   testWidgets("a sheet opens its preparation, which lists its material to read, and goes back to it", (tester) async {
     await pumpApp(
       tester,

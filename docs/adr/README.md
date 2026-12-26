@@ -49,9 +49,10 @@ got that shape. When the two disagree, architecture.md is wrong.
 | [0038](0038-a-material-may-belong-to-one-activity.md) | A catalogue material may belong to one activity | Accepted |
 | [0039](0039-each-service-shows-the-version-it-runs.md) | Each service shows the version it runs | Accepted |
 | [0040](0040-the-mobile-app-is-laid-out-by-the-screen-s-width.md) | The mobile app is laid out by the screen's width | Accepted |
-| [0041](0041-an-activity-keeps-only-what-is-used.md) | An activity keeps only what the apps use | Accepted |
+| [0041](0041-an-activity-keeps-only-what-is-used.md) | An activity keeps only what the apps use | Partly superseded by 0044 |
 | [0042](0042-a-release-tags-and-deploys-from-one-form.md) | A release tags a version and deploys it, from one form | Partly superseded by 0043 |
 | [0043](0043-a-deploy-does-not-run-the-check.md) | A deploy does not run the check | Accepted |
+| [0044](0044-an-activity-stores-its-play-time.md) | An activity stores its play time | Accepted |
 
 ## Writing a new one
 

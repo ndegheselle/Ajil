@@ -20,17 +20,30 @@ enum AgeBracket {
   final int max;
 }
 
+/// The steps of the play time's filter, in minutes. An activity with no play time is in none.
+enum PlayTime {
+  short(1, 30),
+  medium(31, 60),
+  long(61, null);
+
+  const PlayTime(this.min, this.max);
+
+  final int min;
+  final int? max;
+}
+
 /// Inside or outside: what the place's quick filter chooses.
 enum PlaceKind { indoor, outdoor }
 
 /// The age, the number of children and the place are the quick filters; the rest are only in the
 /// full sheet. The user's profile holds defaults for the age and the number of children. A null
-/// bound is unset, no age bracket is every age, and a null [placeKind] is inside and outside.
+/// number is unset, no age bracket is every age, and a null [placeKind] is inside and outside.
 class CatalogueFilters {
   const CatalogueFilters({
     this.ageBrackets = const [],
-    this.participantsMin,
-    this.participantsMax,
+    this.participants,
+    this.hosts,
+    this.playTime,
     this.placeKind,
     this.formats = const [],
     this.themes = const [],
@@ -38,8 +51,13 @@ class CatalogueFilters {
   });
 
   final List<AgeBracket> ageBrackets;
-  final int? participantsMin;
-  final int? participantsMax;
+
+  /// How many children there are: kept are the activities recommended for that many.
+  final int? participants;
+
+  /// How many leaders there are: kept are the activities needing no more.
+  final int? hosts;
+  final PlayTime? playTime;
   final PlaceKind? placeKind;
   final List<ActivityFormat> formats;
 
@@ -49,8 +67,9 @@ class CatalogueFilters {
 
   CatalogueFilters copyWith({
     List<AgeBracket>? ageBrackets,
-    int? Function()? participantsMin,
-    int? Function()? participantsMax,
+    int? Function()? participants,
+    int? Function()? hosts,
+    PlayTime? Function()? playTime,
     PlaceKind? Function()? placeKind,
     List<ActivityFormat>? formats,
     List<String>? themes,
@@ -58,8 +77,9 @@ class CatalogueFilters {
   }) {
     return CatalogueFilters(
       ageBrackets: ageBrackets ?? this.ageBrackets,
-      participantsMin: participantsMin != null ? participantsMin() : this.participantsMin,
-      participantsMax: participantsMax != null ? participantsMax() : this.participantsMax,
+      participants: participants != null ? participants() : this.participants,
+      hosts: hosts != null ? hosts() : this.hosts,
+      playTime: playTime != null ? playTime() : this.playTime,
       placeKind: placeKind != null ? placeKind() : this.placeKind,
       formats: formats ?? this.formats,
       themes: themes ?? this.themes,
@@ -74,14 +94,14 @@ enum QuickFilter { age, participants, location }
 
 bool isQuickFilterSet(CatalogueFilters filters, QuickFilter quick) => switch (quick) {
   QuickFilter.age => filters.ageBrackets.isNotEmpty,
-  QuickFilter.participants => filters.participantsMin != null || filters.participantsMax != null,
+  QuickFilter.participants => filters.participants != null,
   QuickFilter.location => filters.placeKind != null,
 };
 
 /// [filters] with [quick] cleared, as its own *Réinitialiser* leaves them; the others untouched.
 CatalogueFilters withoutQuick(CatalogueFilters filters, QuickFilter quick) => switch (quick) {
   QuickFilter.age => filters.copyWith(ageBrackets: const []),
-  QuickFilter.participants => filters.copyWith(participantsMin: () => null, participantsMax: () => null),
+  QuickFilter.participants => filters.copyWith(participants: () => null),
   QuickFilter.location => filters.copyWith(placeKind: () => null),
 };
 
@@ -101,6 +121,11 @@ final class RangeFilter extends QuickFilterLabel {
   final RangeLabel range;
 }
 
+final class ChildrenCount extends QuickFilterLabel {
+  const ChildrenCount(this.count);
+  final int count;
+}
+
 final class SomeAgeBrackets extends QuickFilterLabel {
   const SomeAgeBrackets(this.count);
   final int count;
@@ -116,7 +141,7 @@ QuickFilterLabel quickFilterLabel(CatalogueFilters filters, QuickFilter quick) {
 
   return switch (quick) {
     QuickFilter.age => _ageLabel(filters.ageBrackets),
-    QuickFilter.participants => RangeFilter(quick, RangeLabel.of(filters.participantsMin, filters.participantsMax)),
+    QuickFilter.participants => ChildrenCount(filters.participants!),
     QuickFilter.location => OnePlaceKind(filters.placeKind!),
   };
 }
@@ -137,9 +162,9 @@ QuickFilterLabel _ageLabel(List<AgeBracket> chosen) {
 int activeFilterCount(CatalogueFilters filters) {
   final quick = QuickFilter.values.where((filter) => isQuickFilterSet(filters, filter)).length;
   final choices = [filters.formats, filters.themes].where((chosen) => chosen.isNotEmpty).length;
-  final pace = filters.childrenPace != null ? 1 : 0;
+  final single = [filters.hosts, filters.playTime, filters.childrenPace].nonNulls.length;
 
-  return quick + choices + pace;
+  return quick + choices + single;
 }
 
 // ── The user's profile ──────────────────────────────────────────────────────────────────────
@@ -166,15 +191,11 @@ List<AgeBracket> profileAgeBrackets(FilterDefaults defaults) {
 /// A profile with nothing the quick filters can take has nothing to apply: no ages in any
 /// bracket, and no number of children.
 bool isProfileEmpty(FilterDefaults? defaults) =>
-    defaults == null ||
-    (profileAgeBrackets(defaults).isEmpty && defaults.participantsMin == null && defaults.participantsMax == null);
+    defaults == null || (profileAgeBrackets(defaults).isEmpty && defaults.participants == null);
 
 /// The profile's quick filters set to its defaults; the others left as they are.
-CatalogueFilters withProfile(CatalogueFilters filters, FilterDefaults defaults) => filters.copyWith(
-  ageBrackets: profileAgeBrackets(defaults),
-  participantsMin: () => defaults.participantsMin,
-  participantsMax: () => defaults.participantsMax,
-);
+CatalogueFilters withProfile(CatalogueFilters filters, FilterDefaults defaults) =>
+    filters.copyWith(ageBrackets: profileAgeBrackets(defaults), participants: () => defaults.participants);
 
 /// The profile's quick filters cleared, as turning the profile off leaves them; the place stays.
 CatalogueFilters withoutProfile(CatalogueFilters filters) => profileFilters.fold(filters, withoutQuick);
@@ -186,9 +207,7 @@ bool matchesProfile(CatalogueFilters filters, FilterDefaults? defaults) {
   if (defaults == null || isProfileEmpty(defaults)) return false;
   final profiled = withProfile(const CatalogueFilters(), defaults);
 
-  return _sameSet(filters.ageBrackets, profiled.ageBrackets) &&
-      filters.participantsMin == profiled.participantsMin &&
-      filters.participantsMax == profiled.participantsMax;
+  return _sameSet(filters.ageBrackets, profiled.ageBrackets) && filters.participants == profiled.participants;
 }
 
 bool _sameSet<T>(List<T> a, List<T> b) => a.length == b.length && b.every(a.contains);

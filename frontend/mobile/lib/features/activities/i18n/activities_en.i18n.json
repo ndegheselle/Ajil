@@ -24,12 +24,6 @@
             "between": "{min}–{max} years",
             "exactly": "{min} years"
         },
-        "participants": {
-            "from": "{min} children and up",
-            "upTo": "Up to {max} children",
-            "between": "{min}–{max} children",
-            "exactly": "{min} children"
-        },
         "profile": {
             "title": "Apply my profile",
             "help": "The age, number of children and places from your preferences.",
@@ -39,6 +33,17 @@
             "age": "Age",
             "participants": "Children",
             "location": "Place"
+        },
+        "children(plural, param=n)": {
+            "one": "{n} child",
+            "other": "{n} children"
+        },
+        "childrenCount": "Number of children",
+        "hostsCount": "Number of leaders",
+        "playTime(map)": {
+            "short": "Short (up to 30 min)",
+            "medium": "Medium (31–60 min)",
+            "long": "Long (over 60 min)"
         }
     },
     "fields": {

@@ -1,13 +1,13 @@
 import 'package:ajil/core/range.dart';
 import 'package:ajil/features/user/models/user.dart';
 import 'package:ajil/ui/i18n/strings.g.dart';
+import 'package:ajil/ui/inputs/fields.dart';
 import 'package:ajil/ui/inputs/range_field.dart';
 import 'package:ajil/ui/theme/tokens.dart';
 import 'package:flutter/widgets.dart';
 
-/// How far the sliders go: ages in years, children in head count.
+/// How far the ages' slider goes, in years.
 const ageBounds = RangeBounds(floor: 0, ceiling: 18);
-const participantsBounds = RangeBounds(floor: 1, ceiling: 10);
 
 /// The filter defaults' fields, for the onboarding and the preferences: the ages and the number
 /// of children.
@@ -32,12 +32,13 @@ class FilterDefaultsFields extends StatelessWidget {
           max: defaults.ageMax,
           onChanged: (min, max) => onChanged(defaults.copyWith(ageMin: () => min, ageMax: () => max)),
         ),
-        RangeField(
+        LabeledField(
           label: t.filterDefaults.participants,
-          bounds: participantsBounds,
-          min: defaults.participantsMin,
-          max: defaults.participantsMax,
-          onChanged: (min, max) => onChanged(defaults.copyWith(participantsMin: () => min, participantsMax: () => max)),
+          child: CountField(
+            value: defaults.participants,
+            semanticsLabel: t.filterDefaults.participants,
+            onChanged: (count) => onChanged(defaults.copyWith(participants: () => count)),
+          ),
         ),
       ],
     );

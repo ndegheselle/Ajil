@@ -4,7 +4,10 @@ import (
 	"github.com/pocketbase/pocketbase/core"
 )
 
-const activitiesCollection = "activities"
+const (
+	activitiesCollection = "activities"
+	stepsCollection      = "activities_steps"
+)
 
 // Register binds every application hook. Called once from main.
 func Register(app core.App) {
@@ -15,5 +18,6 @@ func Register(app core.App) {
 	registerPreparationItemCheck(app)
 	registerBlockActivityChange(app)
 	registerRunBlockCheck(app)
+	registerActivityDuration(app)
 	registerDevOTPLog(app)
 }

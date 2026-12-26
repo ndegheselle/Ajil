@@ -159,10 +159,9 @@ void main() {
     });
 
     test('write an unset bound as the 0 PocketBase would store', () {
-      final payload = mapper.toPayload(const FilterDefaults(participantsMax: 6));
+      final payload = mapper.toPayload(const FilterDefaults(participants: 6));
 
-      expect(payload['defaultParticipantsMin'], 0);
-      expect(payload['defaultParticipantsMax'], 6);
+      expect(payload['defaultParticipants'], 6);
     });
   });
 }

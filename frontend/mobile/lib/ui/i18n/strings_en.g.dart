@@ -355,12 +355,22 @@ class _Translations$activities$filters$en extends Translations$activities$filter
 	@override String get both => 'All';
 	@override String ageBrackets({required Object count}) => '${count} age brackets';
 	@override late final _Translations$activities$filters$age$en age = _Translations$activities$filters$age$en._(_root);
-	@override late final _Translations$activities$filters$participants$en participants = _Translations$activities$filters$participants$en._(_root);
 	@override late final _Translations$activities$filters$profile$en profile = _Translations$activities$filters$profile$en._(_root);
 	@override Map<String, String> get quick => {
 		'age': 'Age',
 		'participants': 'Children',
 		'location': 'Place',
+	};
+	@override String children({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} child',
+		other: '${n} children',
+	);
+	@override String get childrenCount => 'Number of children';
+	@override String get hostsCount => 'Number of leaders';
+	@override Map<String, String> get playTime => {
+		'short': 'Short (up to 30 min)',
+		'medium': 'Medium (31–60 min)',
+		'long': 'Long (over 60 min)',
 	};
 }
 
@@ -1017,19 +1027,6 @@ class _Translations$activities$filters$age$en extends Translations$activities$fi
 	@override String exactly({required Object min}) => '${min} years';
 }
 
-// Path: activities.filters.participants
-class _Translations$activities$filters$participants$en extends Translations$activities$filters$participants$fr {
-	_Translations$activities$filters$participants$en._(TranslationsEn root) : this._root = root, super.internal(root);
-
-	final TranslationsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String from({required Object min}) => '${min} children and up';
-	@override String upTo({required Object max}) => 'Up to ${max} children';
-	@override String between({required Object min, required Object max}) => '${min}–${max} children';
-	@override String exactly({required Object min}) => '${min} children';
-}
-
 // Path: activities.filters.profile
 class _Translations$activities$filters$profile$en extends Translations$activities$filters$profile$fr {
 	_Translations$activities$filters$profile$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -1078,16 +1075,18 @@ extension on TranslationsEn {
 			'activities.filters.age.upTo' => ({required Object max}) => 'Up to ${max} years',
 			'activities.filters.age.between' => ({required Object min, required Object max}) => '${min}–${max} years',
 			'activities.filters.age.exactly' => ({required Object min}) => '${min} years',
-			'activities.filters.participants.from' => ({required Object min}) => '${min} children and up',
-			'activities.filters.participants.upTo' => ({required Object max}) => 'Up to ${max} children',
-			'activities.filters.participants.between' => ({required Object min, required Object max}) => '${min}–${max} children',
-			'activities.filters.participants.exactly' => ({required Object min}) => '${min} children',
 			'activities.filters.profile.title' => 'Apply my profile',
 			'activities.filters.profile.help' => 'The age, number of children and places from your preferences.',
 			'activities.filters.profile.empty' => 'Your preferences have no default filters yet.',
 			'activities.filters.quick.age' => 'Age',
 			'activities.filters.quick.participants' => 'Children',
 			'activities.filters.quick.location' => 'Place',
+			'activities.filters.children' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} child', other: '${n} children', ), 
+			'activities.filters.childrenCount' => 'Number of children',
+			'activities.filters.hostsCount' => 'Number of leaders',
+			'activities.filters.playTime.short' => 'Short (up to 30 min)',
+			'activities.filters.playTime.medium' => 'Medium (31–60 min)',
+			'activities.filters.playTime.long' => 'Long (over 60 min)',
 			'activities.fields.format' => 'Format',
 			'activities.fields.imaginaryRule' => 'Imaginary rule',
 			'activities.fields.age' => 'Age',

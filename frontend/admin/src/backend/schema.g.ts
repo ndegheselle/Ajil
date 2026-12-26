@@ -155,6 +155,7 @@ export type ActivitiesRecord = {
 	outdoor?: boolean
 	participants_max?: number
 	participants_min?: number
+	play_duration?: number
 	recommended_hosts_numbers?: number
 	safety_instructions?: RecordIdString[]
 	seasons?: ActivitiesSeasonsOptions[]
@@ -396,8 +397,7 @@ export type UsersRecord = {
 	created: IsoAutoDateString
 	defaultAgeMax?: number
 	defaultAgeMin?: number
-	defaultParticipantsMax?: number
-	defaultParticipantsMin?: number
+	defaultParticipants?: number
 	email: string
 	emailVisibility?: boolean
 	favorites?: RecordIdString[]

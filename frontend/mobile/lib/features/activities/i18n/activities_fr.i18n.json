@@ -24,12 +24,6 @@
             "between": "{min}–{max} ans",
             "exactly": "{min} ans"
         },
-        "participants": {
-            "from": "{min} enfants et +",
-            "upTo": "Jusqu'à {max} enfants",
-            "between": "{min}–{max} enfants",
-            "exactly": "{min} enfants"
-        },
         "profile": {
             "title": "Appliquer mon profil",
             "help": "L'âge, le nombre d'enfants et les lieux de vos préférences.",
@@ -39,6 +33,17 @@
             "age": "Âge",
             "participants": "Enfants",
             "location": "Lieu"
+        },
+        "children(plural, param=n)": {
+            "one": "{n} enfant",
+            "other": "{n} enfants"
+        },
+        "childrenCount": "Nombre d'enfants",
+        "hostsCount": "Nombre d'animateurs",
+        "playTime(map)": {
+            "short": "Courte (30 min max)",
+            "medium": "Moyenne (31–60 min)",
+            "long": "Longue (plus de 60 min)"
         }
     },
     "fields": {

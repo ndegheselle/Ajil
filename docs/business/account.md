@@ -101,8 +101,8 @@ calendar showing only what concerns the user, is also reached from here (UF-12).
 
 **Permissions to create or validate are not set here.**
 
-What is built holds the catalogue's default filters, as at the [onboarding](#onboarding). A range
-with no bound has no limit on that side. The language and the theme are in
+What is built holds the catalogue's default filters, as at the [onboarding](#onboarding): a range
+of ages, with no limit on a side with no bound, and a number of children. The language and the theme are in
 [*Mon espace*](#my-space).
 
 ## My account

@@ -200,7 +200,14 @@ FilterGroup catalogueFilterOf(CatalogueFilters filters, String search) {
         for (final bracket in filters.ageBrackets)
           FilterGroup(_rangesOverlap('age_min', 'age_max', bracket.min, bracket.max), combine: FilterLogical.or),
       ]),
-    ..._rangesOverlap('participants_min', 'participants_max', filters.participantsMin, filters.participantsMax),
+    ..._rangesOverlap('participants_min', 'participants_max', filters.participants, filters.participants),
+    // A fiche saying nothing of its leaders holds a 0, which any number covers.
+    if (filters.hosts case final hosts?)
+      Filter('recommended_hosts_numbers', hosts, operator: FilterOperator.lessOrEquals),
+    if (filters.playTime case final time?) ...[
+      Filter('play_duration', time.min, operator: FilterOperator.greaterOrEquals),
+      if (time.max case final max?) Filter('play_duration', max, operator: FilterOperator.lessOrEquals),
+    ],
     if (filters.placeKind case final kind?) Filter(_placeKindColumns[kind]!, true, operator: FilterOperator.equals),
     ..._anyOf('format', FilterOperator.equals, filters.formats),
     if (filters.themes.isNotEmpty) Filter('tags:each', filters.themes, operator: FilterOperator.anyEquals),

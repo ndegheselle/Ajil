@@ -400,12 +400,29 @@ class Translations$activities$filters$fr {
 	String ageBrackets({required Object count}) => '${count} tranches d\'âge';
 
 	late final Translations$activities$filters$age$fr age = Translations$activities$filters$age$fr.internal(_root);
-	late final Translations$activities$filters$participants$fr participants = Translations$activities$filters$participants$fr.internal(_root);
 	late final Translations$activities$filters$profile$fr profile = Translations$activities$filters$profile$fr.internal(_root);
 	Map<String, String> get quick => {
 		'age': 'Âge',
 		'participants': 'Enfants',
 		'location': 'Lieu',
+	};
+
+	/// fr: '(one) {{n} enfant} (other) {{n} enfants}'
+	String children({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: '${n} enfant',
+		other: '${n} enfants',
+	);
+
+	/// fr: 'Nombre d'enfants'
+	String get childrenCount => 'Nombre d\'enfants';
+
+	/// fr: 'Nombre d'animateurs'
+	String get hostsCount => 'Nombre d\'animateurs';
+
+	Map<String, String> get playTime => {
+		'short': 'Courte (30 min max)',
+		'medium': 'Moyenne (31–60 min)',
+		'long': 'Longue (plus de 60 min)',
 	};
 }
 
@@ -1531,27 +1548,6 @@ class Translations$activities$filters$age$fr {
 	String exactly({required Object min}) => '${min} ans';
 }
 
-// Path: activities.filters.participants
-class Translations$activities$filters$participants$fr {
-	Translations$activities$filters$participants$fr.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// fr: '{min} enfants et +'
-	String from({required Object min}) => '${min} enfants et +';
-
-	/// fr: 'Jusqu'à {max} enfants'
-	String upTo({required Object max}) => 'Jusqu\'à ${max} enfants';
-
-	/// fr: '{min}–{max} enfants'
-	String between({required Object min, required Object max}) => '${min}–${max} enfants';
-
-	/// fr: '{min} enfants'
-	String exactly({required Object min}) => '${min} enfants';
-}
-
 // Path: activities.filters.profile
 class Translations$activities$filters$profile$fr {
 	Translations$activities$filters$profile$fr.internal(this._root);
@@ -1608,16 +1604,18 @@ extension on Translations {
 			'activities.filters.age.upTo' => ({required Object max}) => 'Jusqu\'à ${max} ans',
 			'activities.filters.age.between' => ({required Object min, required Object max}) => '${min}–${max} ans',
 			'activities.filters.age.exactly' => ({required Object min}) => '${min} ans',
-			'activities.filters.participants.from' => ({required Object min}) => '${min} enfants et +',
-			'activities.filters.participants.upTo' => ({required Object max}) => 'Jusqu\'à ${max} enfants',
-			'activities.filters.participants.between' => ({required Object min, required Object max}) => '${min}–${max} enfants',
-			'activities.filters.participants.exactly' => ({required Object min}) => '${min} enfants',
 			'activities.filters.profile.title' => 'Appliquer mon profil',
 			'activities.filters.profile.help' => 'L\'âge, le nombre d\'enfants et les lieux de vos préférences.',
 			'activities.filters.profile.empty' => 'Vos préférences n\'ont pas encore de filtres par défaut.',
 			'activities.filters.quick.age' => 'Âge',
 			'activities.filters.quick.participants' => 'Enfants',
 			'activities.filters.quick.location' => 'Lieu',
+			'activities.filters.children' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: '${n} enfant', other: '${n} enfants', ), 
+			'activities.filters.childrenCount' => 'Nombre d\'enfants',
+			'activities.filters.hostsCount' => 'Nombre d\'animateurs',
+			'activities.filters.playTime.short' => 'Courte (30 min max)',
+			'activities.filters.playTime.medium' => 'Moyenne (31–60 min)',
+			'activities.filters.playTime.long' => 'Longue (plus de 60 min)',
 			'activities.fields.format' => 'Format',
 			'activities.fields.imaginaryRule' => 'Règle d\'imaginaire',
 			'activities.fields.age' => 'Âge',

@@ -3,11 +3,9 @@ import 'package:ajil/features/activities/models/activity.dart';
 import 'package:ajil/features/activities/models/catalogue_filters.dart';
 import 'package:ajil/features/activities/state/catalogue.dart';
 import 'package:ajil/features/user/models/user.dart';
-import 'package:ajil/features/user/ui/me/prefs/filter_defaults_fields.dart';
 import 'package:ajil/ui/i18n/strings.g.dart';
 import 'package:ajil/ui/inputs/fields.dart';
 import 'package:ajil/ui/inputs/pills.dart';
-import 'package:ajil/ui/inputs/range_field.dart';
 import 'package:ajil/ui/overlays/sheet.dart';
 import 'package:ajil/ui/theme/text.dart';
 import 'package:ajil/ui/theme/tokens.dart';
@@ -15,19 +13,16 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forui/forui.dart';
 
-/// A range with its unit: "8–11 ans", "Jusqu'à 6 enfants".
-String quickRangeText(Translations t, QuickFilter quick, RangeLabel range) {
+/// An age range with its unit: "8–11 ans", "Jusqu'à 14 ans".
+String ageRangeText(Translations t, RangeLabel range) {
   final age = t.activities.filters.age;
-  final children = t.activities.filters.participants;
-  final isAge = quick == QuickFilter.age;
 
   return switch (range) {
     AnyRange() => t.ui.range.any,
-    FromRange(:final min) => isAge ? age.from(min: min) : children.from(min: min),
-    UpToRange(:final max) => isAge ? age.upTo(max: max) : children.upTo(max: max),
-    ExactRange(:final value) => isAge ? age.exactly(min: value) : children.exactly(min: value),
-    BetweenRange(:final min, :final max) =>
-      isAge ? age.between(min: min, max: max) : children.between(min: min, max: max),
+    FromRange(:final min) => age.from(min: min),
+    UpToRange(:final max) => age.upTo(max: max),
+    ExactRange(:final value) => age.exactly(min: value),
+    BetweenRange(:final min, :final max) => age.between(min: min, max: max),
   };
 }
 
@@ -40,7 +35,8 @@ String placeKindText(Translations t, PlaceKind kind) => switch (kind) {
 String quickFilterText(Translations t, CatalogueFilters filters, QuickFilter quick) =>
     switch (quickFilterLabel(filters, quick)) {
       UnsetFilter(:final quick) => t.activities.filters.quick[quick.name]!,
-      RangeFilter(:final quick, :final range) => quickRangeText(t, quick, range),
+      RangeFilter(:final range) => ageRangeText(t, range),
+      ChildrenCount(:final count) => t.activities.filters.children(n: count),
       SomeAgeBrackets(:final count) => t.activities.filters.ageBrackets(count: count),
       OnePlaceKind(:final kind) => placeKindText(t, kind),
     };
@@ -109,14 +105,25 @@ class _Filters extends StatelessWidget {
             onChanged: (brackets) => onChanged(draft.copyWith(ageBrackets: brackets)),
           ),
         if (_shows(QuickFilter.participants))
-          RangeField(
-            label: all ? t.activities.filters.quick['participants'] : null,
-            bounds: participantsBounds,
-            min: draft.participantsMin,
-            max: draft.participantsMax,
-            describe: (range) => quickRangeText(t, QuickFilter.participants, range),
-            onChanged: (min, max) => onChanged(draft.copyWith(participantsMin: () => min, participantsMax: () => max)),
+          _Count(
+            label: t.activities.filters.childrenCount,
+            value: draft.participants,
+            onChanged: (count) => onChanged(draft.copyWith(participants: () => count)),
           ),
+        if (all) ...[
+          _Count(
+            label: t.activities.filters.hostsCount,
+            value: draft.hosts,
+            onChanged: (count) => onChanged(draft.copyWith(hosts: () => count)),
+          ),
+          _EitherOr(
+            label: t.activities.fields.playTime,
+            values: PlayTime.values,
+            chosen: draft.playTime,
+            labelOf: (time) => t.activities.filters.playTime[time.name]!,
+            onChanged: (time) => onChanged(draft.copyWith(playTime: () => time)),
+          ),
+        ],
         if (_shows(QuickFilter.location))
           _EitherOr(
             label: all ? t.activities.filters.quick['location']! : '',
@@ -237,8 +244,25 @@ class _Choices<T> extends StatelessWidget {
   }
 }
 
-/// One of two values, or both: *Tous* first, then the two, exactly one of the three chosen. A
-/// null [chosen] is both. [label] empty shows the pills alone.
+/// A labelled [CountField].
+class _Count extends StatelessWidget {
+  const _Count({required this.label, required this.value, required this.onChanged});
+
+  final String label;
+  final int? value;
+  final ValueChanged<int?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return LabeledField(
+      label: label,
+      child: CountField(value: value, semanticsLabel: label, onChanged: onChanged),
+    );
+  }
+}
+
+/// One of the values, or any: *Tous* first, then each, exactly one chosen. A null [chosen] is
+/// any. [label] empty shows the pills alone.
 class _EitherOr<T extends Enum> extends StatelessWidget {
   const _EitherOr({
     required this.label,

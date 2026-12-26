@@ -82,3 +82,49 @@ class _SearchFieldState extends State<SearchField> {
     return label == null ? Semantics(label: context.t.ui.search, child: field) : field;
   }
 }
+
+/// A whole number of 1 or more, typed, or nothing. [value] set from outside, as by a reset,
+/// replaces what is typed.
+class CountField extends StatefulWidget {
+  const CountField({super.key, required this.value, required this.onChanged, required this.semanticsLabel});
+
+  final int? value;
+  final ValueChanged<int?> onChanged;
+  final String semanticsLabel;
+
+  @override
+  State<CountField> createState() => _CountFieldState();
+}
+
+class _CountFieldState extends State<CountField> {
+  late final _controller = TextEditingController(text: '${widget.value ?? ''}');
+
+  @override
+  void didUpdateWidget(CountField old) {
+    super.didUpdateWidget(old);
+    if (int.tryParse(_controller.text) != widget.value) _controller.text = '${widget.value ?? ''}';
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: widget.semanticsLabel,
+      child: FTextField(
+        control: .managed(controller: _controller, onChange: (value) => widget.onChanged(int.tryParse(value.text))),
+        keyboardType: TextInputType.number,
+        // Digits only, and no leading zero: what is typed is 1 or more.
+        inputFormatters: [
+          FilteringTextInputFormatter.digitsOnly,
+          FilteringTextInputFormatter.deny(RegExp('^0+')),
+          LengthLimitingTextInputFormatter(3),
+        ],
+      ),
+    );
+  }
+}

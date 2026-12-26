@@ -19,8 +19,7 @@ class FilterDefaultsMapper implements EntityMapper<FilterDefaults> {
   FilterDefaults toEntity(Payload payload, FileUrlResolver files) => FilterDefaults(
     ageMin: boundOf(payload['defaultAgeMin']),
     ageMax: boundOf(payload['defaultAgeMax']),
-    participantsMin: boundOf(payload['defaultParticipantsMin']),
-    participantsMax: boundOf(payload['defaultParticipantsMax']),
+    participants: boundOf(payload['defaultParticipants']),
   );
 
   /// And back: an unset bound is stored as the 0 PocketBase would store anyway.
@@ -28,7 +27,6 @@ class FilterDefaultsMapper implements EntityMapper<FilterDefaults> {
   Payload toPayload(FilterDefaults defaults) => {
     'defaultAgeMin': defaults.ageMin ?? 0,
     'defaultAgeMax': defaults.ageMax ?? 0,
-    'defaultParticipantsMin': defaults.participantsMin ?? 0,
-    'defaultParticipantsMax': defaults.participantsMax ?? 0,
+    'defaultParticipants': defaults.participants ?? 0,
   };
 }

@@ -45,13 +45,13 @@ void main() {
   test("a quick filter's reset clears that one and leaves the others", () {
     const filters = CatalogueFilters(
       ageBrackets: [AgeBracket.from6To8],
-      participantsMax: 8,
+      participants: 8,
       formats: [ActivityFormat.workshop],
     );
     final reset = withoutQuick(filters, QuickFilter.age);
 
     expect(isQuickFilterSet(reset, QuickFilter.age), isFalse);
-    expect(reset.participantsMax, 8);
+    expect(reset.participants, 8);
     expect(reset.formats, [ActivityFormat.workshop]);
   });
 
@@ -66,6 +66,14 @@ void main() {
   });
 
   group('the profile', () {
+    test('sets its number of children', () {
+      const defaults = FilterDefaults(participants: 8);
+
+      expect(withProfile(const CatalogueFilters(), defaults).participants, 8);
+      expect(matchesProfile(const CatalogueFilters(participants: 8), defaults), isTrue);
+      expect(matchesProfile(const CatalogueFilters(participants: 9), defaults), isFalse);
+    });
+
     test('sets the quick filters and leaves the others as they are', () {
       final filters = withProfile(const CatalogueFilters(formats: [ActivityFormat.workshop]), profile);
 

@@ -30,6 +30,9 @@ its steps, stations, materials or files. A file's own url is not protected.
   line under the search: age, number of children, place.
 - A quick filter reads as its name while unset, and as what was chosen once set: a range,
   *Intérieur* or *Extérieur*, or a count of age brackets.
+- **Number of children and number of leaders are typed**, a whole number of 1 or more, and
+  optional. *Play time* is a step, one at a time: *Courte* (30 min at most), *Moyenne* (31 to 60),
+  *Longue* (over 60). Leaders and play time are in the full panel only.
 - A filter panel edits a draft. *Appliquer* keeps it; closing the panel drops it.
 - *Réinitialiser* clears every filter in the full panel, and only its own filter in a quick
   filter's panel. Like any change there, it needs *Appliquer*.
@@ -38,9 +41,15 @@ its steps, stations, materials or files. A file's own url is not protected.
 - **The ages are fixed brackets**: *3–6*, *6–8*, *8–11*, *11–13* and *14–16 ans*, any number of
   them. Brackets that follow one another read as the ages they span (*6–11 ans*), others as a
   count. Neighbours share their bound: 6 is in *3–6* and in *6–8*.
-- **Ages and number of children keep an activity whose range overlaps the one asked for** — for
-  ages, any one of the brackets chosen. A range with no upper bound has no limit. Since bounds
-  count, an activity for *8–10 ans* is also under *6–8*.
+- **Ages keep an activity whose range overlaps any one of the brackets chosen.** A range with no
+  upper bound has no limit. Since bounds count, an activity for *8–10 ans* is also under *6–8*.
+- **The number of children keeps an activity recommended for that many**: within its bounds, a
+  missing one being no limit.
+- **The number of leaders keeps an activity needing no more**, one that does not say included.
+- **The play time is the sum of the steps', preparing the game aside**
+  ([ADR 0044](../adr/0044-an-activity-stores-its-play-time.md)). An activity with none is under
+  no step.
+- **There is no weather filter.**
 - **The place is *Tous*, *Intérieur* or *Extérieur*** — one of the three, *Tous* by default.
   *Intérieur* keeps the activities that can be held inside, *Extérieur* those that can be held
   outside; an activity can be both.
@@ -62,6 +71,7 @@ What is built uses the **user's own defaults** instead, chosen at the
 and number of children. A toggle, *Appliquer mon profil*, sits in the filters:
 
 - The profile sets the ages and the number of children only: it holds no place.
+- Its number of children is one number.
 - Its ages are a range, as the preferences' slider sets them. They set the brackets they share
   more than a bound with — *6–11* sets *6–8* and *8–11*, not *3–6* nor *11–13* — or, for one age,
   every bracket holding it. Ages in no bracket (*17–18*) set none.

@@ -46,24 +46,17 @@ PasswordProblem? passwordProblem(String password, String confirmation) {
 /// for activities for. Chosen at onboarding, changed in the preferences. A null bound is unset:
 /// no limit on that side.
 class FilterDefaults {
-  const FilterDefaults({this.ageMin, this.ageMax, this.participantsMin, this.participantsMax});
+  const FilterDefaults({this.ageMin, this.ageMax, this.participants});
 
   final int? ageMin;
   final int? ageMax;
-  final int? participantsMin;
-  final int? participantsMax;
+  final int? participants;
 
-  FilterDefaults copyWith({
-    int? Function()? ageMin,
-    int? Function()? ageMax,
-    int? Function()? participantsMin,
-    int? Function()? participantsMax,
-  }) {
+  FilterDefaults copyWith({int? Function()? ageMin, int? Function()? ageMax, int? Function()? participants}) {
     return FilterDefaults(
       ageMin: ageMin != null ? ageMin() : this.ageMin,
       ageMax: ageMax != null ? ageMax() : this.ageMax,
-      participantsMin: participantsMin != null ? participantsMin() : this.participantsMin,
-      participantsMax: participantsMax != null ? participantsMax() : this.participantsMax,
+      participants: participants != null ? participants() : this.participants,
     );
   }
 }
