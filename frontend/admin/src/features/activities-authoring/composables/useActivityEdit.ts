@@ -6,6 +6,8 @@ import { optionsFor, optionsOf, valuesOf, type Option } from '@chapelure/ui/inpu
 import { activitiesApi as activities } from '@features/activities/api/activities.api';
 import {
     ActivitySeason,
+    ActivityState,
+    SUMMARY_MAX_LENGTH,
     columnOf,
     rangeEndOf,
     timingOf,
@@ -25,6 +27,7 @@ import { referencesApi } from '@features/activities-authoring/api/references.api
 import { saveApi } from '@features/activities-authoring/api/save.api';
 import {
     activityWrites,
+    checkPublication,
     createEmptyActivity,
     putById,
     stateTransition,
@@ -212,18 +215,26 @@ export function useActivityEdit() {
      * is typed into the form stays unsaved and still on screen. Failures alert rather than going
      * through `errors`: no field on the form stands for the state.
      *
+     * Publishing checks the activity as it was last saved, since that is what gets published.
+     *
      * Not for a new activity: there is no record yet to write the state to.
      */
     async function changeState() {
-        if (isChangingState.value || isNew.value) return;
+        if (isChangingState.value || !original.value) return;
 
         const { to } = transition.value;
+        const check = to === ActivityState.PUBLISHED ? checkPublication(original.value) : null;
+        if (check?.refusal) {
+            alert.error(t(check.refusal, { max: SUMMARY_MAX_LENGTH }));
+            return;
+        }
 
         isChangingState.value = true;
         try {
             await activities.update(activity.value.id, { state: to });
             activity.value.state = to;
             alert.success(t('data.updated'));
+            if (check?.warning) alert.warning(t(check.warning));
         } catch {
             alert.error(t('validation.errors.default'));
         } finally {

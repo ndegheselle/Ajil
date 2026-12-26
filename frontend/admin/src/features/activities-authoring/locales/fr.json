@@ -35,6 +35,10 @@
             },
             "publish": "Publier",
             "unpublish": "Repasser en brouillon",
+            "publication": {
+                "summaryTooLong": "Publication impossible : le résumé enregistré dépasse {max} caractères.",
+                "summaryEmpty": "Activité publiée sans résumé."
+            },
             "removed": "Activité supprimée.",
             "notFound": "Cette activité n'existe pas ou plus.",
             "materials": {

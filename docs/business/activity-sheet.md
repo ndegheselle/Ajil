@@ -49,7 +49,7 @@ The content follows the activity sheet template that Ajil writes in the back off
 
 | Part | Holds |
 |---|---|
-| Identity | Name, a summary of 300 characters at most shown under the title, a description, notes, a picture, a state (draft or published). |
+| Identity | Name, a summary of 300 characters at most shown under the title, a description, notes, a picture, a state (draft or published). Publishing in the back office refuses a longer summary, and points out an empty one without stopping (PUB-02). |
 | Classification | The format (*Petit jeu*, *Grand jeu*, *Atelier*, *Sortie*), the themes — a workshop's practices are themes too: *Cuisine*, *Musique*. |
 | Imaginary world | The universes, each a family and a sub-family. |
 | Audience | An age range, a range of participants. |

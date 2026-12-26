@@ -7,7 +7,7 @@ import {
     type FieldErrors,
     type FilterGroup,
 } from "@chapelure/core";
-import { ActivityState, type ActivityData } from "@features/activities/models/activity";
+import { ActivityState, SUMMARY_MAX_LENGTH, type ActivityData } from "@features/activities/models/activity";
 import type { ActivityFileData } from "@features/activities/models/file";
 import type { ActivityMaterialData, MaterialData } from "@features/activities/models/material";
 import { NO_CATALOGUE_EDITS, type CatalogueEdits } from "@features/activities-authoring/models/material.edit";
@@ -16,8 +16,8 @@ import type { ActivityWorkshopData } from "@features/activities/models/workshop"
 
 /**
  * The activity seen from its author's side: the blank one a new activity starts from, what the
- * form binds through, which activities the list shows, the one transition the editor offers, and
- * the writes a save comes down to.
+ * form binds through, which activities the list shows, the one transition the editor offers and
+ * what publishing checks, and the writes a save comes down to.
  */
 
 // ── The blank activity ──────────────────────────────────────────────────────────────────────
@@ -68,6 +68,24 @@ export const AGE_BOUNDS = { floor: 0, ceiling: 18 };
 
 /** How far the participants slider goes. */
 export const PARTICIPANTS_BOUNDS = { floor: 1, ceiling: 30 };
+
+// ── Publishing ──────────────────────────────────────────────────────────────────────────────
+
+/** What publishing has to say about an activity, as translation keys. */
+export interface PublicationCheck {
+    /** Why it cannot be published, or `null` when it can. */
+    refusal: string | null;
+    /** What to tell the author once it is published. It does not stop the publication. */
+    warning: string | null;
+}
+
+/** PUB-02: a summary that is too long refuses the publication, an empty one is only pointed out. */
+export function checkPublication({ summary }: Pick<ActivityData, 'summary'>): PublicationCheck {
+    return {
+        refusal: summary.length > SUMMARY_MAX_LENGTH ? 'activities.authoring.publication.summaryTooLong' : null,
+        warning: summary.trim() === '' ? 'activities.authoring.publication.summaryEmpty' : null,
+    };
+}
 
 // ── The authoring list ──────────────────────────────────────────────────────────────────────
 

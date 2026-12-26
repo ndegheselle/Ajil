@@ -19,8 +19,8 @@ const { alerts, close, act } = useAlert();
                    :key="alert.id"
                    :variant="alert.type === EnumAlertType.Error ? 'destructive' : 'default'"
                    class="flex items-center gap-3 shadow-lg">
-                <TriangleAlertIcon v-if="alert.type === EnumAlertType.Error" />
-                <CircleCheckIcon v-else-if="alert.type === EnumAlertType.Success" />
+                <TriangleAlertIcon v-if="alert.type !== EnumAlertType.Success" />
+                <CircleCheckIcon v-else />
                 <AlertDescription class="flex-1 whitespace-pre-line">{{ alert.message }}</AlertDescription>
                 <Button v-if="alert.action"
                         variant="outline"

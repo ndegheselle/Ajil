@@ -1,8 +1,9 @@
 import { isFilterGroup, type Filter } from '@chapelure/core';
-import { ActivityState, type ActivityData } from '@features/activities/models/activity';
+import { ActivityState, SUMMARY_MAX_LENGTH, type ActivityData } from '@features/activities/models/activity';
 import {
     activityWrites,
     buildAuthoredFilters,
+    checkPublication,
     putById,
     saveErrors,
     stateTransition,
@@ -42,6 +43,23 @@ describe('stateTransition', () => {
         const { to } = stateTransition('ARCHIVED' as ActivityData['state']);
 
         expect(to).toBe(ActivityState.PUBLISHED);
+    });
+});
+
+describe('checkPublication', () => {
+    it('refuses a summary over the limit, and accepts one at the limit', () => {
+        const atLimit = checkPublication({ summary: 'a'.repeat(SUMMARY_MAX_LENGTH) });
+        const over = checkPublication({ summary: 'a'.repeat(SUMMARY_MAX_LENGTH + 1) });
+
+        expect(atLimit).toEqual({ refusal: null, warning: null });
+        expect(over.refusal).toBe('activities.authoring.publication.summaryTooLong');
+    });
+
+    it('warns about a blank summary without refusing it', () => {
+        expect(checkPublication({ summary: '  \n ' })).toEqual({
+            refusal: null,
+            warning: 'activities.authoring.publication.summaryEmpty',
+        });
     });
 });
 

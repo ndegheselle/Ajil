@@ -3,6 +3,7 @@ import { ref } from 'vue';
 export enum EnumAlertType {
     Success,
     Error,
+    Warning,
 }
 
 /** A button in the alert, such as an undo. Clicking it closes the alert. */
@@ -50,6 +51,7 @@ export function useAlert() {
         act,
         success: (msg: string, action?: AlertAction) => push(EnumAlertType.Success, msg, action),
         error: (msg: string) => push(EnumAlertType.Error, msg),
+        warning: (msg: string) => push(EnumAlertType.Warning, msg),
     }
 }
 

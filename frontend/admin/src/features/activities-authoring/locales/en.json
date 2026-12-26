@@ -35,6 +35,10 @@
             },
             "publish": "Publish",
             "unpublish": "Back to draft",
+            "publication": {
+                "summaryTooLong": "Cannot publish: the saved summary is over {max} characters.",
+                "summaryEmpty": "Activity published without a summary."
+            },
             "removed": "Activity deleted.",
             "notFound": "This activity does not exist, or no longer does.",
             "materials": {
