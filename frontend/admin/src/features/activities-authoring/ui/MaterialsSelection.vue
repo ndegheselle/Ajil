@@ -23,7 +23,7 @@ const emit = defineEmits<{
     remove: [material: ActivityMaterialData];
 }>();
 
-const { search, suggestions, isNewName } = useMaterialCatalogue(selected, () => props.activityId);
+const { search, suggestions, similar, isNewName, hasSimilar } = useMaterialCatalogue(selected, () => props.activityId);
 
 const open = ref<boolean>(false);
 const anchor = useTemplateRef<HTMLElement>('anchor');
@@ -38,9 +38,9 @@ function createAndAdd(name: string) {
     search.value = '';
 }
 
-/** Enter adds the typed name, when it is one the catalogue and the list do not have yet. */
+/** Enter adds the typed name when it is new. A near duplicate takes a click, past its suggestion. */
 function createTyped() {
-    if (!isNewName.value) return;
+    if (!isNewName.value || hasSimilar.value) return;
     createAndAdd(search.value);
 }
 
@@ -59,7 +59,7 @@ function keepOpenInField(event: CustomEvent<{ originalEvent: Event }>) {
                         <SearchIcon />
                     </InputGroupAddon>
                     <InputGroupInput type="text" :placeholder="$t('actions.search')"
-                        @focus="open = true" @keyup.enter="createTyped" v-model="search" />
+                        @focus="open = true" @input="open = true" @keyup.enter="createTyped" v-model="search" />
                 </InputGroup>
             </div>
         </PopoverAnchor>
@@ -68,6 +68,20 @@ function keepOpenInField(event: CustomEvent<{ originalEvent: Event }>) {
                         class="w-(--reka-popover-trigger-width) p-1"
                         @open-auto-focus.prevent
                         @interact-outside="keepOpenInField">
+            <!-- Near duplicates come first: picking one beats creating another. -->
+            <template v-if="hasSimilar">
+                <p class="px-2 py-1.5 text-xs text-muted-foreground">
+                    {{ $t('activities.authoring.materials.didYouMean') }}
+                </p>
+                <button v-for="material in similar.offered" :key="material.id" type="button"
+                    class="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent hover:text-accent-foreground"
+                    @click="() => { open = false; add(material); }">
+                    <img class="size-10 rounded-md" src="https://placeholder.pagebee.io/api/plain/64/64" /> {{ material.name }}
+                </button>
+                <p v-for="name in similar.listed" :key="name" class="px-2 py-1.5 text-sm text-muted-foreground">
+                    {{ $t('activities.authoring.materials.alreadyListed', { name }) }}
+                </p>
+            </template>
             <!-- A name nobody has used yet joins the catalogue, for this activity and the next. -->
             <button v-if="isNewName" type="button"
                 class="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent hover:text-accent-foreground"

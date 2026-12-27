@@ -1,9 +1,11 @@
 import {
     canCreateMaterial,
     editsAfterPicking,
+    isCloseName,
     materialNamed,
     materialSuggestions,
     NO_CATALOGUE_EDITS,
+    similarMaterials,
     withoutMaterial,
 } from '@features/activities-authoring/models/material.edit';
 import { aCatalogueMaterial, aMaterial, aStep, aWorkshop, anActivity } from '@tests';
@@ -26,6 +28,13 @@ describe('materialSuggestions', () => {
 
     it('narrows by what was typed, whatever its case, anywhere in the name', () => {
         expect(materialSuggestions([rope, chalk, ball], [], 'AL')).toEqual([ball, chalk]);
+    });
+
+    it('narrows whatever the accents, typed or stored', () => {
+        const ladder = aCatalogueMaterial({ name: 'Échelle' });
+
+        expect(materialSuggestions([ladder], [], 'echel')).toEqual([ladder]);
+        expect(materialSuggestions([rope], [], 'rôpe')).toEqual([rope]);
     });
 
     it('offers common materials and the activity\'s own, not another activity\'s', () => {
@@ -67,6 +76,12 @@ describe('canCreateMaterial', () => {
         expect(canCreateMaterial(' rope ', [rope], [])).toBe(false);
     });
 
+    it('does not for a name that differs only by accents, ligatures or spacing', () => {
+        const eggs = aCatalogueMaterial({ name: 'Œufs  à la coque' });
+
+        expect(canCreateMaterial('oeufs a la coque', [eggs], [])).toBe(false);
+    });
+
     it('does not for a name the activity lists, though the catalogue read missed it', () => {
         expect(canCreateMaterial('Hoop', [rope], [aMaterial({ name: 'Hoop' })])).toBe(false);
     });
@@ -83,6 +98,47 @@ describe('materialNamed', () => {
 
     it('finds none for a name the catalogue does not have', () => {
         expect(materialNamed([rope], 'Chalk')).toBeUndefined();
+    });
+});
+
+describe('isCloseName', () => {
+    it.each([
+        ['Cordes', 'Corde'],
+        ['Cizeaux', 'Ciseaux'],
+        ['Bousosle', 'Boussole'],
+        ['lampe frontale', 'Lampes frontales'],
+    ])('takes %s for %s', (typed, existing) => {
+        expect(isCloseName(typed, existing)).toBe(true);
+    });
+
+    it.each([
+        ['Bol', 'Bal'],
+        ['Colle', 'Corde'],
+        ['Ballon', 'Bâton'],
+    ])('tells %s from %s', (typed, existing) => {
+        expect(isCloseName(typed, existing)).toBe(false);
+    });
+});
+
+describe('similarMaterials', () => {
+    const corde = aCatalogueMaterial({ id: 'mat1', name: 'Corde' });
+
+    it('suggests a close name, another activity\'s own included', () => {
+        const others = aCatalogueMaterial({ name: 'Cordes', activity: 'act-2' });
+
+        expect(similarMaterials('Cordee', [corde, others, chalk], []).offered).toEqual([corde, others]);
+    });
+
+    it('names a close material the activity already lists, rather than offering it twice', () => {
+        const linked = aMaterial({ material: 'mat1', name: 'Corde' });
+
+        expect(similarMaterials('Cordes', [corde], [linked])).toEqual({ offered: [], listed: ['Corde'] });
+    });
+
+    it('suggests nothing for a name that exists, which is not created', () => {
+        const cordes = aCatalogueMaterial({ name: 'Cordes' });
+
+        expect(similarMaterials('corde', [corde, cordes], [])).toEqual({ offered: [], listed: [] });
     });
 });
 

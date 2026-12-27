@@ -38,6 +38,7 @@ import {
     createMaterialLink,
     editsAfterPicking,
     materialSuggestions,
+    similarMaterials,
     NO_CATALOGUE_EDITS,
     withoutMaterial,
     type CatalogueEdits,
@@ -315,12 +316,18 @@ export function useMaterialCatalogue(selected: Ref<ActivityMaterialData[]>, acti
     const known = ref<MaterialData[]>([]);
     const search = ref('');
 
-    const suggestions = computed(() => materialSuggestions(known.value, selected.value, search.value, activity()));
+    const similar = computed(() => similarMaterials(search.value, known.value, selected.value));
+    const suggestions = computed(() => {
+        const close = new Set(similar.value.offered.map(material => material.id));
+        return materialSuggestions(known.value, selected.value, search.value, activity())
+            .filter(material => !close.has(material.id));
+    });
     const isNewName = computed(() => canCreateMaterial(search.value, known.value, selected.value));
+    const hasSimilar = computed(() => similar.value.offered.length > 0 || similar.value.listed.length > 0);
 
     onMounted(async () => {
         known.value = await materialCatalogueApi.getAll();
     });
 
-    return { search, suggestions, isNewName };
+    return { search, suggestions, similar, isNewName, hasSimilar };
 }
