@@ -51,6 +51,9 @@ edited one:
   lacks. Another activity is offered it only once its whole name is typed, and picking it then
   makes it common to every activity. The catalogue's *Matériel* tab gives a material to one
   activity, or to all of them.
+- **A material is not created twice.** Case and accents do not tell two names apart. A name
+  close to an existing one, a plural or a typo, is suggested first (*Vouliez-vous dire ?*),
+  another activity's included. *Entrée* then does not create: it takes a click.
 - **Creating an activity is a permission**, given per structure and role
   ([Autorisations](account.md#settings)).
 

@@ -42,7 +42,9 @@
             "removed": "Activity deleted.",
             "notFound": "This activity does not exist, or no longer does.",
             "materials": {
-                "create": "Add \"{name}\""
+                "create": "Add \"{name}\"",
+                "didYouMean": "Did you mean?",
+                "alreadyListed": "\"{name}\" is already listed"
             },
             "import": {
                 "title": "Import fiches",

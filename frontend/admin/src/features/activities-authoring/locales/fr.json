@@ -42,7 +42,9 @@
             "removed": "Activité supprimée.",
             "notFound": "Cette activité n'existe pas ou plus.",
             "materials": {
-                "create": "Créer « {name} »"
+                "create": "Créer « {name} »",
+                "didYouMean": "Vouliez-vous dire ?",
+                "alreadyListed": "« {name} » est déjà dans la liste"
             },
             "import": {
                 "title": "Importer des fiches",
