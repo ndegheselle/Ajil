@@ -1,5 +1,7 @@
 # Sharing and exporting
 
+An activity's sheet alone already [prints and downloads](activity-sheet.md#print-and-download), from its own buttons.
+
 *Partager* opens a panel, not a page. It applies to an activity, an event, a day template, a
 pedagogical resource and a report. None of it is built: *Partager* only says it is not available
 yet.

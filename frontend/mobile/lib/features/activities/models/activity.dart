@@ -227,3 +227,14 @@ ActivityTiming timingOf(ActivityData activity) {
 
   return ActivityTiming(preparation: preparation, play: play);
 }
+
+// ── Its file ────────────────────────────────────────────────────────────────────────────────
+
+/// The name of the activity's sheet as a file: its own, without what a file system refuses.
+String pdfNameOf(ActivityData activity) {
+  final name = activity.name
+      .replaceAll(RegExp(r'[\\/:*?"<>|\x00-\x1F]+'), ' ')
+      .replaceAll(RegExp(r' {2,}'), ' ')
+      .trim();
+  return '${name.isEmpty ? 'fiche' : name}.pdf';
+}

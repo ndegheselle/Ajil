@@ -1,10 +1,9 @@
 import 'package:ajil/features/activities/ui/activity/activity_page.dart';
 import 'package:ajil/features/activities/ui/catalogue/catalogue_page.dart';
 import 'package:ajil/features/activities/ui/preparation/preparation_page.dart';
+import 'package:ajil/features/activities/ui/quick/quick_mode_page.dart';
 import 'package:ajil/features/activities/ui/run/feedback_page.dart';
 import 'package:ajil/features/activities/ui/run/run_page.dart';
-import 'package:ajil/ui/i18n/strings.g.dart';
-import 'package:ajil/ui/shell/coming_soon_page.dart';
 import 'package:ajil/ui/shell/pages.dart';
 import 'package:go_router/go_router.dart';
 
@@ -39,9 +38,6 @@ final activitiesRoutes = <GoRoute>[
     '/activities/:id/preparation',
     (context, state) => PreparationPage(activityId: state.pathParameters['id']!),
   ),
-  // Not built yet (ADR 0023).
-  fullScreenRoute(
-    ActivitiesRoutes.quick,
-    (context, state) => ComingSoonPage(title: context.t.activities.screens.quick, wireframe: 'A06'),
-  ),
+  // Immersive: the layout drops the sidebar on it.
+  fullScreenRoute(ActivitiesRoutes.quick, (context, state) => const QuickModePage()),
 ];

@@ -114,6 +114,7 @@ class Translations$activities$fr {
 	late final Translations$activities$run$fr run = Translations$activities$run$fr.internal(_root);
 	late final Translations$activities$feedback$fr feedback = Translations$activities$feedback$fr.internal(_root);
 	late final Translations$activities$preparation$fr preparation = Translations$activities$preparation$fr.internal(_root);
+	late final Translations$activities$quick$fr quick = Translations$activities$quick$fr.internal(_root);
 	late final Translations$activities$screens$fr screens = Translations$activities$screens$fr.internal(_root);
 }
 
@@ -557,6 +558,12 @@ class Translations$activities$actions$fr {
 	/// fr: 'Partager'
 	String get share => 'Partager';
 
+	/// fr: 'Imprimer'
+	String get print => 'Imprimer';
+
+	/// fr: 'Télécharger'
+	String get download => 'Télécharger';
+
 	/// fr: 'Modifier'
 	String get edit => 'Modifier';
 
@@ -709,6 +716,48 @@ class Translations$activities$preparation$fr {
 
 	/// fr: 'Retour à la fiche'
 	String get back => 'Retour à la fiche';
+}
+
+// Path: activities.quick
+class Translations$activities$quick$fr {
+	Translations$activities$quick$fr.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// fr: '(one) {joueur} (other) {joueurs}'
+	String players({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n,
+		one: 'joueur',
+		other: 'joueurs',
+	);
+
+	/// fr: 'Nombre de joueurs présents'
+	String get participants => 'Nombre de joueurs présents';
+
+	/// fr: 'Un joueur de moins'
+	String get fewer => 'Un joueur de moins';
+
+	/// fr: 'Un joueur de plus'
+	String get more => 'Un joueur de plus';
+
+	/// fr: 'Matériel'
+	String get material => 'Matériel';
+
+	/// fr: 'Sans matériel'
+	String get noMaterial => 'Sans matériel';
+
+	/// fr: 'Passer'
+	String get pass => 'Passer';
+
+	/// fr: 'Lancer'
+	String get start => 'Lancer';
+
+	/// fr: 'Explorer le catalogue'
+	String get explore => 'Explorer le catalogue';
+
+	/// fr: 'Aucun jeu ne convient à cet effectif. Essayez un autre nombre.'
+	String get none => 'Aucun jeu ne convient à cet effectif. Essayez un autre nombre.';
 }
 
 // Path: activities.screens
@@ -1669,6 +1718,8 @@ extension on Translations {
 			'activities.sheet.quantity' => 'Quantité',
 			'activities.sheet.openResource' => 'Ouvrir la ressource',
 			'activities.actions.share' => 'Partager',
+			'activities.actions.print' => 'Imprimer',
+			'activities.actions.download' => 'Télécharger',
 			'activities.actions.edit' => 'Modifier',
 			'activities.actions.saved' => 'Enregistrée',
 			'activities.actions.guided' => 'Mode guidé',
@@ -1709,6 +1760,16 @@ extension on Translations {
 			'activities.preparation.noAdvice' => 'Pas de conseil particulier pour cette activité.',
 			'activities.preparation.hint' => 'Planifiez cette activité : sa préparation se coche sur son bloc du Planning.',
 			'activities.preparation.back' => 'Retour à la fiche',
+			'activities.quick.players' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('fr'))(n, one: 'joueur', other: 'joueurs', ), 
+			'activities.quick.participants' => 'Nombre de joueurs présents',
+			'activities.quick.fewer' => 'Un joueur de moins',
+			'activities.quick.more' => 'Un joueur de plus',
+			'activities.quick.material' => 'Matériel',
+			'activities.quick.noMaterial' => 'Sans matériel',
+			'activities.quick.pass' => 'Passer',
+			'activities.quick.start' => 'Lancer',
+			'activities.quick.explore' => 'Explorer le catalogue',
+			'activities.quick.none' => 'Aucun jeu ne convient à cet effectif. Essayez un autre nombre.',
 			'activities.screens.quick' => 'Mode rapide',
 			'activityEditor.screens.create' => 'Créer une activité',
 			'activityEditor.screens.edit' => 'Modifier l\'activité',

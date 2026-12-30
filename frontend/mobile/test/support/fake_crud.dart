@@ -87,19 +87,32 @@ class FakeCrud<T> implements DataCrud<T> {
     return Paginated(items: [for (final record in page) _read(record)], total: matching.length);
   }
 
-  bool _matches(Payload record, FilterGroup group) => group.filters.every(
-    (node) => switch (node) {
-      final FilterGroup nested => _matches(record, nested),
-      Filter(:final key, value: final List<Object?> values, operator: FilterOperator.equals) => values.contains(
-        record[key],
-      ),
-      final Filter filter when filter.operator == FilterOperator.equals => record[filter.key] == filter.value,
-      final Filter filter when _ordered.containsKey(filter.operator) => _ordered[filter.operator]!(
-        Comparable.compare(record[filter.key] as Comparable<Object?>, filter.value as Comparable<Object?>),
-      ),
-      Filter() => throw UnsupportedError('FakeCrud filters with =, <, <=, > and >= only'),
-    },
-  );
+  /// Each node is joined to the next as its `combine` says, an *and* binding tighter than an *or*.
+  bool _matches(Payload record, FilterGroup group) {
+    var any = false;
+    var run = true;
+    for (final node in group.filters) {
+      run = run && _matchesNode(record, node);
+      if (node.combine == FilterLogical.and) continue;
+      any = any || run;
+      run = true;
+    }
+    // A trailing *or* joins to nothing: the run it closed is already counted.
+    final closed = group.filters.isNotEmpty && group.filters.last.combine == FilterLogical.or;
+    return any || (!closed && run);
+  }
+
+  bool _matchesNode(Payload record, FilterNode node) => switch (node) {
+    final FilterGroup nested => _matches(record, nested),
+    Filter(:final key, value: final List<Object?> values, operator: FilterOperator.equals) => values.contains(
+      record[key],
+    ),
+    final Filter filter when filter.operator == FilterOperator.equals => record[filter.key] == filter.value,
+    final Filter filter when _ordered.containsKey(filter.operator) => _ordered[filter.operator]!(
+      Comparable.compare(record[filter.key] as Comparable<Object?>, filter.value as Comparable<Object?>),
+    ),
+    Filter() => throw UnsupportedError('FakeCrud filters with =, <, <=, > and >= only'),
+  };
 
   static final _ordered = <FilterOperator, bool Function(int)>{
     FilterOperator.lessThan: (order) => order < 0,

@@ -8,6 +8,7 @@ import 'package:ajil/features/activities/ui/activity/activity_card.dart';
 import 'package:ajil/features/activities/ui/activity/activity_details.dart';
 import 'package:ajil/features/activities/ui/activity/step_sheet.dart';
 import 'package:ajil/features/activities/ui/activity/workshop_sheet.dart';
+import 'package:ajil/features/activities/ui/print/sheet_buttons.dart';
 import 'package:ajil/features/follow_up/state/history.dart';
 import 'package:ajil/features/planning/ui/block/picking.dart';
 import 'package:ajil/ui/async/async_view.dart';
@@ -182,6 +183,8 @@ class _ActivitySheet extends ConsumerWidget {
                     tipBuilder: (context, _) => Text(saved ? t.activities.actions.saved : t.ui.actions.save),
                     child: FavoriteButton(activity: activity),
                   ),
+                  PrintButton(activity: activity),
+                  DownloadButton(activity: activity),
                   FTooltip(
                     tipBuilder: (context, _) => Text(t.activities.actions.guided),
                     child: FButton.icon(

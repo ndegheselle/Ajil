@@ -116,6 +116,8 @@
     },
     "actions": {
         "share": "Partager",
+        "print": "Imprimer",
+        "download": "Télécharger",
         "edit": "Modifier",
         "saved": "Enregistrée",
         "guided": "Mode guidé",
@@ -166,6 +168,21 @@
         "noAdvice": "Pas de conseil particulier pour cette activité.",
         "hint": "Planifiez cette activité : sa préparation se coche sur son bloc du Planning.",
         "back": "Retour à la fiche"
+    },
+    "quick": {
+        "players(plural, param=n)": {
+            "one": "joueur",
+            "other": "joueurs"
+        },
+        "participants": "Nombre de joueurs présents",
+        "fewer": "Un joueur de moins",
+        "more": "Un joueur de plus",
+        "material": "Matériel",
+        "noMaterial": "Sans matériel",
+        "pass": "Passer",
+        "start": "Lancer",
+        "explore": "Explorer le catalogue",
+        "none": "Aucun jeu ne convient à cet effectif. Essayez un autre nombre."
     },
     "screens": {
         "quick": "Mode rapide"

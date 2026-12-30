@@ -94,6 +94,21 @@ Planned, the activity's material and set-up are [ticked off on its block](prepar
 of the planning. When the activity is placed in an event, its material and
 preparation become the event's [tasks](preparation.md).
 
+## Print and download
+
+*Imprimer* opens the print dialog on the sheet laid out on A4 pages, in black and white:
+
+- the title, the ages and the durations;
+- the safety instructions, first, so that they are read;
+- the material with its quantities, each station's apart;
+- the steps, with their duration, description, actions and stations, then what each station asks.
+
+*Télécharger* gives the same pages as a PDF file named after the activity. A browser downloads it,
+Android offers where to send or keep it, Windows opens it in the PDF reader.
+
+The sheet's notes, the tips, the advice, the pictures and the files are in neither. The leader's own
+notes come later.
+
 ## Differs from the design
 
 - **The steps, the documents to print and the stations are listed on the sheet itself**,
@@ -106,6 +121,8 @@ preparation become the event's [tasks](preparation.md).
 - **The brief of a step's picture is written in the back office only**: the app does not show
   it. Its picture and its own advice show in the guided mode.
 - ***Partager* and *Modifier* only say they are not available yet.**
+- ***Imprimer* and *Télécharger* are buttons of their own**, at the bottom of the sheet: see
+  [Print and download](#print-and-download).
 - **In *Préparation*:**
   - a material shows its name, and under it its quantity and what becomes of it once the
     activity is over — *Consommable*, *Réutilisable*, *À récupérer (recyclage)*, *À emprunter*:

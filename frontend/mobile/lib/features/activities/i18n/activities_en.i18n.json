@@ -116,6 +116,8 @@
     },
     "actions": {
         "share": "Share",
+        "print": "Print",
+        "download": "Download",
         "edit": "Edit",
         "saved": "Saved",
         "guided": "Guided mode",
@@ -166,6 +168,21 @@
         "noAdvice": "No particular advice for this activity.",
         "hint": "Plan this activity: its preparation is ticked off on its block of the planning.",
         "back": "Back to the sheet"
+    },
+    "quick": {
+        "players(plural, param=n)": {
+            "one": "player",
+            "other": "players"
+        },
+        "participants": "Number of players present",
+        "fewer": "One player fewer",
+        "more": "One player more",
+        "material": "Material",
+        "noMaterial": "No material",
+        "pass": "Skip",
+        "start": "Start",
+        "explore": "Browse the catalogue",
+        "none": "No game suits this number. Try another one."
     },
     "screens": {
         "quick": "Quick mode"
