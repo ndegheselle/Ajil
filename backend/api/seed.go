@@ -213,14 +213,14 @@ var completeActivities = []seedActivity{
 		steps: []seedStep{
 			{
 				kind: "PREPARE", duration: 30,
-				description: "<p>Disposer les ateliers et cacher le coffre au point d'arrivée.</p>",
+				description: "<p>Disposer les stations et cacher le coffre au point d'arrivée.</p>",
 				actions: []string{
 					"Cacher le coffre au point d'arrivée.",
-					"Installer les trois ateliers.",
-					"Glisser un morceau de carte dans chaque atelier.",
+					"Installer les trois stations.",
+					"Glisser un morceau de carte dans chaque station.",
 				},
 				materials: []string{"Coffre", "Pièces en chocolat"},
-				resources: []string{"Plan des ateliers"},
+				resources: []string{"Plan des stations"},
 			},
 			{
 				kind: "CUSTOM", title: "La légende du capitaine", duration: 10,
@@ -237,12 +237,12 @@ var completeActivities = []seedActivity{
 				resources: []string{"Lettre du capitaine"},
 			},
 			{
-				kind: "CUSTOM", title: "À l'abordage des ateliers", duration: 45,
-				description: "<p>Chaque équipe fait le tour des ateliers pour reconstituer la carte.</p>",
+				kind: "CUSTOM", title: "À l'abordage des stations", duration: 45,
+				description: "<p>Chaque équipe fait le tour des stations pour reconstituer la carte.</p>",
 				materials:   []string{"Carte au trésor", "Sifflet"},
 				tips: []seedNamed{
 					{"", "Équilibrer les équipes", "<p>Si une équipe prend trop d'avance, donnez un indice bonus aux autres.</p>"},
-					{"", "Garder le rythme", "<p>Annoncez le temps restant à mi-atelier.</p>"},
+					{"", "Garder le rythme", "<p>Annoncez le temps restant à mi-parcours.</p>"},
 				},
 			},
 			{
