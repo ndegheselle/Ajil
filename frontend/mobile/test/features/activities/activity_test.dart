@@ -97,4 +97,20 @@ void main() {
     test('is nothing when it is what is saved already', () => expect(commentToSave('bien', 'bien '), isNull));
     test('is empty when the field is emptied, taking the comment back', () => expect(commentToSave('bien', ''), ''));
   });
+
+  group('pdfNameOf', () {
+    String nameOf(String name) => pdfNameOf(ActivityData(id: 'a', name: name));
+
+    test("keeps the activity's name, accents included", () {
+      expect(nameOf('La quête du remède'), 'La quête du remède.pdf');
+    });
+
+    test('drops what a file system refuses', () {
+      expect(nameOf('Jeu : « eau/feu » ?'), 'Jeu « eau feu ».pdf');
+    });
+
+    test('still names a file when nothing is left', () {
+      expect(nameOf('???'), 'fiche.pdf');
+    });
+  });
 }

@@ -434,6 +434,8 @@ class _Translations$activities$actions$en extends Translations$activities$action
 
 	// Translations
 	@override String get share => 'Share';
+	@override String get print => 'Print';
+	@override String get download => 'Download';
 	@override String get edit => 'Edit';
 	@override String get saved => 'Saved';
 	@override String get guided => 'Guided mode';
@@ -1140,6 +1142,8 @@ extension on TranslationsEn {
 			'activities.sheet.quantity' => 'Quantity',
 			'activities.sheet.openResource' => 'Open the resource',
 			'activities.actions.share' => 'Share',
+			'activities.actions.print' => 'Print',
+			'activities.actions.download' => 'Download',
 			'activities.actions.edit' => 'Edit',
 			'activities.actions.saved' => 'Saved',
 			'activities.actions.guided' => 'Guided mode',

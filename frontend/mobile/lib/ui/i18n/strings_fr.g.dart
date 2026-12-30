@@ -557,6 +557,12 @@ class Translations$activities$actions$fr {
 	/// fr: 'Partager'
 	String get share => 'Partager';
 
+	/// fr: 'Imprimer'
+	String get print => 'Imprimer';
+
+	/// fr: 'Télécharger'
+	String get download => 'Télécharger';
+
 	/// fr: 'Modifier'
 	String get edit => 'Modifier';
 
@@ -1669,6 +1675,8 @@ extension on Translations {
 			'activities.sheet.quantity' => 'Quantité',
 			'activities.sheet.openResource' => 'Ouvrir la ressource',
 			'activities.actions.share' => 'Partager',
+			'activities.actions.print' => 'Imprimer',
+			'activities.actions.download' => 'Télécharger',
 			'activities.actions.edit' => 'Modifier',
 			'activities.actions.saved' => 'Enregistrée',
 			'activities.actions.guided' => 'Mode guidé',

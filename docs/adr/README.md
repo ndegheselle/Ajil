@@ -54,6 +54,7 @@ got that shape. When the two disagree, architecture.md is wrong.
 | [0043](0043-a-deploy-does-not-run-the-check.md) | A deploy does not run the check | Accepted |
 | [0044](0044-an-activity-stores-its-play-time.md) | An activity stores its play time | Accepted |
 | [0045](0045-near-duplicate-materials-are-suggested.md) | The editor suggests near duplicates of a new material | Accepted |
+| [0046](0046-the-app-makes-the-printed-sheet-as-a-pdf.md) | The app makes the printed sheet as a PDF | Accepted |
 
 ## Writing a new one
 

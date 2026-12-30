@@ -116,6 +116,8 @@
     },
     "actions": {
         "share": "Share",
+        "print": "Print",
+        "download": "Download",
         "edit": "Edit",
         "saved": "Saved",
         "guided": "Guided mode",
