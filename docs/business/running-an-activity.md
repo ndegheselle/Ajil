@@ -8,7 +8,7 @@ phone in hand. The **quick mode** finds a game right now for the players actuall
 | A07, A15 | A step of the guided mode | Built |
 | A09 | *Enregistrer ou quitter*, after the last step | Not built: the app shows a feedback screen instead |
 | A08 | *Bilan* of the run | Not built |
-| A06 | *Mode rapide* | Not built |
+| A06 | *Mode rapide* | Built |
 
 ## Guided mode
 
@@ -56,15 +56,22 @@ From UF-09:
 
 ## Quick mode
 
-Opened by ϟ in the header of any tab, for when a game is needed now (UF-07, A06).
+Opened by ϟ in the header of any tab, for when a game is needed now (UF-07, A06). Neither the
+tabs nor the side menu show.
 
-- It asks how many players are present: *− 5 joueurs +*. This is the number actually there, which
-  may differ from the group's usual size.
-- **It proposes one game at a time, compatible with exactly that number**: its title, one
-  sentence, the players and the duration, the material (*Sans matériel*).
-- *Lancer* opens it in the guided mode. *Passer* proposes another compatible game.
+- It asks how many players are present: *− 12 joueurs +*, the number also typed. This is the
+  number actually there, which may differ from the group's usual size. It starts from the number
+  of children of the user's [default filters](account.md#onboarding), or 10 when there is none,
+  and correcting it does not change the default.
+- **It proposes one game at a time, compatible with exactly that number**, as a card on a small
+  stack: its title, the ages, the total duration, a sentence and the material (*Sans matériel*).
+  Compatible means what the catalogue's number of children means. The order is random.
+- *Lancer* opens it in the guided mode; leaving the run comes back to the card. *Passer*, or a
+  swipe to the left, proposes another compatible game, starting over after the last one. A swipe
+  to the right, or *Précédent*, brings back the one before.
 - One number, not a range to set with two handles.
-- However many games are skipped, it never switches to the catalogue by itself.
+- However many games are skipped, it never switches to the catalogue by itself. An icon at the
+  top opens the catalogue for who wants to look further.
 - Leaving returns to where the user was.
 
 ## Differs from the design

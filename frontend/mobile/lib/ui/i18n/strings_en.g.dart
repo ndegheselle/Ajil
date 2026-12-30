@@ -107,6 +107,7 @@ class _Translations$activities$en extends Translations$activities$fr {
 	@override late final _Translations$activities$run$en run = _Translations$activities$run$en._(_root);
 	@override late final _Translations$activities$feedback$en feedback = _Translations$activities$feedback$en._(_root);
 	@override late final _Translations$activities$preparation$en preparation = _Translations$activities$preparation$en._(_root);
+	@override late final _Translations$activities$quick$en quick = _Translations$activities$quick$en._(_root);
 	@override late final _Translations$activities$screens$en screens = _Translations$activities$screens$en._(_root);
 }
 
@@ -514,6 +515,28 @@ class _Translations$activities$preparation$en extends Translations$activities$pr
 	@override String get noAdvice => 'No particular advice for this activity.';
 	@override String get hint => 'Plan this activity: its preparation is ticked off on its block of the planning.';
 	@override String get back => 'Back to the sheet';
+}
+
+// Path: activities.quick
+class _Translations$activities$quick$en extends Translations$activities$quick$fr {
+	_Translations$activities$quick$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String players({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'player',
+		other: 'players',
+	);
+	@override String get participants => 'Number of players present';
+	@override String get fewer => 'One player fewer';
+	@override String get more => 'One player more';
+	@override String get material => 'Material';
+	@override String get noMaterial => 'No material';
+	@override String get pass => 'Skip';
+	@override String get start => 'Start';
+	@override String get explore => 'Browse the catalogue';
+	@override String get none => 'No game suits this number. Try another one.';
 }
 
 // Path: activities.screens
@@ -1184,6 +1207,16 @@ extension on TranslationsEn {
 			'activities.preparation.noAdvice' => 'No particular advice for this activity.',
 			'activities.preparation.hint' => 'Plan this activity: its preparation is ticked off on its block of the planning.',
 			'activities.preparation.back' => 'Back to the sheet',
+			'activities.quick.players' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'player', other: 'players', ), 
+			'activities.quick.participants' => 'Number of players present',
+			'activities.quick.fewer' => 'One player fewer',
+			'activities.quick.more' => 'One player more',
+			'activities.quick.material' => 'Material',
+			'activities.quick.noMaterial' => 'No material',
+			'activities.quick.pass' => 'Skip',
+			'activities.quick.start' => 'Start',
+			'activities.quick.explore' => 'Browse the catalogue',
+			'activities.quick.none' => 'No game suits this number. Try another one.',
 			'activities.screens.quick' => 'Quick mode',
 			'activityEditor.screens.create' => 'New activity',
 			'activityEditor.screens.edit' => 'Edit the activity',

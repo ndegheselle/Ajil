@@ -542,6 +542,103 @@ void main() {
     expect(find.text("Reprendre à l'étape 2"), findsOneWidget);
   });
 
+  testWidgets('quick mode covers the tabs, swipes between games, runs one and comes back where it was', (tester) async {
+    Payload game(String id, String name, {int min = 0}) => {
+      'id': id,
+      'name': name,
+      'participants_min': min,
+      'participants_max': 0,
+      'expand': {
+        'activities_steps_via_activity': [
+          {'id': 's-$id', 'kind': 'CONCLUSION', 'title': 'Le partage du butin', 'duration': 20},
+        ],
+      },
+    };
+    await pumpApp(
+      tester,
+      user: sessionRecord(),
+      seeds: {
+        'users': [
+          {'id': 'u1', 'favorites': <String>[], 'defaultParticipants': 12},
+        ],
+        'activities': [
+          game('a1', 'La quête du remède'),
+          game('a2', 'Le béret'),
+          game('a3', 'La grande armée', min: 30),
+        ],
+      },
+    );
+    await tester.tap(find.text('Planning').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('Mode rapide'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pédagogie'), findsNothing, reason: 'no dock');
+    expect(find.widgetWithText(FTextField, '12'), findsOneWidget, reason: "the profile's number");
+
+    String shown() => [
+      'La quête du remède',
+      'Le béret',
+      'La grande armée',
+    ].where((name) => find.text(name).hitTestable().evaluate().isNotEmpty).single;
+
+    final first = shown();
+    await tester.fling(find.text(first), const Offset(-300, 0), 1000);
+    await tester.pumpAndSettle();
+    final second = shown();
+    expect(second, isNot(first), reason: 'swiped to the next game');
+    await tester.fling(find.text(second), const Offset(300, 0), 1000);
+    await tester.pumpAndSettle();
+    expect(shown(), first, reason: 'swiped back');
+    await tester.tap(find.text('Passer'));
+    await tester.pumpAndSettle();
+    expect(shown(), second);
+    await tester.tap(find.text('Passer'));
+    await tester.pumpAndSettle();
+    expect(shown(), first, reason: 'the game for 30 is never proposed, and passing starts over');
+
+    await tester.tap(find.text('Lancer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Le partage du butin'), findsOneWidget, reason: 'the guided mode');
+    await tester.tap(find.byIcon(FLucideIcons.chevronLeft).hitTestable());
+    await tester.pumpAndSettle();
+    expect(find.text('Passer'), findsOneWidget, reason: 'back on quick mode');
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Pédagogie'), findsOneWidget, reason: 'back with the dock');
+    expect(find.text('Passer'), findsNothing);
+    expect(find.byType(KalenderView), findsOneWidget, reason: 'on the Planning it was opened from');
+  });
+
+  testWidgets('quick mode says when no game suits the number, and opens the catalogue only when asked', (tester) async {
+    await pumpApp(
+      tester,
+      user: sessionRecord(),
+      seeds: {
+        'users': [
+          {'id': 'u1', 'favorites': <String>[]},
+        ],
+        'activities': [
+          {'id': 'a1', 'name': 'Le béret', 'participants_min': 0, 'participants_max': 8},
+        ],
+      },
+    );
+    await tester.tap(find.bySemanticsLabel('Mode rapide'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Aucun jeu ne convient'), findsOneWidget);
+
+    await tester.enterText(find.byType(EditableText), '8');
+    await tester.pumpAndSettle();
+    expect(find.text('Le béret'), findsOneWidget);
+    expect(find.text('Sans matériel'), findsOneWidget);
+    expect(tester.widget<FButton>(find.widgetWithText(FButton, 'Passer')).onPress, isNull, reason: 'the only one');
+
+    await tester.tap(find.bySemanticsLabel('Explorer le catalogue'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pédagogie'), findsOneWidget);
+    expect(find.text('Passer'), findsNothing);
+  });
+
   testWidgets('a dock tab that is not built yet says so', (tester) async {
     await pumpApp(
       tester,
@@ -662,6 +759,19 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byIcon(FLucideIcons.play), findsNothing, reason: 'the sheet closed for the tab');
       expect(selected(tester, 'Planning'), isTrue);
+    });
+
+    testWidgets('quick mode drops the sidebar, which comes back on leaving it', (tester) async {
+      widen(tester);
+      await pumpApp(tester, user: sessionRecord(), seeds: catalogue);
+
+      await tester.tap(find.bySemanticsLabel('Mode rapide'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FSidebar), findsNothing);
+
+      await tester.tap(find.byIcon(FLucideIcons.chevronLeft));
+      await tester.pumpAndSettle();
+      expect(find.byType(FSidebar), findsOneWidget);
     });
 
     testWidgets('a view stays open as the window is widened past the breakpoint, and narrowed back', (tester) async {

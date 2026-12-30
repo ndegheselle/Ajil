@@ -1,4 +1,5 @@
 import 'package:ajil/app/shell.dart';
+import 'package:ajil/features/activities/routes.dart';
 import 'package:ajil/features/activities/ui/quick_mode_button.dart';
 import 'package:ajil/features/user/ui/me/me_button.dart';
 import 'package:ajil/ui/shell/layout.dart';
@@ -28,6 +29,10 @@ class AppLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Mode rapide is immersive: no sidebar either. Read from the router, as a view pushed over
+    // another does not change [location].
+    final router = GoRouter.of(context);
+    final immersive = router.routerDelegate.currentConfiguration.last.matchedLocation == ActivitiesRoutes.quick;
     final wide = context.isWide;
 
     // The screen keeps its key as the sidebar comes and goes, so a window widened or narrowed
@@ -35,7 +40,7 @@ class AppLayout extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (wide) _Sidebar(location: location, tabs: tabs),
+        if (wide && !immersive) _Sidebar(location: location, tabs: tabs),
         Expanded(key: const ValueKey('screen'), child: child),
       ],
     );
